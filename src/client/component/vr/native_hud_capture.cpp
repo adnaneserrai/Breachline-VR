@@ -63,6 +63,8 @@ namespace vr::native_hud_capture
 		std::mutex publication_mutex;
 		std::shared_ptr<const frame> publication;
 		std::array<std::shared_ptr<const frame>,gameplay::weapon_hud::source_count> weapon_publications;
+		// Allocated on demand. Full-size text can hold a capture until its pair is upscaled.
+		constexpr std::size_t lease_count = 5;
 		std::shared_ptr<const frame> narrative_publication, progress_publication, announcement_publication, damage_publication;
 		remote_frames remote_publication;
 		std::array<std::atomic_uint64_t,remote_hud::frame_count> remote_captures{};
@@ -73,15 +75,15 @@ namespace vr::native_hud_capture
 		using rectangle=directional_ui::rectangle;
 		struct resources
 		{
-			std::array<std::shared_ptr<frame>, 3> slots;
-			std::array<std::array<std::shared_ptr<frame>,3>,menu_surface::surface_count> menu_slots;
-			std::array<std::array<std::shared_ptr<frame>,3>,menu_surface::surface_count> menu_canvas_slots;
+			std::array<std::shared_ptr<frame>, lease_count> slots;
+			std::array<std::array<std::shared_ptr<frame>, lease_count>,menu_surface::surface_count> menu_slots;
+			std::array<std::array<std::shared_ptr<frame>, lease_count>,menu_surface::surface_count> menu_canvas_slots;
 			spatial_panel::renderer canvas_renderer;
-			std::array<std::array<std::shared_ptr<frame>,3>,gameplay::weapon_hud::source_count> weapon_slots;
-			std::array<std::shared_ptr<frame>, 3> narrative_slots, narrative_subtractive_slots, progress_slots, announcement_slots, damage_slots;
-			std::array<std::shared_ptr<frame>, 3> warning_slots, marker_slots;
-			std::array<std::array<std::shared_ptr<frame>,3>,remote_hud::frame_count> remote_slots;
-			std::array<std::array<std::shared_ptr<frame>,3>,3> screen_scope_slots;
+			std::array<std::array<std::shared_ptr<frame>, lease_count>,gameplay::weapon_hud::source_count> weapon_slots;
+			std::array<std::shared_ptr<frame>, lease_count> narrative_slots, narrative_subtractive_slots, progress_slots, announcement_slots, damage_slots;
+			std::array<std::shared_ptr<frame>, lease_count> warning_slots, marker_slots;
+			std::array<std::array<std::shared_ptr<frame>, lease_count>,remote_hud::frame_count> remote_slots;
+			std::array<std::array<std::shared_ptr<frame>, lease_count>,3> screen_scope_slots;
 			struct raster_entry
 			{
 				Microsoft::WRL::ComPtr<ID3D11RasterizerState> original, clipped;
@@ -194,7 +196,7 @@ namespace vr::native_hud_capture
 			out.reference_generation=reference;out.remote_camera_epoch=epoch;
 			remote_publication[stream]=captured.output;++remote_captures[stream];
 		}
-		bool prepare_output(scope& s,std::array<std::shared_ptr<frame>,3>& slots);
+		bool prepare_output(scope& s,std::array<std::shared_ptr<frame>, lease_count>& slots);
 		void prepare_menu_scopes(menu_pass& pass,const d3d11::device_snapshot& graphics,scope* tail)
 		{
 			pass.scopes={};
@@ -766,7 +768,7 @@ namespace vr::native_hud_capture
 			}
 			return true;
 		}
-		bool prepare_output(scope& s, std::array<std::shared_ptr<frame>, 3>& slots)
+		bool prepare_output(scope& s, std::array<std::shared_ptr<frame>, lease_count>& slots)
 		{
 			for (auto& slot : slots)
 			{

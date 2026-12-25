@@ -34,7 +34,13 @@ published/read together and shared by both eyes. Composition copies the already 
 weapon HUD and diagnostics, before applying native encoded-space alpha and
 returning to linear output. A fade therefore cannot reveal an earlier HUD layer.
 
-## Source and lifetime contracts
+With DLSS, text drawn into the scene would be rebuilt from a reduced image and
+smeared by head movement. `upscaled_text` keeps a copy of each eye without text
+for DLSS, then draws the same canvases once on the full-size result, without the
+render jitter. The scene image keeps its own text for the desktop mirror.
+
+## Source and lifetime contracts
+
 
 The [trainer results HUD](vr-trainer.md) keeps all native script text, pulsing
 values and result separator lines on the same 2 m canvas. Its ordinary values
@@ -101,7 +107,7 @@ not fullscreen fades. At most eight backdrop rectangles are composed per capture
   UI. Each format retains its native vertices and color offset; StretchPic's
   trailing padding is not a rotation angle. Diagonal rotation, partial scissoring, letterbox bars,
   vignettes and other textured overlays cannot become fullscreen black.
-- Three leased textures prevent overwriting a publication still used by either
+- Leased textures prevent overwriting a publication still used by either
   eye. A complete empty UI stream clears the publication. Invalid streams also
   clear it, and captures older than 250 ms expire. Weapon HUD retention does not
   apply to transient narrative content.

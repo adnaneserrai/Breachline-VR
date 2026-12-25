@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "recording_frame.hpp"
+#include "upscaled_text.hpp"
 #include "recording_frame_layout.hpp"
 #include "eye_composition.hpp"
 #include "spatial_panel_renderer.hpp"
@@ -104,6 +105,7 @@ namespace vr::recording_frame
 				// Freeze each eye's crop with its decorated image. GUI changes to eye,
 				// FOV or aspect must not sample an older guide using a newer rectangle.
 				*event.recording_crop = eye_crop;
+				upscaled_text::cancel(target);
 				++draws;
 			}
 			else

@@ -61,6 +61,7 @@ Restart the game, then enter a mission. `vr_dlss_status` should show
 
 - `vr_renderScale 0.67` is lighter on the graphics card, and `1` gives the best image.
 - Never change `r_postAA` during a mission: it can crash the game.
+- `vr_sharpening 0.5` makes the picture crisper. `0` turns sharpening off, `1` is the strongest.
 - `vr_dlss 0` turns DLSS off.
 
 ## Limits

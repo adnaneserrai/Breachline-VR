@@ -10,5 +10,7 @@
 - Gesture help in the headset for ice climbing and reloading, in every game language.
 - Fixed the left stick swapping left and right after the headset has been tilted past vertical.
 - Fixed the same fault blocking the big jump in Cliffhanger: the game now sees you facing the gap.
+- With DLSS, subtitles and on-screen text are drawn at full resolution after upscaling, so they stay sharp when you move your head.
+- The sharpening setting now also works with DLSS.
 - New launcher design, artwork and icon.
 - Scenery no longer vanishes at the edges of the view: tight culling is off by default.

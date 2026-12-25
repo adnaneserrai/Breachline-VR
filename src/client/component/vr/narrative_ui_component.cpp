@@ -3,6 +3,7 @@
 #include "native_hud_capture.hpp"
 #include "eye_composition.hpp"
 #include "spatial_panel_renderer.hpp"
+#include "upscaled_text.hpp"
 #include "component/command.hpp"
 #include "component/console.hpp"
 #include "component/scheduler.hpp"
@@ -150,6 +151,7 @@ namespace vr::narrative_ui
 		{
 			if (!alive.load() || event.eye > 1)
 				return;
+			upscaled_text::cancel(destination);
 			try
 			{
 				if (event.eye == 0)
@@ -168,6 +170,13 @@ namespace vr::narrative_ui
 				if (pair.id != event.pair_id || (event.eye == 1 && !pair.left_drawn))
 					return;
 				bool any{};
+				std::vector<upscaled_text::layer> full_size;
+				for (const auto& layer : pair.layers)
+					if (layer.ink)
+						full_size.push_back(
+						    {layer.ink, layer.canvas[event.eye], layer.backdrops, layer.backdrop_count});
+				const bool upscaled =
+				    !full_size.empty() && upscaled_text::capture_clean(context, destination, event.eye);
 				// Story carries the scene fade once. Announcement ink already includes
 				// attenuation from later native fades; titles above black stay visible.
 				for (const auto& layer : pair.layers)
@@ -193,6 +202,8 @@ namespace vr::narrative_ui
 					}
 				if (!any)
 					return;
+				if (upscaled)
+					upscaled_text::commit(destination, event.eye, event.pair_id, std::move(full_size));
 				if (event.eye == 0)
 					pair.left_drawn = true;
 				else
@@ -244,6 +255,7 @@ namespace vr::narrative_ui
 		{
 			alive.store(false);
 			composition_registration.reset();
+			upscaled_text::reset();
 		}
 	};
 }

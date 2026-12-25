@@ -2,6 +2,7 @@
 
 #include "eye_dlss_upscaler.hpp"
 #include "eye_motion_vectors.hpp"
+#include "upscaled_text.hpp"
 #include "render_tuning.hpp"
 #include "component/command.hpp"
 #include "component/console.hpp"
@@ -286,17 +287,19 @@ namespace vr::eye_dlss_upscaler
 				desc.Height = height;
 				desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
 				desc.Format = format.typed;
-				desc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
+				// Text is drawn on whichever of the two textures is handed out.
+				desc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS | D3D11_BIND_RENDER_TARGET;
 				if (FAILED(device_->CreateTexture2D(&desc, nullptr, &eye.output)))
 					return stop("output texture creation failed");
 
-				desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+				desc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET;
 				if (source.Format != format.typed)
 				{
 					desc.Format = source.Format;
 					if (FAILED(device_->CreateTexture2D(&desc, nullptr, &eye.resolved)))
 						return stop("resolve texture creation failed");
 				}
+				desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
 				if (source.Format != format.typed || !(source.BindFlags & D3D11_BIND_SHADER_RESOURCE))
 				{
 					desc.Format = format.typed;
@@ -422,10 +425,12 @@ namespace vr::eye_dlss_upscaler
 			auto& eye = dlss.eyes[index];
 			const int preset = preset_dvar ? preset_dvar->current.integer : 0;
 			if (!dlss.ensure_eye(eye, context, desc, format, width, height, preset)) return false;
-			if (eye.input) context->CopyResource(eye.input.Get(), source);
+			const auto text = upscaled_text::take(source, index);
+			auto* const scene = text ? text->clean.Get() : source;
+			if (eye.input) context->CopyResource(eye.input.Get(), scene);
 
 			NVSDK_NGX_D3D11_DLSS_Eval_Params evaluate{};
-			evaluate.Feature.pInColor = eye.input ? eye.input.Get() : source;
+			evaluate.Feature.pInColor = eye.input ? eye.input.Get() : scene;
 			evaluate.Feature.pInOutput = eye.output.Get();
 			evaluate.pInDepth = inputs.depth_r32;
 			evaluate.pInMotionVectors = inputs.motion_vectors;
@@ -441,6 +446,7 @@ namespace vr::eye_dlss_upscaler
 			if (NVSDK_NGX_FAILED(result))
 				return backend::stop("DLSS evaluation failed", static_cast<std::uint32_t>(result));
 			if (eye.resolved) context->CopyResource(eye.resolved.Get(), eye.output.Get());
+			if (text) upscaled_text::draw(*text, context, eye.resolved ? eye.resolved.Get() : eye.output.Get(), width, height);
 
 			eye.last_pair = inputs.pair_id;
 			eye.has_history = true;

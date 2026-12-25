@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "menu_backdrop.hpp"
+#include "upscaled_text.hpp"
 #include "native_hud_capture.hpp"
 #include "eye_composition.hpp"
 #include "spatial_panel_renderer.hpp"
@@ -141,6 +142,7 @@ namespace vr::menu_backdrop
 					pair = {};
 					return;
 				}
+				upscaled_text::cancel(destination);
 				if (!event.eye)
 					pair.left_drawn = true;
 				else
