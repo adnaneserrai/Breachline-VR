@@ -1,0 +1,75 @@
+# Breachline VR
+
+![Breachline VR](assets/steamvr/cover.png)
+
+Play the **Call of Duty: Modern Warfare 2 Campaign Remastered** campaign in VR, with your own hands.
+
+Breachline VR is made for game version **1.1.2.1279292** and tuned for Meta Quest Link.
+
+## Features
+
+- **Full motion controls.** Aim, reload, throw grenades and climb with your hands.
+- **Help in the headset.** Short instructions appear when a gesture is needed, such as climbing with ice picks or reloading. You can turn them off.
+- **Smooth on Quest Link.** A frame pacer built for Meta's software removes the stalls that can drop the game to 6 frames per second.
+- **NVIDIA DLSS.** On GeForce RTX cards it smooths the shimmering edges of fences, nets and cables. You [build that version yourself](docs/dlss.md), and GitHub can do it for you.
+- **A launcher for every setting.** Turning, comfort, height, weapons and graphics, in nine languages.
+- **Quest Link shortcut.** `play-quest-link.bat` turns off Asynchronous Spacewarp, which can hold the game at half the headset's refresh rate.
+
+## Is my game compatible?
+
+Right-click `MW2CR.exe` in your game folder, open **Properties** and check its exact size. It must be **14,803,528 bytes**. Other versions are not supported.
+
+You also need:
+
+- Windows 10 or 11, 64-bit
+- A legally owned copy of the game
+- A PC VR headset with OpenXR or SteamVR. Only a Quest 3S over Link has been tested.
+
+## Install
+
+1. Make a backup of your game folder.
+2. Download the ZIP from the [Releases](https://github.com/adnaneserrai/breachline-vr/releases) page and extract it into the game folder.
+3. Run `setup.bat` once. It checks your game version and downloads the base files that are not included here.
+4. Connect your headset and open its PC VR home.
+5. On Quest Link, run `play-quest-link.bat`. On any other headset, run `breachline.exe`.
+
+## DLSS for GeForce RTX
+
+The ZIP on the Releases page does not contain DLSS, because NVIDIA's licence does not allow its files under this project's open source licence. The code is here, so you can make your own build:
+
+- **Nothing to install:** import this repository as a private copy, run **Build with DLSS** in its Actions tab and download the result.
+- **On your PC:** run one script to fetch NVIDIA's files, then build with Visual Studio.
+
+The [DLSS guide](docs/dlss.md) covers both, and the settings to use.
+
+## Better frame rate
+
+Open the console with the key above Tab and try these, one at a time:
+
+- `r_depthPrepass None` gave the largest gain in the test scene, from 36 to 44 fps.
+- Turn off ambient occlusion, depth of field and motion blur in the video options.
+- Lower the headset resolution if your graphics card is the limit.
+
+Change anti-aliasing from the main menu, never during a mission: it can crash the game.
+
+## Common problems
+
+- **The game stays flat on the monitor:** open your headset's PC VR home before starting the game, or type `vr_reinit` in the console.
+- **It is locked at 36 fps on Quest Link:** start it with `play-quest-link.bat`. Link turns Spacewarp back on each time it restarts.
+- **The ice climb in Cliffhanger starts over again and again:** hold the trigger while the pick hits the ice, and keep holding it. Then do the same with the other hand.
+- **VR stops after changing the graphics:** turn off supersampling (SSAA), then restart the game.
+- **Your hands look offset:** redo the controller calibration in the VR settings.
+
+Still stuck? Press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an [issue](https://github.com/adnaneserrai/breachline-vr/issues).
+
+## Status
+
+Experimental. Only part of the campaign has been played on this version. Back up your saves, and expect some bugs.
+
+The [technical notes](docs/porting-1279292.md) explain the game version, the frame pacer and how to port a newer release.
+
+## License
+
+Made by [Adnane Serrai](https://github.com/adnaneserrai) and released under the [GPL-3.0](LICENSE). See [NOTICE](NOTICE) and the [third-party notices](THIRD_PARTY_NOTICES.md).
+
+This is an unofficial community project, not affiliated with Activision or Infinity Ward. It includes no game executable, archive, sound or artwork.

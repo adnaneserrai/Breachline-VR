@@ -1,0 +1,133 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Client
+    runs-on: windows-2022
+    steps:
+      - name: Check out source and dependencies
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/launcher-ui/package-lock.json
+
+      - name: Generate projects
+        run: tools/premake5.exe vs2022 --with-vr-tests
+
+      - name: Enlarge the page file
+        uses: al-cheb/configure-pagefile-action@v1.4
+        with:
+          minimum-size: 16GB
+          maximum-size: 24GB
+          disk-root: "C:"
+
+      # Hosted runners can run out of memory here. The retry keeps finished objects.
+      - name: Build client
+        run: |
+          msbuild build/breachline.sln /t:client /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+          if ($LASTEXITCODE -ne 0) {
+            msbuild build/breachline.sln /t:client /m:1 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=1
+          }
+          exit $LASTEXITCODE
+
+      - name: Upload client binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-binaries
+          path: |
+            build/bin/x64/Release/breachline.exe
+            build/bin/x64/Release/breachline.pdb
+            build/bin/x64/Release/openxr_loader.dll
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build aggregate publication qualification
+        run: msbuild build/vr-aggregate-publication-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run aggregate publication qualification
+        run: build/bin/x64/Release/vr-tests/aggregate-publication/vr-aggregate-publication-tests.exe
+
+      - name: Package client overlay
+        run: python tools/package_client.py --configuration Release
+
+      - name: Upload client overlay
+        uses: actions/upload-artifact@v4
+        with:
+          name: breachline-Release-${{ github.sha }}
+          path: output/packages/**/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  tests:
+    name: Runtime tests
+    runs-on: windows-2022
+    steps:
+      - name: Check out source and dependencies
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Validate controller bindings
+        run: python -m unittest discover -s tests/vr -p 'test_*binding.py'
+
+      - name: Generate projects
+        run: tools/premake5.exe vs2022 --with-vr-tests
+
+      - name: Build no-loader smoke test
+        run: msbuild build/vr-runtime-no-loader-smoke.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run no-loader smoke test
+        run: build/bin/x64/Release/vr-tests/no-loader/vr-runtime-no-loader-smoke.exe
+
+      - name: Build HUD draw regression probe
+        run: msbuild build/vr-d3d11-draw-indexed-probe.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run HUD draw regression probe
+        run: build/bin/x64/Release/vr-tests/draw-indexed/vr-d3d11-draw-indexed-probe.exe
+
+      - name: Build OpenXR input regression tests
+        run: msbuild build/vr-runtime-mock-smoke.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run OpenXR input regression tests
+        run: build/bin/x64/Release/vr-tests/mock/vr-runtime-mock-smoke.exe
+
+      - name: Build frame pacing tests
+        run: msbuild build/vr-openxr-frame-pacer-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run frame pacing tests
+        run: build/bin/x64/Release/vr-tests/frame-pacer/vr-openxr-frame-pacer-tests.exe
+
+      - name: Build gesture help tests
+        run: msbuild build/vr-help-hints-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run gesture help tests
+        run: build/bin/x64/Release/vr-tests/help-hints/vr-help-hints-tests.exe

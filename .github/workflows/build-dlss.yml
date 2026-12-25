@@ -1,0 +1,88 @@
+name: Build with DLSS
+
+# Personal build for GeForce RTX owners. Run it in your own private copy of this
+# repository: the NVIDIA DLSS SDK licence does not allow the SDK to fall under an
+# open source licence, so a build containing it must not be published.
+on:
+  workflow_dispatch:
+    inputs:
+      accept_license:
+        description: I have read and accept the NVIDIA DLSS SDK licence (github.com/NVIDIA/DLSS, LICENSE.txt)
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Client with DLSS
+    runs-on: windows-2022
+    steps:
+      - name: Check the licence and repository visibility
+        env:
+          ACCEPTED: ${{ inputs.accept_license }}
+          PRIVATE_COPY: ${{ github.event.repository.private }}
+        run: |
+          if ($env:ACCEPTED -ne 'true') { throw 'Tick the box to accept the NVIDIA DLSS SDK licence.' }
+          if ($env:PRIVATE_COPY -ne 'true') { throw 'Run this in a private copy of the repository. See docs/dlss.md.' }
+
+      - name: Check out source and dependencies
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/launcher-ui/package-lock.json
+
+      - name: Download the DLSS SDK from NVIDIA
+        run: ./tools/get_dlss_sdk.ps1 -AcceptLicense
+
+      - name: Generate projects
+        run: tools/premake5.exe vs2022 --with-vr-tests
+
+      - name: Enlarge the page file
+        uses: al-cheb/configure-pagefile-action@v1.4
+        with:
+          minimum-size: 16GB
+          maximum-size: 24GB
+          disk-root: "C:"
+
+      # Hosted runners can run out of memory here. The retry keeps finished objects.
+      - name: Build client
+        run: |
+          msbuild build/breachline.sln /t:client /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+          if ($LASTEXITCODE -ne 0) {
+            msbuild build/breachline.sln /t:client /m:1 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=1
+          }
+          exit $LASTEXITCODE
+
+      - name: Build aggregate publication qualification
+        run: msbuild build/vr-aggregate-publication-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Package client overlay
+        run: python tools/package_client.py --configuration Release
+
+      - name: Add the DLSS library
+        run: |
+          $package = Get-ChildItem output/packages -Recurse -Filter *.zip | Select-Object -First 1
+          Expand-Archive $package.FullName dlss-package
+          Copy-Item deps/ngx/nvngx_dlss.dll dlss-package/
+          Copy-Item deps/ngx/LICENSE.txt dlss-package/licenses/NVIDIA-DLSS.txt
+
+      - name: Upload personal build
+        uses: actions/upload-artifact@v4
+        with:
+          name: breachline-vr-dlss-personal
+          path: dlss-package
+          if-no-files-found: error
+          retention-days: 14
