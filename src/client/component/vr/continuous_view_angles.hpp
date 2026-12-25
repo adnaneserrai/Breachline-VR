@@ -46,6 +46,20 @@ namespace vr::game_view
 			roll = std::remainder(next.roll, 360.0f);
 			return true;
 		}
+
+		// Continuity alone never leaves the over-pitch branch once the head comes
+		// back upright by another path (headset put down, recenter while tilted).
+		// The game then sees pitch ~180 with a reversed yaw: strafing swaps sides
+		// and scripts that test the facing fail. Past vertical, continuity is kept.
+		// Returns true when the branch changed; the rotation itself is the same.
+		bool settle_upright(const std::array<std::array<float, 3>, 3>& axis) noexcept
+		{
+			if (!(axis[2][2] > .05f) || std::abs(std::remainder(pitch, 360.0f)) <= 90.0f) return false;
+			pitch = std::remainder(180.0f - pitch, 360.0f);
+			yaw = std::remainder(yaw + 180.0f, 360.0f);
+			roll = std::remainder(roll + 180.0f, 360.0f);
+			return true;
+		}
 	};
 
 	// Yaw of the tilt-free rotation (fused yaw), independent of Euler branch.

@@ -47,6 +47,29 @@ namespace horizontal_heading_tests
 			check(value.valid && value.yaw_axis[0][0]*captured[0][0]+value.yaw_axis[0][1]*captured[0][1]>.94f,
 				"body no longer follows the backwards Euler yaw");
 		}
+		{
+			// The game reads movement and scripted facing from pitch and yaw alone.
+			const auto geometric=std::atan2(captured[0][1],captured[0][0])*57.29577951308232f;
+			auto settled=old;
+			check(settled.settle_upright(captured) && std::abs(settled.pitch)<90.f &&
+				std::abs(std::remainder(settled.yaw-geometric,360.f))<1.f,
+				"an upright head returns to the ordinary branch, so strafing and scripted facing are correct");
+			const auto rebuilt=axis(settled.pitch,settled.yaw,settled.roll);
+			for(unsigned i=0;i<3;++i)for(unsigned j=0;j<3;++j)
+				check(std::abs(rebuilt[i][j]-captured[i][j])<.01f,"settling changes the angles, not the head rotation");
+			check(!settled.settle_upright(captured),"settling happens once");
+			check(settled.update(captured) && std::abs(settled.pitch)<90.f,"later samples stay on the ordinary branch");
+			for(const int direction : {-1,1})
+			{
+				continuous_angles over{};
+				for(int pitch=0;pitch<=360;++pitch)
+				{
+					const auto pose=axis(float(pitch*direction),23,17);
+					check(over.update(pose) && !over.settle_upright(pose) && close(over.yaw,23) && close(over.roll,17),
+						"leaning past vertical and back keeps one continuous branch");
+				}
+			}
+		}
 		for(float pitch : {-120.f,-70.f,0.f,70.f,120.f})for(float roll : {-40.f,0.f,40.f})
 		{
 			horizontal_heading local,world;

@@ -8,5 +8,7 @@
 - `play-quest-link.bat` starts the game with Asynchronous Spacewarp off.
 - `setup.bat` checks the game version and downloads the base files.
 - Gesture help in the headset for ice climbing and reloading, in every game language.
+- Fixed the left stick swapping left and right after the headset has been tilted past vertical.
+- Fixed the same fault blocking the big jump in Cliffhanger: the game now sees you facing the gap.
 - New launcher design, artwork and icon.
 - Scenery no longer vanishes at the edges of the view: tight culling is off by default.

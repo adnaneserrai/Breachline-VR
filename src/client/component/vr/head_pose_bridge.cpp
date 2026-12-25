@@ -383,6 +383,7 @@ namespace vr::head_pose_bridge
 			++pose_publications;
 			const auto absolute_orientation = h2_orientation(pose.orientation);
 			if (!absolute_angles.update(absolute_orientation)) return;
+			(void)absolute_angles.settle_upright(absolute_orientation);
 			current_absolute_pitch_degrees = pitch_degrees(absolute_orientation);
 			current_absolute_roll_degrees = horizon_roll_degrees(absolute_orientation);
 			// Temporary publication loss does not erase the established origin.
@@ -431,6 +432,8 @@ namespace vr::head_pose_bridge
 			}
 			local_orientation = h2_orientation(multiply(inverse_reference, effective_orientation));
 			(void)local_angles.update(local_orientation);
+			// Remote cameras steer by angle deltas, so they must reseed here.
+			if (local_angles.settle_upright(local_orientation)) remote_view_state.suspend();
 			(void)local_heading.update(local_orientation);
 			local_roll_degrees = horizon_roll_degrees(local_orientation);
 			update_peak(local_roll_degrees, max_abs_local_roll_degrees);
