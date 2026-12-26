@@ -1,6 +1,9 @@
 #include <std_include.hpp>
 #include "help_hints.hpp"
 #include "campaign/cliffhanger/physical.hpp"
+#include "campaign/cliffhanger/runtime.hpp"
+#include "gesture_demo_presenter.hpp"
+#include "physical_reload_runtime.hpp"
 #include "weapon_hud_source.hpp"
 #include "../engine_stereo_bridge.hpp"
 #include "../hud_prompts.hpp"
@@ -27,6 +30,7 @@ namespace vr::gameplay::help_hints
 			using phase = cliffhanger_physical::phase;
 			out.climbing = climb.stage == phase::authored_entry || climb.stage == phase::climbing;
 			if (climb.stage == phase::climbing) out.latched = climb.latched;
+			out.gap = equipment::special::cliffhanger::latest().gap;
 			for (const auto& source : weapon_hud::source_owners())
 				if (source.owner.weapon && source.definition && source.channel == weapon_hud::feed::primary &&
 					!source.disposable && !source.quick_loading)
@@ -37,6 +41,18 @@ namespace vr::gameplay::help_hints
 					out.weapon = source.owner.weapon;
 				}
 			return out;
+		}
+
+		bool magazine_reload()
+		{
+			for (const auto& source : weapon_hud::source_owners())
+				if (source.owner.weapon && source.loaded == 0 && source.channel == weapon_hud::feed::primary)
+				{
+					const auto reload = weapons::physical_reload::current(source.owner.id());
+					if (reload.active && !reload.fault && reload.definition && !reload.definition->ammunition.belt_fed)
+						return true;
+				}
+			return false;
 		}
 
 		void draw_line(const game_text::runs& line, game::Font_s* font, float center, float y, float scale)
@@ -79,8 +95,17 @@ namespace vr::gameplay::help_hints
 				!game::CL_IsCgameInitialized() || !engine_stereo_bridge::is_active() || *game::keyCatchers) return;
 			const auto current = state.update(observe());
 			if (current == hint::none) return;
-			const auto message = hud_prompts::compose(
-				current == hint::climb ? game_text::key::help_climb : game_text::key::help_reload, game_text::current());
+			const auto id = current == hint::climb ? game_text::key::help_climb :
+				current == hint::leap ? game_text::key::trainer_sprint : game_text::key::help_reload;
+			auto message = hud_prompts::compose(id, game_text::current());
+			if (current == hint::leap)
+			{
+				const auto jump = hud_prompts::compose(game_text::key::trainer_jump, game_text::current());
+				if (message && jump) message->parts = stacked(std::move(message->parts), jump->parts);
+				gesture_demo::leap_shown();
+			}
+			// The hands change a magazine, so a shell or a belt keeps the text only.
+			else if (current == hint::climb || magazine_reload()) gesture_demo::instruction_shown(id, false);
 			const auto* placement = game::ScrPlace_GetViewPlacement();
 			auto* font = game::R_RegisterFont("fonts/defaultBold.otf", 27);
 			if (!message || !placement || !font) return;

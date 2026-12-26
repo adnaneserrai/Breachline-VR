@@ -1,6 +1,7 @@
 #include <std_include.hpp>
 #include "hud_prompts.hpp"
 #include "hud_controller.hpp"
+#include "gameplay/gesture_demo_presenter.hpp"
 #include "gameplay/signal_flare_mission.hpp"
 #include "gameplay/weapon_carry_runtime.hpp"
 #include "gameplay/native_use.hpp"
@@ -116,7 +117,10 @@ namespace vr::hud_prompts
 	{
 		const auto* rule=current_rule(producer,name);if(!rule)return {};
 		const bool knuckles=uses_controller_profile(rule->message) && hud_controller::knuckles(controller_input::latest().source.backend);
-		return replace(producer,name,snapshot(*rule),game_text::current(),knuckles);
+		const auto text=replace(producer,name,snapshot(*rule),game_text::current(),knuckles);
+		// Script instructions are resolved once for each frame that draws them.
+		if(text && producer==source::script_hud)gameplay::gesture_demo::instruction_shown(rule->message,true);
+		return text;
 	}
 	std::optional<key> world_message(unsigned hint)
 	{

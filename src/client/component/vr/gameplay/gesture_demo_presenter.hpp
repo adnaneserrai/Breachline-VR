@@ -1,0 +1,11 @@
+#pragma once
+#include "component/game_text.hpp"
+
+namespace vr::gameplay::gesture_demo
+{
+	// Call on every frame an instruction is drawn. The matching animated hands
+	// appear beside it, or nothing when the gesture needs no demonstration.
+	void instruction_shown(game_text::key message, bool from_mission) noexcept;
+	// The Cliffhanger gap needs two gestures in a row, so it has its own scene.
+	void leap_shown() noexcept;
+}

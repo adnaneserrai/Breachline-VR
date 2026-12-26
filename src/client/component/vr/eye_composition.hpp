@@ -90,6 +90,7 @@ namespace vr::eye_composition
 		weapon_display,
 		screen_scope,
 		spatial_hud,
+		gesture_demo,
 		diagnostics,
 		indicators,
 		remote_hud,
@@ -156,7 +157,8 @@ namespace vr::eye_composition
 		for (unsigned i = 0; i < detail::consumers.size(); ++i)
 		{
 			if (hidden &&
-			    (static_cast<layer>(i) == layer::spatial_hud || static_cast<layer>(i) == layer::indicators ||
+			    (static_cast<layer>(i) == layer::spatial_hud || static_cast<layer>(i) == layer::gesture_demo ||
+			     static_cast<layer>(i) == layer::indicators ||
 			     static_cast<layer>(i) == layer::remote_hud))
 				continue;
 			if (value.views.weapon_display_epoch && !visible_on_weapon_display(static_cast<layer>(i)))

@@ -12,6 +12,7 @@ namespace vr::gameplay::equipment::special::cliffhanger
         std::uint64_t generation{};
         int time{},detonated_at{-1};
         bool oilrig{},owns_c4{}; // Oilrig shares the native C4 model, grasp and Trigger path.
+        bool gap{}; // First wall done; the sprint and jump over the gap come next.
         bool waist_picks{}; // Green Beret tools; never the native climbing inventory.
     };
     using ::vr::gameplay::cliffhanger::opening_start;

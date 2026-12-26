@@ -5,6 +5,7 @@
 - The launcher installs NVIDIA DLSS in one click on GeForce RTX cards. You no longer need a special build.
 - On AMD, Intel and older NVIDIA cards it offers AMD FSR instead.
 - Both are downloaded from the vendor's official page and checked before use.
+- Animated hands show the gesture beside its instruction: ice picks, the running jump in Cliffhanger, reloading, grenades, knife, ropes, goggles and thumb sticks. They play in the training camp and at the first need in a mission. The gesture help switch turns them off.
 - FSR has a switch in the launcher, and keeps subtitles and on-screen text sharp like DLSS does.
 
 ## 1.0.0

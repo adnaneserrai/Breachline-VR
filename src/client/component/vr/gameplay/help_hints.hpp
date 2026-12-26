@@ -10,7 +10,7 @@
 // policy is engine independent; help_hints.cpp supplies the state and draws.
 namespace vr::gameplay::help_hints
 {
-	enum class hint { none, climb, reload };
+	enum class hint { none, climb, leap, reload };
 
 	struct sample
 	{
@@ -19,6 +19,7 @@ namespace vr::gameplay::help_hints
 		unsigned latched{}; // Bit per hand whose pick holds the ice.
 		bool empty{}; // Held weapon has no round left, but the reserve has some.
 		std::uint64_t weapon{}; // The empty weapon, otherwise a loaded one.
+		bool gap{}; // Waiting for the running jump after the first ice wall.
 	};
 
 	class policy
@@ -27,6 +28,8 @@ namespace vr::gameplay::help_hints
 		// Enough correct gestures to show that the instruction is understood.
 		static constexpr int climb_steps = 4, reloads = 3;
 		static constexpr std::uint64_t reload_delay_ms = 3000, reload_visible_ms = 12000;
+		// Long enough to read, then a rest: the player also walks and talks here.
+		static constexpr std::uint64_t gap_delay_ms = 2000, gap_visible_ms = 12000, gap_rest_ms = 8000;
 		// A pause or a menu stops the updates, and must not use up the time.
 		static constexpr std::uint64_t longest_step_ms = 250;
 
@@ -48,6 +51,13 @@ namespace vr::gameplay::help_hints
 				empty_ = false;
 				return steps_ < climb_steps ? hint::climb : hint::none;
 			}
+			gap_waited_ = value.gap ? gap_waited_ + step : 0;
+			if (value.gap)
+			{
+				empty_ = false;
+				return gap_waited_ >= gap_delay_ms &&
+					(gap_waited_ - gap_delay_ms) % (gap_visible_ms + gap_rest_ms) < gap_visible_ms ? hint::leap : hint::none;
+			}
 
 			// Changing to another weapon is not a reload.
 			if (!value.empty && empty_ && value.weapon == weapon_ && loaded_ < reloads) ++loaded_;
@@ -62,9 +72,16 @@ namespace vr::gameplay::help_hints
 		bool climbing_{}, empty_{};
 		unsigned latched_{};
 		int steps_{}, loaded_{};
-		std::uint64_t last_ms_{}, waited_{}, weapon_{};
+		std::uint64_t last_ms_{}, waited_{}, gap_waited_{}, weapon_{};
 	};
 
+	// Two complete instructions, one under the other.
+	inline game_text::runs stacked(game_text::runs first, const game_text::runs& second)
+	{
+		first.push_back({"\n", false});
+		first.insert(first.end(), second.begin(), second.end());
+		return first;
+	}
 	// Translations choose their own line break.
 	inline std::vector<game_text::runs> lines(const game_text::runs& source)
 	{

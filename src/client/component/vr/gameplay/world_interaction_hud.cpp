@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "world_interaction.hpp"
+#include "gesture_demo_presenter.hpp"
 #include "world_interaction_prompt.hpp"
 #include "../hud_prompts.hpp"
 #include "../native_waypoints.hpp"
@@ -109,6 +110,7 @@ namespace vr::gameplay::interaction
 				const auto specific=target.weapon?std::optional<game_text::key>{}:hud_prompts::world_message(target.hint);
 				const auto message=specific?*specific:target.weapon ? game_text::key::interaction_pickup :
 					target.prompt==prompt_kind::resupply ? game_text::key::interaction_resupply : game_text::key::interaction_use;
+				if(specific)gesture_demo::instruction_shown(*specific,true);
 				auto attachments=weapon.attachments;
 				// Spaces belong to the translated template, not to the argument
 				// boundary. Native width drops trailing blanks, so account for them

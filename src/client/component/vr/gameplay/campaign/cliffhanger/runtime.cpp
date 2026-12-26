@@ -626,6 +626,9 @@ namespace vr::gameplay::equipment::special::cliffhanger
 		next.detonator = abdominal_enabled();
 		next.oilrig = oilrig;
 		next.opening = !oilrig && opening_start(start.as<std::string>()) && !flag("reached_top");
+		// The native jump sets player_preps_for_jump when the player leaves the edge.
+		next.gap = next.opening && flag("finished_climbing") && !flag("player_preps_for_jump") &&
+		           !flag("final_climb");
 		const bool weapons_enabled = scripted_control::permits_weapons(field<unsigned>(ps, 0x3c0));
 		// The native worldbody, its arms, picks and movement keep ownership.
 		// Props can bind to tracked hands only after that ownership ends.
