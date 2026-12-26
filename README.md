@@ -13,7 +13,7 @@ Breachline VR is made for game version **1.1.2.1279292** and tuned for Meta Ques
 - **Smooth on Quest Link.** A frame pacer built for Meta's software removes the stalls that can drop the game to 6 frames per second.
 - **NVIDIA DLSS.** On GeForce RTX cards it smooths the shimmering edges of fences, nets and cables. You [build that version yourself](docs/dlss.md), and GitHub can do it for you.
 - **A launcher for every setting.** Turning, comfort, height, weapons and graphics, in nine languages.
-- **Quest Link shortcut.** `play-quest-link.bat` turns off Asynchronous Spacewarp, which can hold the game at half the headset's refresh rate.
+- **Quest Link at full rate.** The mod turns off Asynchronous Spacewarp when the game starts, because it can hold the game at half the headset's refresh rate.
 
 ## Is my game compatible?
 
@@ -28,10 +28,10 @@ You also need:
 ## Install
 
 1. Make a backup of your game folder.
-2. Download the ZIP from the [Releases](https://github.com/adnaneserrai/breachline-vr/releases) page and extract it into the game folder.
+2. Download the ZIP from the [Releases](https://github.com/adnaneserrai/Breachline-VR/releases) page and extract it into the game folder.
 3. Run `setup.bat` once. It checks your game version and downloads the base files that are not included here.
 4. Connect your headset and open its PC VR home.
-5. On Quest Link, run `play-quest-link.bat`. On any other headset, run `breachline.exe`.
+5. Run `breachline.exe`.
 
 ## DLSS for GeForce RTX
 
@@ -55,12 +55,13 @@ Change anti-aliasing from the main menu, never during a mission: it can crash th
 ## Common problems
 
 - **The game stays flat on the monitor:** open your headset's PC VR home before starting the game, or type `vr_reinit` in the console.
-- **It is locked at 36 fps on Quest Link:** start it with `play-quest-link.bat`. Link turns Spacewarp back on each time it restarts.
+- **It is locked at 36 fps on Quest Link:** restart the game. Link turns Spacewarp back on each time it restarts, and the mod only turns it off when the game starts. To leave your Link settings alone, delete `quest-link-asw-off.txt`.
 - **The ice climb in Cliffhanger starts over again and again:** hold the trigger while the pick hits the ice, and keep holding it. Then do the same with the other hand.
 - **VR stops after changing the graphics:** turn off supersampling (SSAA), then restart the game.
+- **You need the text console:** start `breachline.exe -console`.
 - **Your hands look offset:** redo the controller calibration in the VR settings.
 
-Still stuck? Press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an [issue](https://github.com/adnaneserrai/breachline-vr/issues).
+Still stuck? Press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an [issue](https://github.com/adnaneserrai/Breachline-VR/issues).
 
 ## Status
 

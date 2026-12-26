@@ -182,7 +182,7 @@ all HUD composition layers, waypoint routing and independent-hand skin visibilit
 must exist in both clients. Compiler debug instrumentation and optional probes
 may differ; production functionality must not.
 
-React unit tests validate data conversion and message lifetime. The native launcher smoke check validates font loading, sidebar scroll isolation, the fixed dark palette and the custom frame in the actual WebView2 renderer. It also checks animation duration and intermediate opacity/position in the production bundle, and cancellation when switching pages quickly. Launcher animations are always enabled. Use `--size 640x480` to cover the minimum window size. Native dragging, multi-monitor DPI transitions and interaction appearance still require a desktop acceptance pass. WARP graphics tests establish the resource contracts under test, not H2's native call chain or the image seen in an HMD.
+React unit tests validate data conversion and message lifetime. The native launcher smoke check validates font loading, settings tabs that stay in place while the page scrolls, the fixed dark palette and the custom frame in the actual WebView2 renderer. It also checks animation duration and intermediate opacity/position in the production bundle, and cancellation when switching pages quickly. Launcher animations follow the Windows animation setting. Use `--size 640x480` to cover the minimum window size. Native dragging, multi-monitor DPI transitions and interaction appearance still require a desktop acceptance pass. WARP graphics tests establish the resource contracts under test, not H2's native call chain or the image seen in an HMD.
 
 ## Runtime dependencies and test dependencies
 

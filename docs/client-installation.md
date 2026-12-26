@@ -8,7 +8,7 @@ Run `setup.bat` once to download the base mod data. `NOTICE` names its source.
 1. Close the game before installing or updating.
 2. Extract the bundle into the game directory, preserving its folder layout.
 3. Run setup.bat once. It downloads the base files that are not included here.
-4. On Quest Link, run play-quest-link.bat; otherwise run breachline.exe. Then complete the launcher's first-use setup. A Debug bundle
+4. Run breachline.exe. Then complete the launcher's first-use setup. A Debug bundle
    instead contains breachline-debug.exe.
 5. Connect the headset and wake both controllers before entering the campaign.
    Steam Link requires SteamVR; Virtual Desktop can use VDXR or SteamVR according
@@ -16,15 +16,15 @@ Run `setup.bat` once to download the base mod data. `NOTICE` names its source.
 
 Keep openxr_loader.dll, the application manifest, steamvr/, vr_input/ and h2-mod/ resources beside
 the executable. Install updates manually from
-[this project's releases](https://github.com/adnaneserrai/breachline-vr/releases).
+[this project's releases](https://github.com/adnaneserrai/Breachline-VR/releases).
 
-See the [project documentation](https://github.com/adnaneserrai/breachline-vr/tree/main/docs)
+See the [project documentation](https://github.com/adnaneserrai/Breachline-VR/tree/main/docs)
 for controls, settings, supported behavior and remaining compatibility work.
 Report reproducible problems in the
-[project issue tracker](https://github.com/adnaneserrai/breachline-vr/issues).
+[project issue tracker](https://github.com/adnaneserrai/Breachline-VR/issues).
 
 The source and pinned dependencies are available from the
-[source repository](https://github.com/adnaneserrai/breachline-vr).
+[source repository](https://github.com/adnaneserrai/Breachline-VR).
 Preserve LICENSE, NOTICE, THIRD_PARTY_NOTICES.md and licenses/ when redistributing.
 Review docs/source-provenance.md before public redistribution.
 
@@ -72,4 +72,4 @@ No automatic API-backend switch hides a startup or frame failure.
 
 `XR_RUNTIME_JSON` optionally overrides the runtime within OpenXR; it does not
 select OpenVR. The current native bridge explicitly rejects independent eye
-rotations. See [runtime contracts and acceptance](https://github.com/adnaneserrai/breachline-vr/blob/main/docs/vr-runtime-rendering.md#openxr-frame-and-lifecycle-contracts).
+rotations. See [runtime contracts and acceptance](https://github.com/adnaneserrai/Breachline-VR/blob/main/docs/vr-runtime-rendering.md#openxr-frame-and-lifecycle-contracts).

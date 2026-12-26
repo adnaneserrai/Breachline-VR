@@ -15,7 +15,7 @@ You need a free GitHub account and nothing to install.
 
 1. Read the [NVIDIA DLSS SDK licence](https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt).
 2. Open [github.com/new/import](https://github.com/new/import) and paste
-   `https://github.com/adnaneserrai/breachline-vr`. Choose **Private**. A fork will not
+   `https://github.com/adnaneserrai/Breachline-VR`. Choose **Private**. A fork will not
    work, because forks of a public repository are public.
 3. In your copy, open **Actions**, choose **Build with DLSS**, then **Run workflow**.
    Tick the licence box and start it.
@@ -32,7 +32,7 @@ Keep the result for yourself. Do not publish it or make your copy public.
 You need Git, Python, Node.js and Visual Studio 2022 with the C++ workload.
 
 ```powershell
-git clone --recursive https://github.com/adnaneserrai/breachline-vr.git
+git clone --recursive https://github.com/adnaneserrai/Breachline-VR.git
 cd breachline-vr
 .\tools\get_dlss_sdk.ps1 -AcceptLicense
 .\tools\premake5.exe vs2022
