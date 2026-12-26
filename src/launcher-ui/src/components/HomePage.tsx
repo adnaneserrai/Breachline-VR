@@ -1,7 +1,6 @@
 import type { Translate } from "../i18n";
 import type { Notice } from "../useSettings";
 import { MotionSurface } from "./MotionSurface";
-import { Mark } from "./Mark";
 
 export function HomePage({
   t,
@@ -31,7 +30,6 @@ export function HomePage({
   return (
     <section className="home-page">
       <div className="home-poster">
-        <Mark className="home-mark" standing />
         <div className="home-identity">
           <h1>{product}</h1>
           <p className="home-tagline">{t("home.tagline")}</p>

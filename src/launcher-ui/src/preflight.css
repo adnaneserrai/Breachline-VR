@@ -30,8 +30,7 @@
   flex-shrink: 0;
   margin-bottom: 20px;
   padding: 20px 24px 16px;
-  background: var(--orange);
-  color: var(--ink);
+  border-bottom: 1px solid var(--border);
 }
 .preflight-heading h1 {
   margin: 0;

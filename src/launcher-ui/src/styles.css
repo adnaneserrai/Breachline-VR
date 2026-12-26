@@ -1,17 +1,17 @@
 :root {
-  /* Breaching orange and ink carry the brand; the working pages sit on a warm
-   * charcoal so long lists of settings stay easy to read. */
-  --orange: #ff5a1f;
-  --ink: #15110e;
+  /* A dark room and one lit doorway. Orange is the light: it marks where you
+   * are and what is switched on, and never fills an area. */
+  --orange: #f0743a;
+  --ink: #100e0d;
   --bone: #f1ede6;
-  --background: #211e1b;
-  --surface: #2a2623;
+  --background: #151312;
+  --surface: #1f1c1a;
   --text: #f1ede6;
   --muted: #b8afa3;
   --border: rgba(241, 237, 230, 0.14);
   --strong: rgba(241, 237, 230, 0.34);
   --hover: rgba(241, 237, 230, 0.09);
-  --selected: #5a2a14;
+  --selected: #4a2614;
   --primary: var(--orange);
   --on-primary: var(--ink);
   --track: transparent;
@@ -78,12 +78,8 @@ input:disabled {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }
-:is(.rail, .home-page, .preflight-heading) :focus-visible {
-  outline-color: var(--ink);
+:is(.rail, .home-page) :focus-visible {
   outline-offset: -4px;
-}
-.home-controls :focus-visible {
-  outline-color: var(--bone);
 }
 button {
   transition:
@@ -104,8 +100,7 @@ button {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--orange);
-  color: var(--ink);
+  background: var(--ink);
   app-region: drag;
   -webkit-app-region: drag;
 }
@@ -120,14 +115,15 @@ button {
   height: 60px;
 }
 .mark-frame {
-  fill: var(--ink);
+  fill: var(--bone);
 }
 .mark-line {
-  fill: var(--bone);
+  fill: var(--orange);
 }
 .rail .build-label {
   margin-top: auto;
   padding: 16px 20px;
+  color: var(--muted);
 }
 .stage {
   display: flex;
@@ -150,17 +146,16 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The start page is one poster: rail, header and artwork share the orange. */
-[data-page="play"] .app-header {
-  background: var(--orange);
-  color: var(--ink);
+/* On the start page the room fills the whole window, behind every part of it. */
+[data-page="play"] {
+  background: var(--ink) url("/images/doorway.jpg") 76% 50% / cover no-repeat;
 }
-/* The poster already carries the name and the mark. */
-[data-page="play"] .rail-brand {
+[data-page="play"] :is(.rail, .app-header, .workspace) {
+  background: transparent;
+}
+/* The page title already says the name. */
+[data-page="play"] .rail-brand .brand {
   visibility: hidden;
-}
-[data-page="play"] .window-control:not(.close):hover {
-  background: rgba(21, 17, 14, 0.14);
 }
 .window-controls {
   display: flex;
@@ -260,11 +255,10 @@ button {
   font-size: 16px;
 }
 .main-navigation button:hover:enabled {
-  background: rgba(21, 17, 14, 0.12);
+  background: var(--hover);
 }
 .main-navigation button[aria-current] {
-  background: var(--ink);
-  color: var(--bone);
+  color: var(--orange);
 }
 .sub-navigation,
 .settings-navigation {
@@ -601,8 +595,6 @@ input[aria-invalid="true"] {
   flex-direction: column;
   width: 100%;
   min-height: 0;
-  background: var(--orange);
-  color: var(--ink);
 }
 .home-poster {
   position: relative;
@@ -611,28 +603,21 @@ input[aria-invalid="true"] {
   overflow: hidden;
   container-type: size;
 }
-/* The logo at door size, standing on the launch bar. */
-.home-mark {
-  position: absolute;
-  right: 5cqw;
-  bottom: 0;
-  width: 44cqw;
-  height: 82cqh;
-}
 .home-identity {
   position: relative;
-  max-width: 50cqw;
-  padding: 6px 0 0 32px;
+  max-width: 58cqw;
+  padding: 18px 0 0 32px;
 }
 .home-identity h1 {
   margin: 0 0 18px -0.04em;
-  font-size: clamp(44px, 11.6cqw, 168px);
+  font-size: clamp(38px, 9.6cqw, 132px);
   line-height: 0.82;
   letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 .home-identity p {
   max-width: 28ch;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.4;
 }
@@ -649,8 +634,7 @@ input[aria-invalid="true"] {
   display: flex;
   align-items: stretch;
   flex-shrink: 0;
-  background: var(--ink);
-  color: var(--bone);
+  background: rgba(16, 14, 13, 0.82);
 }
 .home-launch {
   flex: 1;

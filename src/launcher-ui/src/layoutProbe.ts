@@ -118,6 +118,12 @@ export function inspectStartupNotice(version: string) {
   return { ...result, ok: Object.values(result).every(Boolean) };
 }
 
+function hasFocusRule() {
+  return [...document.styleSheets].some((sheet) => [...sheet.cssRules].some((rule) =>
+    rule instanceof CSSStyleRule && rule.selectorText.includes(":focus-visible") &&
+    rule.style.outlineStyle === "solid" && parseFloat(rule.style.outlineWidth) >= 2));
+}
+
 // The native smoke run uses an isolated, hidden window and never loads the game.
 // Keyboard users must always see where they are.
 function focusVisible() {
@@ -128,7 +134,11 @@ function focusVisible() {
   const previous = document.activeElement;
   button.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
   const style = getComputedStyle(button);
-  const visible = style.outlineStyle === "solid" && parseFloat(style.outlineWidth) >= 2;
+  // A hidden window never has the keyboard focus, so :focus-visible cannot match
+  // there. Check the style rule itself in that case.
+  const visible = document.hasFocus()
+    ? style.outlineStyle === "solid" && parseFloat(style.outlineWidth) >= 2
+    : hasFocusRule();
   button.blur();
   if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
   return visible;
@@ -451,11 +461,21 @@ export function inspectNativeComfort() {
   return { ...result, ok: Object.values(result).every(Boolean) };
 }
 
+// The picture is packed into the program; a wrong path would only show as black.
+async function artworkLoads(shell: HTMLElement) {
+  const source = /url\("(.+?)"\)/.exec(getComputedStyle(shell).backgroundImage)?.[1];
+  if (!source) return false;
+  const image = new Image();
+  image.src = source;
+  await image.decode();
+  return image.naturalWidth >= 1200;
+}
+
 export async function inspectHomeLayout() {
   const home = document.querySelector<HTMLElement>(".home-page");
   const scene = home?.querySelector<HTMLElement>(".home-poster");
-  const mark = scene?.querySelector<SVGElement>(".home-mark");
-  if (!home || !scene || !mark) throw new Error("Start page is unavailable");
+  const shell = document.querySelector<HTMLElement>(".launcher-shell");
+  if (!home || !scene || !shell) throw new Error("Start page is unavailable");
   const controls = home.querySelector<HTMLElement>(".home-controls")!;
   const content = controls.getBoundingClientRect();
   const bounds = scene.getBoundingClientRect();
@@ -467,10 +487,7 @@ export async function inspectHomeLayout() {
   const result = {
     viewport: [window.innerWidth, window.innerHeight],
     title: heading.scrollWidth <= scene.clientWidth && parseFloat(getComputedStyle(heading).fontSize) >= 36,
-    mark: (() => {
-      const rect = mark.getBoundingClientRect();
-      return rect.width > 0 && Math.abs(rect.bottom - bounds.bottom) < 1 && rect.right <= bounds.right;
-    })(),
+    artwork: await artworkLoads(shell),
     launch: home.querySelectorAll("button").length === 1,
     runtime: home.querySelectorAll("select").length === 1,
     footerHidden: !document.querySelector(".app-footer"),
@@ -510,7 +527,7 @@ export async function inspectHomeLayout() {
     ...result,
     ok:
       result.title &&
-      result.mark &&
+      result.artwork &&
       result.resizeGrips &&
       result.launch &&
       result.runtime &&
