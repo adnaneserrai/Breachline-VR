@@ -8,7 +8,7 @@ end
 function casclib.import()
 	-- Only the launcher uses this reader; do not merge its import libraries
 	-- into common.lib or impose its headers on unrelated utility sources.
-	filter "kind:ConsoleApp"
+	filter "kind:ConsoleApp or WindowedApp"
 		casclib.includes()
 		links { "casclib", "wininet" }
 	filter {}
