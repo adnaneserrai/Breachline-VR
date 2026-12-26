@@ -371,12 +371,15 @@ namespace vr::eye_fsr3_upscaler
 					return false;
 				}
 
+				// D3D11 refuses to open a shared texture without the render target flag.
+				constexpr auto input_flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET |
+				    D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS;
 				if (!create_shared_texture_pair(d12_device.Get(),
 					    d11_device5.Get(),
 					    render_w,
 					    render_h,
 					    color_format,
-					    D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS,
+					    input_flags,
 					    e.color_d12,
 					    e.color_d11) ||
 				    !create_shared_texture_pair(d12_device.Get(),
@@ -384,7 +387,7 @@ namespace vr::eye_fsr3_upscaler
 					    render_w,
 					    render_h,
 					    DXGI_FORMAT_R32_FLOAT,
-					    D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS,
+					    input_flags,
 					    e.depth_d12,
 					    e.depth_d11) ||
 				    !create_shared_texture_pair(d12_device.Get(),
@@ -392,7 +395,7 @@ namespace vr::eye_fsr3_upscaler
 					    render_w,
 					    render_h,
 					    DXGI_FORMAT_R16G16_FLOAT,
-					    D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS,
+					    input_flags,
 					    e.mv_d12,
 					    e.mv_d11) ||
 				    !create_shared_texture_pair(d12_device.Get(),
@@ -400,7 +403,7 @@ namespace vr::eye_fsr3_upscaler
 					    1u,
 					    1u,
 					    DXGI_FORMAT_R32_FLOAT,
-					    D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS,
+					    input_flags,
 					    e.exposure_d12,
 					    e.exposure_d11) ||
 				    !create_shared_texture_pair(d12_device.Get(),
