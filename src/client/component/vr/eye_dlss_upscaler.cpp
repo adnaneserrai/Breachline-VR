@@ -4,8 +4,10 @@
 #include "eye_motion_vectors.hpp"
 #include "upscaled_text.hpp"
 #include "render_tuning.hpp"
+#include "upscaler_files.hpp"
 #include "component/command.hpp"
 #include "component/console.hpp"
+#include "component/dxvk_runtime.hpp"
 #include "game/dvars.hpp"
 #include "game/game.hpp"
 #include "loader/component_loader.hpp"
@@ -18,13 +20,16 @@
 #include <filesystem>
 #include <mutex>
 #include <string>
+#include <string_view>
+#include <thread>
 
-// The NVIDIA DLSS SDK is optional and is not part of this repository.
-// premake defines BREACHLINE_DLSS when it is present in deps/ngx.
-#ifdef BREACHLINE_DLSS
-#include <nvsdk_ngx.h>
-#include <nvsdk_ngx_helpers.h>
-#endif
+// Interface headers of NVIDIA Streamline (MIT). The libraries behind them are not
+// part of this project; the launcher installs them on request.
+#pragma warning(push, 0)
+#pragma warning(disable: 4996)
+#include <sl.h>
+#include <sl_dlss.h>
+#pragma warning(pop)
 
 namespace vr::eye_dlss_upscaler
 {
@@ -40,7 +45,6 @@ namespace vr::eye_dlss_upscaler
 		std::atomic_uint32_t render_w{0}, render_h{0}, display_w{0}, display_h{0};
 		std::atomic<const char*> reason{"waiting for VR frame"};
 
-#ifdef BREACHLINE_DLSS
 		using Microsoft::WRL::ComPtr;
 
 		bool fail(const char* why, const std::uint32_t result = 0) noexcept
@@ -82,55 +86,90 @@ namespace vr::eye_dlss_upscaler
 			}
 		}
 
-		// NGX runs driver code. Keep faults inside these object-free wrappers so
-		// a DLSS problem turns the feature off instead of closing the game.
-		constexpr auto fault = static_cast<NVSDK_NGX_Result>(0xBAD0FFFF);
+		struct entry_points
+		{
+			PFun_slInit* init{};
+			PFun_slShutdown* shutdown{};
+			PFun_slSetD3DDevice* set_device{};
+			PFun_slGetFeatureFunction* feature_function{};
+			PFun_slGetNewFrameToken* frame_token{};
+			PFun_slSetConstants* set_constants{};
+			PFun_slEvaluateFeature* evaluate{};
+			PFun_slFreeResources* free_resources{};
+			PFun_slDLSSSetOptions* set_options{};
+		};
 
-		NVSDK_NGX_Result guarded_init(const wchar_t* data, ID3D11Device* device,
-			const NVSDK_NGX_FeatureCommonInfo* info) noexcept
+		// The plugins run driver code. Keep faults inside these object-free wrappers
+		// so a DLSS problem turns the feature off instead of closing the game.
+		constexpr auto fault = static_cast<sl::Result>(0xFFFF);
+
+		sl::Result guarded_init(const entry_points& api, const sl::Preferences& preferences) noexcept
+		{
+			__try { return api.init(preferences, sl::kSDKVersion); }
+			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
+		}
+
+		sl::Result guarded_device(const entry_points& api, ID3D11Device* device) noexcept
+		{
+			__try { return api.set_device(device); }
+			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
+		}
+
+		sl::Result guarded_function(const entry_points& api, const char* name, void*& out) noexcept
+		{
+			__try { return api.feature_function(sl::kFeatureDLSS, name, out); }
+			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
+		}
+
+		sl::Result guarded_options(const entry_points& api, const sl::ViewportHandle& viewport,
+			const sl::DLSSOptions& options) noexcept
+		{
+			__try { return api.set_options(viewport, options); }
+			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
+		}
+
+		sl::Result guarded_evaluate(const entry_points& api, const std::uint32_t frame, const sl::Constants& constants,
+			const sl::ViewportHandle& viewport, const sl::BaseStructure** inputs, const std::uint32_t count,
+			ID3D11DeviceContext* context) noexcept
 		{
 			__try
 			{
-				return NVSDK_NGX_D3D11_Init_with_ProjectID("6b0f4a0e-3c1d-4c5e-9f27-8d2a61b7e943",
-					NVSDK_NGX_ENGINE_TYPE_CUSTOM, "1.0", data, device, info);
+				sl::FrameToken* token = nullptr;
+				auto result = api.frame_token(token, &frame);
+				if (result != sl::Result::eOk || !token) return result == sl::Result::eOk ? fault : result;
+				result = api.set_constants(constants, *token, viewport);
+				if (result != sl::Result::eOk) return result;
+				return api.evaluate(sl::kFeatureDLSS, *token, inputs, count, context);
 			}
 			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
 		}
 
-		NVSDK_NGX_Result guarded_parameters(NVSDK_NGX_Parameter** out) noexcept
+		void guarded_release(const entry_points& api, const sl::ViewportHandle& viewport) noexcept
 		{
-			__try { return NVSDK_NGX_D3D11_GetCapabilityParameters(out); }
-			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
-		}
-
-		NVSDK_NGX_Result guarded_create(ID3D11DeviceContext* context, NVSDK_NGX_Handle** handle,
-			NVSDK_NGX_Parameter* parameters, NVSDK_NGX_DLSS_Create_Params* create) noexcept
-		{
-			__try { return NGX_D3D11_CREATE_DLSS_EXT(context, handle, parameters, create); }
-			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
-		}
-
-		NVSDK_NGX_Result guarded_evaluate(ID3D11DeviceContext* context, NVSDK_NGX_Handle* handle,
-			NVSDK_NGX_Parameter* parameters, NVSDK_NGX_D3D11_DLSS_Eval_Params* evaluate) noexcept
-		{
-			__try { return NGX_D3D11_EVALUATE_DLSS_EXT(context, handle, parameters, evaluate); }
-			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
-		}
-
-		void guarded_release(NVSDK_NGX_Handle* handle) noexcept
-		{
-			__try { NVSDK_NGX_D3D11_ReleaseFeature(handle); }
+			__try { api.free_resources(sl::kFeatureDLSS, viewport); }
 			__except (EXCEPTION_EXECUTE_HANDLER) {}
 		}
 
-		void guarded_shutdown(NVSDK_NGX_Parameter* parameters, ID3D11Device* device) noexcept
+		void guarded_shutdown(const entry_points& api) noexcept
 		{
-			__try
-			{
-				if (parameters) NVSDK_NGX_D3D11_DestroyParameters(parameters);
-				NVSDK_NGX_D3D11_Shutdown1(device);
-			}
+			__try { api.shutdown(); }
 			__except (EXCEPTION_EXECUTE_HANDLER) {}
+		}
+
+		// The DLSS plugin reports a failed frame only through its log.
+		std::atomic<DWORD> evaluating_thread{0};
+		std::atomic_uint32_t evaluation_errors{0};
+		std::atomic_uint32_t reported_errors{0};
+
+		void on_log(const sl::LogType type, const char* text)
+		{
+			if (type != sl::LogType::eError || !text) return;
+			// Expected: the mod presents to the headset, not through a swap chain proxy.
+			if (std::string_view(text).find("presentCommon") != std::string_view::npos) return;
+			if (evaluating_thread.load(std::memory_order_relaxed) == GetCurrentThreadId())
+				evaluation_errors.fetch_add(1, std::memory_order_relaxed);
+			if (reported_errors.fetch_add(1, std::memory_order_relaxed) < 8)
+				console::warn("[VR DLSS] %s\n", text);
 		}
 
 		// DLSS dispatches compute work on the game's immediate context.
@@ -192,7 +231,7 @@ namespace vr::eye_dlss_upscaler
 
 		struct eye_state
 		{
-			NVSDK_NGX_Handle* handle{};
+			bool ready{};
 			ComPtr<ID3D11Texture2D> input;    // typed copy, only when the source is typeless or sRGB
 			ComPtr<ID3D11Texture2D> output;
 			ComPtr<ID3D11Texture2D> resolved; // output in the source format, same condition as input
@@ -204,8 +243,7 @@ namespace vr::eye_dlss_upscaler
 
 			void reset() noexcept
 			{
-				if (handle) guarded_release(handle);
-				handle = nullptr;
+				ready = false;
 				input.Reset();
 				output.Reset();
 				resolved.Reset();
@@ -222,65 +260,64 @@ namespace vr::eye_dlss_upscaler
 		public:
 			void shutdown() noexcept
 			{
-				for (auto& eye : eyes) eye.reset();
-				if (initialized_) guarded_shutdown(parameters_, device_.Get());
+				if (starter_.joinable()) starter_.join();
+				for (std::uint32_t index = 0; index < eyes.size(); ++index) release(index);
+				if (initialized_) guarded_shutdown(api_);
 				initialized_ = false;
-				parameters_ = nullptr;
+				exposure_.Reset();
 				device_.Reset();
+				stage_.store(stage::stopped, std::memory_order_release);
 			}
 
+			// Loading takes several seconds, so it runs beside the game. The plain
+			// image is shown until it is done.
 			bool ensure_device(ID3D11Device* device)
 			{
-				if (initialized_ && device_.Get() == device) return true;
-				shutdown();
+				switch (stage_.load(std::memory_order_acquire))
+				{
+				case stage::ready:
+					return device_.Get() == device || stop("the graphics device changed; restart the game");
+				case stage::starting:
+				case stage::stopped:
+					return false;
+				default:
+					break;
+				}
+				if (dxvk_runtime::active()) return stop("not available with the Vulkan renderer");
+				if (!upscaler_files::installed(upscaler_files::dlss))
+					return stop("the DLSS files are not installed; use Install in the launcher settings");
 
-				std::array<wchar_t, 1024> path{};
-				const auto length = GetModuleFileNameW(nullptr, path.data(), DWORD(path.size()));
-				if (!length || length >= path.size()) return stop("could not locate the game folder");
-				const auto folder = std::filesystem::path(path.data()).parent_path();
-				std::error_code error;
-				if (!std::filesystem::is_regular_file(folder / L"nvngx_dlss.dll", error))
-					return stop("nvngx_dlss.dll is missing next to breachline.exe");
+				const float one = 1.f;
+				const D3D11_SUBRESOURCE_DATA data{&one, sizeof(one), 0};
+				D3D11_TEXTURE2D_DESC desc{};
+				desc.Width = desc.Height = desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
+				desc.Format = DXGI_FORMAT_R32_FLOAT;
+				desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+				if (FAILED(device->CreateTexture2D(&desc, &data, &exposure_)))
+					return stop("exposure texture creation failed");
 
-				const auto data = folder / L"h2-mod" / L"cache";
-				std::filesystem::create_directories(data, error);
-				const wchar_t* search[]{folder.c_str()};
-				NVSDK_NGX_FeatureCommonInfo info{};
-				info.PathListInfo.Path = search;
-				info.PathListInfo.Length = 1;
-
-				auto result = guarded_init(data.c_str(), device, &info);
-				if (NVSDK_NGX_FAILED(result))
-					return stop("NGX could not start on this GPU or driver", static_cast<std::uint32_t>(result));
-				initialized_ = true;
 				device_ = device;
-
-				result = guarded_parameters(&parameters_);
-				if (NVSDK_NGX_FAILED(result) || !parameters_)
+				stage_.store(stage::starting, std::memory_order_release);
+				reason.store("starting", std::memory_order_relaxed);
+				starter_ = std::thread([this]
 				{
-					parameters_ = nullptr;
-					shutdown();
-					return stop("NGX returned no capabilities", static_cast<std::uint32_t>(result));
-				}
-				int available = 0;
-				if (NVSDK_NGX_FAILED(parameters_->Get(NVSDK_NGX_Parameter_SuperSampling_Available, &available)) || !available)
-				{
-					int why = 0;
-					parameters_->Get(NVSDK_NGX_Parameter_SuperSampling_FeatureInitResult, &why);
-					shutdown();
-					return stop("DLSS is not available on this GPU or driver", static_cast<std::uint32_t>(why));
-				}
-				return true;
+					bool started = false;
+					try { started = start(); }
+					catch (...) { stop("unexpected error while starting"); }
+					stage_.store(started ? stage::ready : stage::stopped, std::memory_order_release);
+				});
+				return false;
 			}
 
-			bool ensure_eye(eye_state& eye, ID3D11DeviceContext* context, const D3D11_TEXTURE2D_DESC& source,
-				const color_format format, const std::uint32_t width, const std::uint32_t height, const int preset)
+			bool ensure_eye(const std::uint32_t index, const D3D11_TEXTURE2D_DESC& source, const color_format format,
+				const std::uint32_t width, const std::uint32_t height, const int preset)
 			{
-				if (eye.handle && eye.render_w == source.Width && eye.render_h == source.Height &&
+				auto& eye = eyes[index];
+				if (eye.ready && eye.render_w == source.Width && eye.render_h == source.Height &&
 					eye.display_w == width && eye.display_h == height && eye.format == source.Format &&
 					eye.preset == preset)
 					return true;
-				eye.reset();
+				release(index);
 
 				D3D11_TEXTURE2D_DESC desc{};
 				desc.Width = width;
@@ -310,32 +347,19 @@ namespace vr::eye_dlss_upscaler
 				}
 
 				const auto native = source.Width == width && source.Height == height;
-				const auto quality = native ? NVSDK_NGX_PerfQuality_Value_DLAA
-					: float(source.Width) / float(width) >= 0.62f ? NVSDK_NGX_PerfQuality_Value_MaxQuality
-					: NVSDK_NGX_PerfQuality_Value_Balanced;
-				for (const char* hint : {NVSDK_NGX_Parameter_DLSS_Hint_Render_Preset_DLAA,
-					NVSDK_NGX_Parameter_DLSS_Hint_Render_Preset_Quality,
-					NVSDK_NGX_Parameter_DLSS_Hint_Render_Preset_Balanced})
-					parameters_->Set(hint, static_cast<unsigned int>(preset));
-
-				NVSDK_NGX_DLSS_Create_Params create{};
-				create.Feature.InWidth = source.Width;
-				create.Feature.InHeight = source.Height;
-				create.Feature.InTargetWidth = width;
-				create.Feature.InTargetHeight = height;
-				create.Feature.InPerfQualityValue = quality;
-				// Motion vectors come from jittered matrices at render resolution.
-				create.InFeatureCreateFlags = NVSDK_NGX_DLSS_Feature_Flags_MVLowRes |
-					NVSDK_NGX_DLSS_Feature_Flags_MVJittered | NVSDK_NGX_DLSS_Feature_Flags_DepthInverted;
-				if (format.hdr)
-					create.InFeatureCreateFlags |= NVSDK_NGX_DLSS_Feature_Flags_IsHDR |
-						NVSDK_NGX_DLSS_Feature_Flags_AutoExposure;
-				const auto result = guarded_create(context, &eye.handle, parameters_, &create);
-				if (NVSDK_NGX_FAILED(result) || !eye.handle)
-				{
-					eye.handle = nullptr;
-					return stop("DLSS feature creation failed", static_cast<std::uint32_t>(result));
-				}
+				sl::DLSSOptions options{};
+				options.mode = native ? sl::DLSSMode::eDLAA
+					: float(source.Width) / float(width) >= 0.62f ? sl::DLSSMode::eMaxQuality
+					: sl::DLSSMode::eBalanced;
+				options.outputWidth = width;
+				options.outputHeight = height;
+				options.colorBuffersHDR = format.hdr ? sl::Boolean::eTrue : sl::Boolean::eFalse;
+				options.useAutoExposure = options.colorBuffersHDR;
+				options.dlaaPreset = options.qualityPreset = options.balancedPreset =
+					static_cast<sl::DLSSPreset>(preset);
+				if (const auto result = guarded_options(api_, viewports_[index], options); result != sl::Result::eOk)
+					return stop("DLSS rejected the image size", static_cast<std::uint32_t>(result));
+				eye.ready = true;
 				eye.render_w = source.Width;
 				eye.render_h = source.Height;
 				eye.display_w = width;
@@ -353,39 +377,174 @@ namespace vr::eye_dlss_upscaler
 				return fail(why, result);
 			}
 
-			NVSDK_NGX_Parameter* parameters() const noexcept { return parameters_; }
+			// False when this frame has no usable result.
+			bool evaluate(const std::uint32_t index, ID3D11DeviceContext* context, ID3D11Texture2D* color,
+				const eye_motion_vectors::eye_inputs& inputs)
+			{
+				auto& eye = eyes[index];
+				// Both eyes of a pair share one frame.
+				if (inputs.pair_id != frame_pair_ || frame_eyes_ & (1u << index))
+				{
+					++frame_;
+					frame_pair_ = inputs.pair_id;
+					frame_eyes_ = 0;
+				}
+				frame_eyes_ |= 1u << index;
+
+				sl::Constants constants{};
+				for (auto* matrix : {&constants.cameraViewToClip, &constants.clipToCameraView, &constants.clipToLensClip,
+					&constants.clipToPrevClip, &constants.prevClipToClip})
+				{
+					matrix->setRow(0, {1.f, 0.f, 0.f, 0.f});
+					matrix->setRow(1, {0.f, 1.f, 0.f, 0.f});
+					matrix->setRow(2, {0.f, 0.f, 1.f, 0.f});
+					matrix->setRow(3, {0.f, 0.f, 0.f, 1.f});
+				}
+				constants.jitterOffset = {inputs.jitter_x, inputs.jitter_y};
+				constants.mvecScale = {1.f, 1.f}; // already a fraction of the image
+				constants.cameraPinholeOffset = {0.f, 0.f};
+				constants.cameraPos = {0.f, 0.f, 0.f};
+				constants.cameraUp = {0.f, 1.f, 0.f};
+				constants.cameraRight = {1.f, 0.f, 0.f};
+				constants.cameraFwd = {0.f, 0.f, 1.f};
+				// Required fields that super resolution does not read.
+				constants.cameraNear = 0.1f;
+				constants.cameraFar = 10000.f;
+				constants.cameraFOV = 1.7f;
+				constants.cameraAspectRatio = float(eye.display_w) / float(eye.display_h);
+				constants.depthInverted = sl::Boolean::eTrue;
+				constants.cameraMotionIncluded = sl::Boolean::eTrue;
+				constants.motionVectors3D = sl::Boolean::eFalse;
+				// Motion vectors come from jittered matrices at render resolution.
+				constants.motionVectorsJittered = sl::Boolean::eTrue;
+				constants.reset = !eye.has_history || inputs.pair_id <= eye.last_pair ||
+					inputs.pair_id - eye.last_pair > 8u ? sl::Boolean::eTrue : sl::Boolean::eFalse;
+
+				const sl::Extent render{0, 0, eye.render_w, eye.render_h};
+				const sl::Extent display{0, 0, eye.display_w, eye.display_h};
+				const sl::Extent pixel{0, 0, 1, 1};
+				const auto wrap = [](void* texture)
+				{
+					sl::Resource item{sl::ResourceType::eTex2d, texture};
+					item.flags = 0;
+					return item;
+				};
+				auto color_in = wrap(color), color_out = wrap(eye.output.Get()), depth = wrap(inputs.depth_r32),
+					motion = wrap(inputs.motion_vectors), exposure = wrap(exposure_.Get());
+				constexpr auto life = sl::ResourceLifecycle::eValidUntilEvaluate;
+				const sl::ResourceTag color_in_tag{&color_in, sl::kBufferTypeScalingInputColor, life, &render};
+				const sl::ResourceTag color_out_tag{&color_out, sl::kBufferTypeScalingOutputColor, life, &display};
+				const sl::ResourceTag depth_tag{&depth, sl::kBufferTypeDepth, life, &render};
+				const sl::ResourceTag motion_tag{&motion, sl::kBufferTypeMotionVectors, life, &render};
+				const sl::ResourceTag exposure_tag{&exposure, sl::kBufferTypeExposure, life, &pixel};
+				std::array<const sl::BaseStructure*, 6> tags{&viewports_[index], &color_in_tag, &color_out_tag,
+					&depth_tag, &motion_tag, &exposure_tag};
+
+				evaluation_errors.store(0, std::memory_order_relaxed);
+				evaluating_thread.store(GetCurrentThreadId(), std::memory_order_relaxed);
+				const auto result = guarded_evaluate(api_, frame_, constants, viewports_[index], tags.data(),
+					static_cast<std::uint32_t>(tags.size()), context);
+				evaluating_thread.store(0, std::memory_order_relaxed);
+				if (result == sl::Result::eOk && !evaluation_errors.load(std::memory_order_relaxed))
+				{
+					bad_frames_ = 0;
+					return true;
+				}
+				eye.has_history = false;
+				if (result == fault || ++bad_frames_ >= 6)
+					return stop("DLSS evaluation failed", static_cast<std::uint32_t>(result));
+				return fail("DLSS skipped a frame", static_cast<std::uint32_t>(result));
+			}
+
 			std::array<eye_state, 2> eyes{};
 
 		private:
+			enum class stage { idle, starting, ready, stopped };
+
+			void release(const std::uint32_t index) noexcept
+			{
+				if (eyes[index].ready && api_.free_resources) guarded_release(api_, viewports_[index]);
+				eyes[index].reset();
+			}
+
+			bool start()
+			{
+				const auto root = upscaler_files::folder(upscaler_files::dlss);
+				const auto library = LoadLibraryExW((root / L"sl.interposer.dll").c_str(), nullptr,
+					LOAD_WITH_ALTERED_SEARCH_PATH);
+				if (!library) return stop("could not load the DLSS files", GetLastError());
+				const auto find = [library](const char* name, auto& target)
+				{
+					target = reinterpret_cast<std::remove_reference_t<decltype(target)>>(GetProcAddress(library, name));
+					return target != nullptr;
+				};
+				if (!find("slInit", api_.init) || !find("slShutdown", api_.shutdown) ||
+					!find("slSetD3DDevice", api_.set_device) || !find("slGetFeatureFunction", api_.feature_function) ||
+					!find("slGetNewFrameToken", api_.frame_token) || !find("slSetConstants", api_.set_constants) ||
+					!find("slEvaluateFeature", api_.evaluate) || !find("slFreeResources", api_.free_resources))
+					return stop("the DLSS files are incomplete; install them again");
+
+				const wchar_t* folders[]{root.c_str()};
+				const sl::Feature features[]{sl::kFeatureDLSS};
+				sl::Preferences preferences{};
+				preferences.pathsToPlugins = folders;
+				preferences.numPathsToPlugins = 1;
+				preferences.logMessageCallback = &on_log;
+				// No downloads or updates in the background, and no hooks in the game.
+				preferences.flags = sl::PreferenceFlags::eDisableCLStateTracking |
+					sl::PreferenceFlags::eUseManualHooking | sl::PreferenceFlags::eUseFrameBasedResourceTagging;
+				preferences.featuresToLoad = features;
+				preferences.numFeaturesToLoad = 1;
+				preferences.engineVersion = "1.0";
+				preferences.projectId = "6b0f4a0e-3c1d-4c5e-9f27-8d2a61b7e943";
+				preferences.renderAPI = sl::RenderAPI::eD3D11;
+				auto result = guarded_init(api_, preferences);
+				if (result != sl::Result::eOk)
+					return stop("DLSS could not start on this GPU or driver", static_cast<std::uint32_t>(result));
+				initialized_ = true;
+				result = guarded_device(api_, device_.Get());
+				if (result != sl::Result::eOk)
+					return stop("DLSS rejected the graphics device", static_cast<std::uint32_t>(result));
+				void* options = nullptr;
+				result = guarded_function(api_, "slDLSSSetOptions", options);
+				if (result != sl::Result::eOk || !options)
+					return stop("DLSS is not available on this GPU or driver", static_cast<std::uint32_t>(result));
+				api_.set_options = reinterpret_cast<PFun_slDLSSSetOptions*>(options);
+				return true;
+			}
+
+			entry_points api_{};
+			std::atomic<stage> stage_{stage::idle};
+			std::thread starter_;
 			bool initialized_{};
-			NVSDK_NGX_Parameter* parameters_{};
 			ComPtr<ID3D11Device> device_;
+			ComPtr<ID3D11Texture2D> exposure_;
+			const std::array<sl::ViewportHandle, 2> viewports_{sl::ViewportHandle{0u}, sl::ViewportHandle{1u}};
+			std::uint32_t frame_{};
+			std::uint64_t frame_pair_{};
+			std::uint32_t frame_eyes_{};
+			std::uint32_t bad_frames_{};
 		};
 
 		std::mutex mutex;
-		backend dlss;
-#endif
+		// Left to the process: nothing here may be destroyed after the device is gone.
+		backend& dlss = *new backend;
 	}
 
 	bool requested() noexcept
 	{
-#ifdef BREACHLINE_DLSS
 		return alive.load(std::memory_order_acquire) && !broken.load(std::memory_order_acquire) &&
 			enabled_dvar && enabled_dvar->current.enabled;
-#else
-		return false;
-#endif
 	}
 
-	bool upscale_eye([[maybe_unused]] const std::uint32_t index,
-		[[maybe_unused]] const d3d11::device_snapshot& graphics,
-		[[maybe_unused]] ID3D11Texture2D* source,
-		[[maybe_unused]] const std::uint32_t width,
-		[[maybe_unused]] const std::uint32_t height,
+	bool upscale_eye(const std::uint32_t index,
+		const d3d11::device_snapshot& graphics,
+		ID3D11Texture2D* source,
+		const std::uint32_t width,
+		const std::uint32_t height,
 		ID3D11Texture2D*& out) noexcept
 	{
 		out = nullptr;
-#ifdef BREACHLINE_DLSS
 		if (!requested()) return false;
 		try
 		{
@@ -400,6 +559,13 @@ namespace vr::eye_dlss_upscaler
 				// Without DLSS nothing would remove the sub-pixel jitter.
 				render_tuning::fsr3_jitter_active.store(false, std::memory_order_release);
 				return fail("unsupported source texture or a render scale above 100%");
+			}
+
+			const std::lock_guard lock(mutex);
+			if (!dlss.ensure_device(graphics.device.Get()))
+			{
+				render_tuning::fsr3_jitter_active.store(false, std::memory_order_release);
+				return false;
 			}
 
 			// Motion vectors and jitter start with the next rendered pair.
@@ -417,34 +583,17 @@ namespace vr::eye_dlss_upscaler
 				return false;
 			}
 
-			const std::lock_guard lock(mutex);
 			const auto queue = d3d11::acquire_gpu_queue_interop();
 			auto* context = graphics.context.Get();
 			const state_guard state(context);
-			if (!dlss.ensure_device(graphics.device.Get())) return false;
 			auto& eye = dlss.eyes[index];
 			const int preset = preset_dvar ? preset_dvar->current.integer : 0;
-			if (!dlss.ensure_eye(eye, context, desc, format, width, height, preset)) return false;
+			if (!dlss.ensure_eye(index, desc, format, width, height, preset)) return false;
 			const auto text = upscaled_text::take(source, index);
 			auto* const scene = text ? text->clean.Get() : source;
 			if (eye.input) context->CopyResource(eye.input.Get(), scene);
 
-			NVSDK_NGX_D3D11_DLSS_Eval_Params evaluate{};
-			evaluate.Feature.pInColor = eye.input ? eye.input.Get() : scene;
-			evaluate.Feature.pInOutput = eye.output.Get();
-			evaluate.pInDepth = inputs.depth_r32;
-			evaluate.pInMotionVectors = inputs.motion_vectors;
-			evaluate.InJitterOffsetX = inputs.jitter_x;
-			evaluate.InJitterOffsetY = inputs.jitter_y;
-			evaluate.InRenderSubrectDimensions.Width = desc.Width;
-			evaluate.InRenderSubrectDimensions.Height = desc.Height;
-			evaluate.InMVScaleX = float(desc.Width);
-			evaluate.InMVScaleY = float(desc.Height);
-			evaluate.InReset = (!eye.has_history || inputs.pair_id <= eye.last_pair ||
-				inputs.pair_id - eye.last_pair > 8u) ? 1 : 0;
-			const auto result = guarded_evaluate(context, eye.handle, dlss.parameters(), &evaluate);
-			if (NVSDK_NGX_FAILED(result))
-				return backend::stop("DLSS evaluation failed", static_cast<std::uint32_t>(result));
+			if (!dlss.evaluate(index, context, eye.input ? eye.input.Get() : scene, inputs)) return false;
 			if (eye.resolved) context->CopyResource(eye.resolved.Get(), eye.output.Get());
 			if (text) upscaled_text::draw(*text, context, eye.resolved ? eye.resolved.Get() : eye.output.Get(), width, height);
 
@@ -465,9 +614,6 @@ namespace vr::eye_dlss_upscaler
 			broken.store(true, std::memory_order_release);
 			return fail("unexpected error");
 		}
-#else
-		return false;
-#endif
 	}
 
 	class component final : public component_interface
@@ -476,19 +622,14 @@ namespace vr::eye_dlss_upscaler
 		void post_unpack() override
 		{
 			enabled_dvar = dvars::register_bool("vr_dlss", false, game::DVAR_FLAG_SAVED,
-				"NVIDIA DLSS (or DLAA at 100% render scale) for each eye; GeForce RTX and OpenXR only");
+				"NVIDIA DLSS (or DLAA at 100% render scale) for each eye; needs a GeForce RTX card and the files installed by the launcher");
 			preset_dvar = dvars::register_int("vr_dlssPreset", 0, 0, 15, game::DVAR_FLAG_SAVED,
 				"DLSS model preset (0 = NVIDIA default)");
 			alive.store(true, std::memory_order_release);
 			command::add("vr_dlss_status", []
 			{
-#ifdef BREACHLINE_DLSS
-				constexpr auto built = 1;
-#else
-				constexpr auto built = 0;
-#endif
-				console::info("[VR DLSS] built=%d enabled=%d evaluations=%llu failures=%llu render=%ux%u display=%ux%u "
-					"result=0x%08X reason=%s\n", built, requested() ? 1 : 0,
+				console::info("[VR DLSS] installed=%d enabled=%d evaluations=%llu failures=%llu render=%ux%u display=%ux%u "
+					"result=0x%08X reason=%s\n", upscaler_files::installed(upscaler_files::dlss) ? 1 : 0, requested() ? 1 : 0,
 					static_cast<unsigned long long>(evaluations.load()), static_cast<unsigned long long>(failures.load()),
 					render_w.load(), render_h.load(), display_w.load(), display_h.load(), last_result.load(), reason.load());
 			});
@@ -497,10 +638,8 @@ namespace vr::eye_dlss_upscaler
 		void pre_destroy() override
 		{
 			alive.store(false, std::memory_order_release);
-#ifdef BREACHLINE_DLSS
 			const std::lock_guard lock(mutex);
 			dlss.shutdown();
-#endif
 		}
 	};
 }

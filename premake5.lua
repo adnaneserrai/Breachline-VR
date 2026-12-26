@@ -209,13 +209,8 @@ filter {}
 
 links {"common"}
 
--- Optional NVIDIA DLSS SDK. It has its own licence and is never committed.
-if os.isfile("deps/ngx/nvsdk_ngx_s.lib") then
-	defines {"BREACHLINE_DLSS"}
-	includedirs {"./deps/ngx"}
-	libdirs {"./deps/ngx"}
-	links {"nvsdk_ngx_s"}
-end
+-- NVIDIA Streamline interface headers (MIT). DLSS itself is installed by the player.
+includedirs {"./deps/streamline/include"}
 
 prebuildcommands {"pushd %{_MAIN_SCRIPT_DIR}", "tools\\premake5 generate-buildinfo", "popd"}
 
