@@ -31,20 +31,15 @@ export async function inspectPageTransitions() {
   const previous = buttons.findIndex((button) => button.hasAttribute("aria-current"));
   const select = (index: number) => flushSync(() => buttons[index].click());
   select(2);
-  const languageTitle = !!document.querySelector(".language-page .page-heading h1 .decode-glow");
-  const titleAnimations = [...document.querySelectorAll(".language-page h1 .decode-glyph")]
-    .flatMap((glyph) => glyph.getAnimations().filter((animation) => animation.id === "launcher-decode"));
-  const pageTitleDurationMs = Math.max(...titleAnimations.map((animation) =>
-    Number(animation.effect!.getComputedTiming().endTime)));
+  const title = (page: string) => !!document.querySelector(`${page} .page-heading h1`)?.textContent;
+  const languageTitle = title(".language-page");
   select(4);
-  const aboutTitle = !!document.querySelector(".about-page .page-heading h1 .decode-glow");
-  const aboutRoles = [...document.querySelectorAll(".about-page .credits-group h2")].every((heading) =>
-    !!heading.querySelector(".decode-text") && !heading.querySelector(".decode-glow"));
-  const aboutIds = [...document.querySelectorAll(".about-page .credits-group li")].every((person) =>
-    !!person.querySelector(".decode-glow"));
+  const aboutTitle = title(".about-page");
+  const aboutCredits = [...document.querySelectorAll(".about-page .credits-group")].every((group) =>
+    !!group.querySelector("h2")?.textContent && !!group.querySelector("li")?.textContent);
   select(3);
-  await untilVisible(".help-page .page-heading h1 .decode-glow");
-  const helpTitle = !!document.querySelector(".help-page .page-heading h1 .decode-glow");
+  await untilVisible(".help-page .page-heading h1");
+  const helpTitle = title(".help-page");
   const help = document.querySelector<HTMLElement>(".help-page")!;
   finishFiniteAnimations();
   const chrome = [".page-heading", ".help-search", ".sub-navigation"]
@@ -72,7 +67,7 @@ export async function inspectPageTransitions() {
   const categories = [...document.querySelectorAll<HTMLButtonElement>(".settings-navigation button")];
   const previousCategory = categories.findIndex((button) => button.hasAttribute("aria-current"));
   flushSync(() => categories[0].click());
-  const settingsTitle = !!document.querySelector(".settings-page .page-heading h1 .decode-glow");
+  const settingsTitle = title(".settings-page");
   const fixture = document.createElement("div");
   fixture.style.cssText = "position:fixed;visibility:hidden;pointer-events:none";
   document.body.append(fixture);
@@ -97,48 +92,10 @@ export async function inspectPageTransitions() {
   if (previousCategory >= 0) flushSync(() => categories[previousCategory].click());
   if (previous >= 0) select(previous);
   finishFiniteAnimations();
-  const result = { languageTitle, pageTitleDurationMs, aboutTitle, aboutRoles, aboutIds, helpTitle, helpFadeOnly, helpChromeStable,
+  const result = { languageTitle, aboutTitle, aboutCredits, helpTitle, helpFadeOnly, helpChromeStable,
     settingsTitle, forwardX, backX };
-  return { ...result, ok: languageTitle && Math.abs(pageTitleDurationMs - 600) < 0.1 &&
-    aboutTitle && aboutRoles && aboutIds && helpTitle && helpFadeOnly && helpChromeStable &&
-    settingsTitle && forwardX > 0 && backX < 0 };
-}
-
-function inspectTextGlow() {
-  const title = document.querySelector<HTMLElement>(".home-identity h1")!;
-  const glows = [...title.querySelectorAll<HTMLElement>(".decode-glow")];
-  const result = {
-    titleAndVersion: glows.length > 0 && !!document.querySelector(".home-identity p .decode-glow"),
-    green: glows.every((glow) => getComputedStyle(glow, "::before").color === "rgb(255, 90, 31)"),
-    synced: glows.every((glow) => glow.dataset.glyph === glow.previousElementSibling?.textContent),
-    foregroundClear: glows.every((glow) =>
-      getComputedStyle(glow.previousElementSibling!).maskImage === "none" &&
-      getComputedStyle(glow.parentElement!).maskImage === "none" &&
-      getComputedStyle(glow).maskImage !== "none"),
-    enlarged: parseFloat(getComputedStyle(title).fontSize) >= 36,
-    moving: false,
-    flickerIndependent: false,
-  };
-  const glow = glows[0];
-  const scan = glow?.getAnimations().find((animation) => animation instanceof CSSAnimation && animation.animationName === "decode-scan");
-  if (scan) {
-    scan.pause();
-    scan.currentTime = 0;
-    const start = getComputedStyle(glow).maskPosition;
-    scan.currentTime = Number(scan.effect!.getTiming().duration) / 2;
-    result.moving = getComputedStyle(glow).maskPosition !== start;
-    scan.play();
-    const label = glow.closest<HTMLElement>(".decode-text")!;
-    const previous = label.style.getPropertyValue("--decode-flicker");
-    const before = Number(getComputedStyle(glow).opacity);
-    label.style.setProperty("--decode-flicker", "0.5");
-    finishFiniteAnimations(glow.getAnimations());
-    result.flickerIndependent = Number(getComputedStyle(glow).opacity) < before &&
-      getComputedStyle(glow.previousElementSibling!).opacity === "1";
-    label.style.setProperty("--decode-flicker", previous);
-    finishFiniteAnimations(glow.getAnimations());
-  }
-  return { ...result, ok: Object.values(result).every(Boolean) };
+  return { ...result, ok: languageTitle && aboutTitle && aboutCredits && helpTitle && helpFadeOnly &&
+    helpChromeStable && settingsTitle && forwardX > 0 && backX < 0 };
 }
 
 export function inspectStartupNotice(version: string) {
@@ -151,7 +108,7 @@ export function inspectStartupNotice(version: string) {
     modal: dialog.matches(":modal"),
     version: text.includes(version) && !!version,
     paragraphs: content.querySelectorAll("p").length === 3,
-    diagnostics: text.includes("vr_diagnose") && text.includes("minidump"),
+    diagnostics: text.includes("Ctrl+Shift+F8"),
     fits: bounds.left >= 0 && bounds.top >= 0 && bounds.right <= innerWidth && bounds.bottom <= innerHeight,
     contentFits: content.scrollWidth <= content.clientWidth + 1,
     dismissed: false,
@@ -162,58 +119,19 @@ export function inspectStartupNotice(version: string) {
 }
 
 // The native smoke run uses an isolated, hidden window and never loads the game.
-function focusOutlineHidden() {
+// Keyboard users must always see where they are.
+function focusVisible() {
   const button = document.querySelector<HTMLButtonElement>(
     '.main-navigation button[aria-current="page"]',
   );
   if (!button) return false;
   const previous = document.activeElement;
-  button.focus({ preventScroll: true });
-  const hidden = getComputedStyle(button).outlineStyle === "none";
+  button.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+  const style = getComputedStyle(button);
+  const visible = style.outlineStyle === "solid" && parseFloat(style.outlineWidth) >= 2;
   button.blur();
   if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
-  return hidden;
-}
-
-async function inspectDecodedText() {
-  const labels = [...document.querySelectorAll<HTMLElement>(".home-identity .decode-text")];
-  const results = [];
-  for (const label of labels) {
-    const glyphs = [...label.querySelectorAll<HTMLElement>(".decode-glyph")];
-    const entries = glyphs.flatMap((glyph) => {
-      const animation = glyph.getAnimations().find((item) => item.id === "launcher-decode");
-      return animation ? [{ glyph, animation }] : [];
-    });
-    if (entries.length < 2) throw new Error("Text reveal animations are unavailable");
-    const original = (glyph: HTMLElement) => glyph.previousElementSibling!.textContent;
-    const width = label.getBoundingClientRect().width;
-    const [first, next] = entries;
-    const timing = first.animation.effect!.getTiming();
-    const duration = Number(timing.duration);
-    for (const { animation } of entries) {
-      animation.pause();
-      animation.currentTime = (timing.delay ?? 0) + duration / 2;
-    }
-    const opacity = Number(getComputedStyle(first.glyph).opacity);
-    const sequential = opacity > 0 && opacity < 1 &&
-      entries.slice(1).every(({ glyph }) => Number(getComputedStyle(glyph).opacity) === 0);
-    const scrambled = first.glyph.textContent !== original(first.glyph);
-    first.animation.finish();
-    await first.animation.finished;
-    next.animation.currentTime = (next.animation.effect!.getTiming().delay ?? 0) + duration / 2;
-    const settledBeforeNext = first.glyph.textContent === original(first.glyph) &&
-      Number(getComputedStyle(first.glyph).opacity) === 1 &&
-      Number(getComputedStyle(next.glyph).opacity) > 0 &&
-      Number(getComputedStyle(next.glyph).opacity) < 1;
-    for (const { animation } of entries) animation.finish();
-    await Promise.all(entries.map(({ animation }) => animation.finished));
-    const stable = glyphs.every((glyph) => glyph.textContent === original(glyph)) &&
-      label.getBoundingClientRect().width === width;
-    results.push({ sequential, scrambled, settledBeforeNext, stable,
-      durationMs: duration * entries.length, delayMs: timing.delay });
-  }
-  return { labels: results, ok: results.every((result) =>
-    result.sequential && result.scrambled && result.settledBeforeNext && result.stable) };
+  return visible;
 }
 
 export async function inspectLauncherMotion() {
@@ -229,9 +147,7 @@ export async function inspectLauncherMotion() {
     document
       .getAnimations()
       .filter((animation) => animation.id === "launcher-enter");
-  const previousText = document.getAnimations().filter((animation) => animation.id === "launcher-decode");
   flushSync(() => alternate.click());
-  const textCancelled = previousText.every((animation) => animation.playState === "idle");
   const entering = entries();
   const frames = entering.map((animation) => {
     const effect = animation.effect as KeyframeEffect;
@@ -249,7 +165,6 @@ export async function inspectLauncherMotion() {
   const interrupted = entering.every(
     (animation) => animation.playState === "idle",
   );
-  const textReveal = await inspectDecodedText();
   // A hidden WebView suspends animation frames. Finish the finite UI effects
   // explicitly so geometry is measured at rest without a wall-clock wait.
   finishFiniteAnimations();
@@ -259,6 +174,7 @@ export async function inspectLauncherMotion() {
   const result = {
     pageEnter: entering.length > 0,
     visibleFrames:
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
       frames.length > 0 &&
       frames.every(
         (frame) =>
@@ -270,8 +186,6 @@ export async function inspectLauncherMotion() {
       ),
     frames,
     interrupted,
-    textCancelled,
-    textReveal,
     controlTransitions: durations.some((value) => value > 0),
   };
   return {
@@ -280,8 +194,6 @@ export async function inspectLauncherMotion() {
       result.pageEnter &&
       result.visibleFrames &&
       result.interrupted &&
-      result.textCancelled &&
-      result.textReveal.ok &&
       result.controlTransitions,
   };
 }
@@ -298,8 +210,7 @@ export function inspectLauncherSelect() {
         const option = control.querySelector("option");
         return (
           style.appearance === "base-select" &&
-          picker.borderTopLeftRadius === "2px" &&
-          picker.backdropFilter.includes("blur(32px)") &&
+          picker.borderTopLeftRadius === "0px" &&
           picker.transitionProperty.includes("opacity") &&
           picker.maxBlockSize === "stretch" &&
           !!option &&
@@ -380,17 +291,17 @@ export async function inspectLaunchDialog() {
 }
 
 export function inspectLauncherLayout() {
-  const sidebar = document.querySelector<HTMLElement>(".settings-navigation");
+  const tabs = document.querySelector<HTMLElement>(".settings-navigation");
   const content = document.querySelector<HTMLElement>(".settings-page");
   const workspace = document.querySelector<HTMLElement>(".workspace");
-  if (!sidebar || !content || !workspace)
+  if (!tabs || !content || !workspace)
     throw new Error("Settings layout is unavailable");
-  const before = sidebar.getBoundingClientRect();
+  const before = tabs.getBoundingClientRect();
   const viewport = workspace.getBoundingClientRect();
   const previousScroll = content.scrollTop;
   content.scrollTop = content.scrollHeight;
-  const after = sidebar.getBoundingClientRect();
-  const buttonsVisible = [...sidebar.querySelectorAll("button")].every(
+  const after = tabs.getBoundingClientRect();
+  const buttonsVisible = [...tabs.querySelectorAll("button")].every(
     (button) => {
       const rect = button.getBoundingClientRect();
       return rect.top >= viewport.top - 1 && rect.bottom <= viewport.bottom + 1;
@@ -399,10 +310,10 @@ export function inspectLauncherLayout() {
   const result = {
     viewport: [window.innerWidth, window.innerHeight],
     contentScrolls: content.scrollTop > 0,
-    sidebarStable:
+    tabsStable:
       Math.abs(before.top - after.top) < 1 &&
       Math.abs(before.bottom - after.bottom) < 1,
-    sidebarFits:
+    tabsFit:
       before.top >= viewport.top - 1 &&
       before.bottom <= viewport.bottom + 1 &&
       buttonsVisible,
@@ -415,7 +326,9 @@ export function inspectLauncherLayout() {
       return (
         reset.left >= viewport.left &&
         reset.bottom <= viewport.bottom + 1 &&
-        reset.top >= before.bottom - 1
+        reset.top >= viewport.top - 1 &&
+        reset.right <= viewport.right + 1 &&
+        reset.left >= before.right - 1
       );
     })(),
     dark: getComputedStyle(document.documentElement).colorScheme === "dark",
@@ -436,15 +349,15 @@ export function inspectLauncherLayout() {
       !!content.querySelector("#vr_controllerPoseMode"),
     calibrationCommands: [...content.querySelectorAll(".calibration-command code")].length ===
       (content.querySelector<HTMLInputElement>('#vr_handAnglesIndependent, #vr_standardHandAnglesIndependent')?.checked ? 9 : 6),
-    focusOutlineHidden: focusOutlineHidden(),
+    focusVisible: focusVisible(),
   };
   content.scrollTop = previousScroll;
   return {
     ...result,
     ok:
       result.contentScrolls &&
-      result.sidebarStable &&
-      result.sidebarFits &&
+      result.tabsStable &&
+      result.tabsFit &&
       result.workspaceFits &&
       result.footerHidden &&
       result.resetVisible &&
@@ -453,7 +366,7 @@ export function inspectLauncherLayout() {
       result.calibrationRows &&
       result.worldSizeFirst &&
       result.calibrationCommands &&
-      result.focusOutlineHidden,
+      result.focusVisible,
   };
 }
 
@@ -537,79 +450,35 @@ export function inspectNativeComfort() {
   finishFiniteAnimations();
   return { ...result, ok: Object.values(result).every(Boolean) };
 }
-function inspectHomeParallax(scene: HTMLElement, image: HTMLImageElement) {
-  const bounds = scene.getBoundingClientRect();
-  const controls = scene.querySelector<HTMLElement>(".home-controls")!;
-  const identity = scene.querySelector<HTMLElement>(".home-identity")!;
-  const before = controls.getBoundingClientRect();
-  let moved = true;
-  let covered = true;
-  let foregroundMoved = true;
-  for (const direction of [-1, 1]) {
-    scene.dispatchEvent(new PointerEvent("pointermove", {
-      pointerType: "mouse",
-      clientX: direction < 0 ? bounds.left : bounds.right,
-      clientY: direction < 0 ? bounds.top : bounds.bottom,
-    }));
-    for (const animation of image.getAnimations()) animation.finish();
-    for (const animation of identity.getAnimations()) animation.finish();
-    const transform = new DOMMatrixReadOnly(getComputedStyle(image).transform);
-    moved &&= transform.m41 * direction > 0 && transform.m42 * direction > 0 &&
-      Math.abs(transform.m41) <= 4 && Math.abs(transform.m42) <= 4;
-    const foreground = getComputedStyle(identity).translate.split(" ").map(parseFloat);
-    foregroundMoved &&= foreground.length === 2 && foreground.every((offset) =>
-      offset * direction > 4 && Math.abs(offset) <= 6);
-    const artwork = image.getBoundingClientRect();
-    covered &&= artwork.left <= bounds.left && artwork.top <= bounds.top &&
-      artwork.right >= bounds.right && artwork.bottom >= bounds.bottom;
-  }
-  const lastImage = getComputedStyle(image).transform;
-  const lastIdentity = getComputedStyle(identity).translate;
-  scene.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
-  for (const animation of image.getAnimations()) animation.finish();
-  for (const animation of identity.getAnimations()) animation.finish();
-  const after = controls.getBoundingClientRect();
-  return {
-    moved, covered, foregroundMoved,
-    retained: getComputedStyle(image).transform === lastImage &&
-      getComputedStyle(identity).translate === lastIdentity,
-    controlsStable: before.x === after.x && before.y === after.y,
-  };
-}
 
 export async function inspectHomeLayout() {
-  const image = document.querySelector<HTMLImageElement>("#home-background");
   const home = document.querySelector<HTMLElement>(".home-page");
-  const scene = home?.querySelector<HTMLElement>(".home-scene");
-  if (!image || !home || !scene) throw new Error("Home background is unavailable");
-  await image.decode();
-  const content = home
-    .querySelector<HTMLElement>(".home-controls")!
-    .getBoundingClientRect();
+  const scene = home?.querySelector<HTMLElement>(".home-poster");
+  const mark = scene?.querySelector<SVGElement>(".home-mark");
+  if (!home || !scene || !mark) throw new Error("Start page is unavailable");
+  const controls = home.querySelector<HTMLElement>(".home-controls")!;
+  const content = controls.getBoundingClientRect();
   const bounds = scene.getBoundingClientRect();
   const pageBounds = home.getBoundingClientRect();
-  const parallax = inspectHomeParallax(scene, image);
-  const glow = inspectTextGlow();
+  const heading = home.querySelector<HTMLElement>(".home-identity h1")!;
   const identity = home
     .querySelector<HTMLElement>(".home-identity")!
     .getBoundingClientRect();
   const result = {
     viewport: [window.innerWidth, window.innerHeight],
-    image: image.naturalWidth === 1376 && image.naturalHeight === 768,
+    title: heading.scrollWidth <= scene.clientWidth && parseFloat(getComputedStyle(heading).fontSize) >= 36,
+    mark: (() => {
+      const rect = mark.getBoundingClientRect();
+      return rect.width > 0 && Math.abs(rect.bottom - bounds.bottom) < 1 && rect.right <= bounds.right;
+    })(),
     launch: home.querySelectorAll("button").length === 1,
     runtime: home.querySelectorAll("select").length === 1,
     footerHidden: !document.querySelector(".app-footer"),
     identityFits:
       identity.left >= bounds.left &&
+      identity.top >= bounds.top &&
       identity.bottom <= bounds.bottom &&
-      identity.right <= content.left,
-    imageRounded: getComputedStyle(scene).borderTopLeftRadius === "2px" &&
-      getComputedStyle(scene).overflow === "hidden",
-    imageInset: [bounds.left - pageBounds.left, bounds.top - pageBounds.top,
-      pageBounds.right - bounds.right, pageBounds.bottom - bounds.bottom]
-      .every((inset) => Math.abs(inset - 8) < 0.1),
-    parallax,
-    glow,
+      identity.right <= bounds.right,
     resizeGrips: (() => {
       const grips = [...document.querySelectorAll<HTMLElement>(".window-resize")];
       // The WebView viewport can be fractional CSS pixels at non-integer DPI.
@@ -628,30 +497,28 @@ export async function inspectHomeLayout() {
         target: document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.className };
     }),
     controlsFit:
-      content.left >= bounds.left &&
-      content.right <= bounds.right &&
-      content.top >= bounds.top &&
-      content.bottom <= bounds.bottom,
+      content.left >= pageBounds.left &&
+      content.right <= pageBounds.right + 1 &&
+      content.top >= bounds.bottom - 1 &&
+      content.bottom <= pageBounds.bottom + 1 &&
+      controls.scrollWidth <= controls.clientWidth + 1,
     dark: getComputedStyle(document.documentElement).colorScheme === "dark",
     controls: document.querySelectorAll(".window-control").length === 3,
-    focusOutlineHidden: focusOutlineHidden(),
+    focusVisible: focusVisible(),
   };
   return {
     ...result,
     ok:
-      result.image &&
+      result.title &&
+      result.mark &&
       result.resizeGrips &&
       result.launch &&
       result.runtime &&
       result.footerHidden &&
       result.identityFits &&
-      result.imageRounded &&
-      result.imageInset &&
-      Object.values(result.parallax).every(Boolean) &&
-      result.glow.ok &&
       result.controlsFit &&
       result.dark &&
       result.controls &&
-      result.focusOutlineHidden,
+      result.focusVisible,
   };
 }
