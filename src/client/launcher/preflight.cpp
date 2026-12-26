@@ -34,6 +34,11 @@ namespace launcher_preflight
 				issues.push_back({{"id", std::string("game.") + name}, {"severity", "error"}, {"titleKey", "preflight.file"},
 					{"detailKey", "preflight.gameDllDetail"}, {"values", {{"file", name}}}, {"fixable", false}});
 
+		std::error_code error;
+		if (game_available && !std::filesystem::is_regular_file(base_data_file, error))
+			issues.push_back({{"id", "mod.baseData"}, {"severity", "error"}, {"titleKey", "preflight.baseData"},
+				{"detailKey", "preflight.baseDataDetail"}, {"fixable", false}});
+
 		auto backend = std::string("openxr");
 		try
 		{

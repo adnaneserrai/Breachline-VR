@@ -5,6 +5,7 @@ namespace launcher_preflight
 {
 	using nlohmann::json;
 	inline constexpr std::array game_dlls{"amd_ags_x64.dll", "bink2w64.dll"};
+	inline constexpr auto base_data_file = "h2-mod/zone/h2_mod_common.ff"; // Installed by setup.bat.
 	enum class risk_state { safe, enabled, unknown };
 
 	inline risk_state risk_value(std::size_t index, const std::optional<std::string>& value)
