@@ -486,6 +486,56 @@ namespace vr::eye_fsr3_upscaler
 		game::dvar_t* fsr3_jitter_dvar{};
 		std::atomic_bool alive{false};
 
+		// Stops retrying after repeated failures with the same setup. Creating the
+		// context again every frame would stutter, and jitter that nothing resolves
+		// would shake the image. Turning vr_fsr3 off and on tries again.
+		struct failure_latch
+		{
+			struct setup
+			{
+				const void* device{};
+				std::uint32_t render_w{}, render_h{}, display_w{}, display_h{};
+				DXGI_FORMAT format{};
+				int version{};
+				bool operator==(const setup&) const = default;
+			};
+
+			static constexpr std::uint32_t limit = 8;
+			std::mutex mutex;
+			setup current{};
+			std::uint32_t failures{};
+
+			void clear() noexcept
+			{
+				const std::lock_guard lock(mutex);
+				failures = 0;
+			}
+
+			[[nodiscard]] bool broken() noexcept
+			{
+				const std::lock_guard lock(mutex);
+				return failures >= limit;
+			}
+
+			[[nodiscard]] bool admit(const setup& next) noexcept
+			{
+				const std::lock_guard lock(mutex);
+				if (!(next == current))
+				{
+					current = next;
+					failures = 0;
+				}
+				return failures < limit;
+			}
+
+			void record(const bool ok) noexcept
+			{
+				const std::lock_guard lock(mutex);
+				failures = ok ? 0 : std::min(failures + 1, limit);
+			}
+		};
+		failure_latch latch;
+
 		[[nodiscard]] bool upscale_eye_dx12(const std::uint32_t eye,
 			const d3d11::device_snapshot& graphics,
 			ID3D11Texture2D* source,
@@ -500,6 +550,7 @@ namespace vr::eye_fsr3_upscaler
 			ID3D11Texture2D*& out_upscaled) noexcept
 		{
 			const std::lock_guard lock(dx12_mutex);
+			const auto queue_guard = d3d11::acquire_gpu_queue_interop();
 			if (!dx12_backend.ensure_device(graphics.device.Get(), graphics.context.Get(), stats.last_reason) ||
 			    !dx12_backend.ensure_eye(eye,
 				    src_desc.Width,
@@ -619,9 +670,10 @@ namespace vr::eye_fsr3_upscaler
 
 		const bool enabled = alive.load(std::memory_order_acquire) &&
 			fsr3_enabled_dvar && fsr3_enabled_dvar->current.enabled;
-		eye_motion_vectors::set_required_by_upscaler(enabled);
+		eye_motion_vectors::set_required_by_upscaler(enabled && !latch.broken());
 		if (!enabled)
 		{
+			latch.clear();
 			render_tuning::fsr3_jitter_active.store(false, std::memory_order_release);
 			stats.last_reason.store("disabled (vr_fsr3 = 0)", std::memory_order_relaxed);
 			return false;
@@ -653,6 +705,15 @@ namespace vr::eye_fsr3_upscaler
 			return false;
 		}
 
+		const int version_index = fsr3_version_dvar ? fsr3_version_dvar->current.integer : -1;
+		if (!latch.admit({graphics.device.Get(), src_desc.Width, src_desc.Height,
+			    display_width, display_height, uav_fmt, version_index}))
+		{
+			// last_reason keeps the failure that stopped it.
+			render_tuning::fsr3_jitter_active.store(false, std::memory_order_release);
+			return false;
+		}
+
 		eye_motion_vectors::eye_inputs mv_in{};
 		if (!eye_motion_vectors::get_eye_inputs(eye, mv_in) || !mv_in.valid ||
 		    !mv_in.motion_vectors || !mv_in.depth_r32)
@@ -670,7 +731,6 @@ namespace vr::eye_fsr3_upscaler
 		const float sharpness = fsr3_sharpness_dvar
 			? std::clamp(fsr3_sharpness_dvar->current.value, 0.0f, 1.0f)
 			: 0.35f;
-		const int version_index = fsr3_version_dvar ? fsr3_version_dvar->current.integer : -1;
 		const bool want_jitter = fsr3_jitter_dvar && fsr3_jitter_dvar->current.enabled;
 
 		render_tuning::fsr3_render_width.store(src_desc.Width, std::memory_order_release);
@@ -694,9 +754,12 @@ namespace vr::eye_fsr3_upscaler
 			out_upscaled,
 			is_dxvk);
 		if (is_dxvk)
+		{
+			latch.record(vk_ok);
 			return vk_ok;
+		}
 
-		return upscale_eye_dx12(eye,
+		const bool dx12_ok = upscale_eye_dx12(eye,
 			graphics,
 			source,
 			src_desc,
@@ -708,6 +771,8 @@ namespace vr::eye_fsr3_upscaler
 			version_index,
 			mv_in,
 			out_upscaled);
+		latch.record(dx12_ok);
+		return dx12_ok;
 	}
 
 	class component final : public component_interface

@@ -273,18 +273,29 @@ namespace vr::eye_fsr3_upscaler::detail
 			ffxContext ffx_ctx{};
 			eye_history_tracker hist{};
 
-			void wait_fence(const vk_device_procs& vk, VkDevice dev) noexcept
+			// False while the GPU may still use this eye's command buffer.
+			[[nodiscard]] bool wait_fence(const vk_device_procs& vk, VkDevice dev) noexcept
 			{
-				if (dev != VK_NULL_HANDLE && fence != VK_NULL_HANDLE && fence_submitted && vk.wait_for_fences)
-				{
-					vk.wait_for_fences(dev, 1, &fence, VK_TRUE, 2'000'000'000ULL);
-					fence_submitted = false;
-				}
+				if (dev == VK_NULL_HANDLE || fence == VK_NULL_HANDLE || !fence_submitted || !vk.wait_for_fences)
+					return true;
+				const auto result = vk.wait_for_fences(dev, 1, &fence, VK_TRUE, 2'000'000'000ULL);
+				// A lost device runs nothing any more, so its objects may be released.
+				if (result != VK_SUCCESS && result != VK_ERROR_DEVICE_LOST)
+					return false;
+				fence_submitted = false;
+				return true;
 			}
 
 			void reset(ffx_dll_api& api, const vk_device_procs& vk, VkDevice dev) noexcept
 			{
-				wait_fence(vk, dev);
+				if (!wait_fence(vk, dev))
+				{
+					// Leaking after a hang is safer than freeing what the GPU still reads.
+					(void)output_d11.Detach();
+					(void)exposure_d11.Detach();
+					*this = {};
+					return;
+				}
 				if (ffx_ctx && api.destroy_context)
 					api.destroy_context(&ffx_ctx, nullptr);
 				ffx_ctx = nullptr;
@@ -537,6 +548,7 @@ namespace vr::eye_fsr3_upscaler::detail
 				if (SUCCEEDED(d11_dev->CreateUnorderedAccessView(e.output_d11.Get(), &uav_desc, &init_uav)))
 				{
 					const float zeros[4]{0.0f, 0.0f, 0.0f, 1.0f};
+					const auto queue_guard = d3d11::acquire_gpu_queue_interop();
 					d11_ctx->ClearUnorderedAccessViewFloat(init_uav.Get(), zeros);
 				}
 
@@ -721,8 +733,14 @@ namespace vr::eye_fsr3_upscaler::detail
 			vk_backend.binding.interop->FlushRenderingCommands();
 		}
 
+		// Wait before taking the submission lock, so DXVK can keep submitting meanwhile.
+		if (!e.wait_fence(vk_backend.vk, vk_backend.binding.device))
+		{
+			stats.failures.fetch_add(1, std::memory_order_relaxed);
+			stats.last_reason.store("previous Vulkan dispatch still running", std::memory_order_relaxed);
+			return false;
+		}
 		const dxvk_submission_lock lock_queue(vk_backend.binding.interop.Get());
-		e.wait_fence(vk_backend.vk, vk_backend.binding.device);
 
 		if (vk_backend.vk.reset_fences(vk_backend.binding.device, 1, &e.fence) != VK_SUCCESS ||
 		    vk_backend.vk.reset_command_pool(vk_backend.binding.device, e.cmd_pool, 0) != VK_SUCCESS)
