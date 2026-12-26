@@ -172,8 +172,6 @@ namespace
 
 int main()
 {
-	ShowWindow(GetConsoleWindow(), SW_HIDE);
-
 	FARPROC entry_point;
 	enable_dpi_awareness();
 
@@ -193,6 +191,8 @@ int main()
 			return 1;
 		}
 	}
+
+	if (utils::flags::has_flag("console")) launcher_process::open_console();
 
 	limit_parallel_dll_loading();
 

@@ -395,11 +395,6 @@ namespace console
 	class component final : public component_interface
 	{
 	public:
-		component()
-		{
-			ShowWindow(GetConsoleWindow(), SW_HIDE);
-		}
-
 		void post_start() override
 		{
 			output_event=CreateEvent(nullptr,FALSE,FALSE,nullptr);
@@ -417,7 +412,8 @@ namespace console
 
 		void post_unpack() override
 		{
-			ShowWindow(GetConsoleWindow(), SW_SHOW);
+			// The console only exists when the game was started with -console.
+			if (!GetConsoleWindow()) return;
 			SetConsoleTitle("Breachline");
 
 #ifndef DEBUG

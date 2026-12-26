@@ -180,7 +180,7 @@ namespace vr::diagnostics::support
 			{
 				DWORD foreground_process{};const auto foreground=GetForegroundWindow();
 				GetWindowThreadProcessId(foreground,&foreground_process);
-				if(foreground_process==GetCurrentProcessId()||foreground==GetConsoleWindow())request();
+				if(foreground_process==GetCurrentProcessId()||(foreground&&foreground==GetConsoleWindow()))request();
 			}
 			shortcut_held=keys;
 			const auto now=GetTickCount64();if(now<next_poll)return;next_poll=now+1000;

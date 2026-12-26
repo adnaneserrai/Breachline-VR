@@ -21,6 +21,14 @@ namespace launcher_process
 		std::filesystem::current_path(executable_path().parent_path());
 	}
 
+	void open_console()
+	{
+		if (!AllocConsole()) return;
+		FILE* stream{};
+		freopen_s(&stream, "CONOUT$", "w", stdout);
+		freopen_s(&stream, "CONOUT$", "w", stderr);
+	}
+
 	void start_game(bool unlock_campaign)
 	{
 		const auto executable = executable_path();
