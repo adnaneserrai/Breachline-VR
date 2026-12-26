@@ -131,3 +131,9 @@ jobs:
 
       - name: Run gesture help tests
         run: build/bin/x64/Release/vr-tests/help-hints/vr-help-hints-tests.exe
+
+      - name: Build overlay rendering tests
+        run: msbuild build/vr-rigid-part-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run overlay rendering tests
+        run: build/bin/x64/Release/vr-tests/rigid-part/vr-rigid-part-tests.exe
