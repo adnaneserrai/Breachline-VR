@@ -1,10 +1,56 @@
 #include <std_include.hpp>
 #include "support_archive.hpp"
 #include <utils/compression.hpp>
+#include <algorithm>
 #include <fstream>
 
 namespace vr::diagnostics::support
 {
+	namespace
+	{
+		std::string narrow(const std::wstring& text,UINT codepage)
+		{
+			const auto size=WideCharToMultiByte(codepage,0,text.data(),static_cast<int>(text.size()),nullptr,0,nullptr,nullptr);
+			std::string out(static_cast<std::size_t>(std::max(size,0)),'\0');
+			if(size>0)WideCharToMultiByte(codepage,0,text.data(),static_cast<int>(text.size()),out.data(),size,nullptr,nullptr);
+			return out;
+		}
+		void replace_all(std::string& text,const std::string& from,const std::string& to)
+		{
+			const auto same=[](char a,char b)
+			{
+				const auto lower=[](char c){return c>='A'&&c<='Z'?static_cast<char>(c+32):c;};
+				return lower(a)==lower(b);
+			};
+			std::string out;
+			auto at=text.cbegin();
+			for(;;)
+			{
+				const auto found=std::search(at,text.cend(),from.begin(),from.end(),same);
+				out.append(at,found);
+				if(found==text.cend())break;
+				out+=to;at=found+static_cast<std::ptrdiff_t>(from.size());
+			}
+			text=std::move(out);
+		}
+		// Players post these files publicly, and the profile folder is often a real name.
+		void hide_profile_folder(std::string& text)
+		{
+			wchar_t buffer[MAX_PATH]{};
+			const auto length=GetEnvironmentVariableW(L"USERPROFILE",buffer,MAX_PATH);
+			if(length<4||length>=MAX_PATH)return;
+			const std::wstring profile(buffer,length);
+			for(const auto codepage:{UINT{CP_UTF8},UINT{CP_ACP}})
+			{
+				const auto plain=narrow(profile,codepage);
+				if(plain.size()<4)continue;
+				std::string escaped,forward=plain;
+				for(const char c:plain){escaped+=c;if(c=='\\')escaped+=c;}
+				std::replace(forward.begin(),forward.end(),'\\','/');
+				for(const auto& form:{plain,escaped,forward})replace_all(text,form,"%USERPROFILE%");
+			}
+		}
+	}
 	archive::archive(const std::filesystem::path& root,const std::string& id)
 	{
 		if(id.empty()||id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")!=std::string::npos)
@@ -25,6 +71,7 @@ namespace vr::diagnostics::support
 	{
 		if(name.empty()||name.find_first_of("/\\:")!=std::string::npos||name=="."||name=="..")
 			throw std::runtime_error("Invalid diagnostic entry name");
+		if(!name.ends_with(".dmp")&&!name.ends_with(".tga"))hide_profile_folder(contents);
 		if(contents.size()>file_limit||contents.size()>total_limit-bytes_){note(name,"omitted_size_limit");return;}
 		for(const auto& file:files_)if(file.first==name)throw std::runtime_error("Duplicate diagnostic entry");
 		std::ofstream output(staging_/name,std::ios::binary|std::ios::trunc);

@@ -87,6 +87,18 @@ int main()
 		vr::diagnostics::support::archive archive(unicode,"capture");
 		archive.add("status-1.txt","fresh first snapshot\n");
 		archive.add("status-2.txt","fresh second snapshot\n");
+		{
+			wchar_t saved[MAX_PATH]{};
+			GetEnvironmentVariableW(L"USERPROFILE",saved,MAX_PATH);
+			SetEnvironmentVariableW(L"USERPROFILE",L"C:\\Users\\Jos\u00e9 Doe");
+			vr::diagnostics::support::archive shared(unicode,"redacted");
+			shared.add("paths.txt","a \"C:\\\\Users\\\\Jos\xc3\xa9 Doe\\\\game\" b c:\\users\\Jos\xc3\xa9 Doe\\x c C:/Users/Jos\xc3\xa9 Doe/y d C:\\Games");
+			SetEnvironmentVariableW(L"USERPROFILE",saved);
+			std::ifstream input(shared.staging()/"paths.txt",std::ios::binary);
+			const std::string text{std::istreambuf_iterator<char>(input),{}};
+			check(text=="a \"%USERPROFILE%\\\\game\" b %USERPROFILE%\\x c %USERPROFILE%/y d C:\\Games",
+				"the player's profile folder is hidden in every written form");
+		}
 		archive.include(root/"missing.txt","missing.txt");
 		archive.include(oversized,"large.dmp");
 		bool rejected{};try{archive.add("../escape.txt","bad");}catch(const std::exception&){rejected=true;}
