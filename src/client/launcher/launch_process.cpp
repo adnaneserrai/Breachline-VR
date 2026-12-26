@@ -29,6 +29,34 @@ namespace launcher_process
 		freopen_s(&stream, "CONOUT$", "w", stderr);
 	}
 
+	void disable_link_spacewarp() noexcept
+	{
+		try
+		{
+			const auto script = executable_path().parent_path() / L"quest-link-asw-off.txt";
+			std::error_code error;
+			if (!std::filesystem::is_regular_file(script, error)) return;
+
+			std::wstring base(32768, L'\0');
+			const auto size = GetEnvironmentVariableW(L"OculusBase", base.data(), static_cast<DWORD>(base.size()));
+			if (!size || size >= base.size()) return; // Meta Horizon Link is not installed.
+			base.resize(size);
+			const auto tool = std::filesystem::path(base) / L"Support/oculus-diagnostics/OculusDebugToolCLI.exe";
+			if (!std::filesystem::is_regular_file(tool, error)) return;
+
+			auto command = launcher_bridge::quote_argument(tool.wstring()) + L" -f "
+				+ launcher_bridge::quote_argument(script.wstring());
+			STARTUPINFOW startup{};
+			startup.cb = sizeof(startup);
+			PROCESS_INFORMATION process{};
+			if (!CreateProcessW(tool.c_str(), command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW,
+				nullptr, nullptr, &startup, &process)) return;
+			CloseHandle(process.hThread);
+			CloseHandle(process.hProcess);
+		}
+		catch (...) {} // An optional speed-up must never stop the game from starting.
+	}
+
 	void start_game(bool unlock_campaign)
 	{
 		const auto executable = executable_path();

@@ -61,7 +61,7 @@ try {
         $added++
     }
     Write-Host "Done: $added files added, $($files.Count - $added) already there."
-    Write-Host 'On Quest Link, start play-quest-link.bat. On any other headset, start breachline.exe.'
+    Write-Host 'Start breachline.exe.'
     $code = 0
 } catch {
     Write-Host "Setup stopped: $($_.Exception.Message)" -ForegroundColor Red

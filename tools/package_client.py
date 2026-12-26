@@ -103,7 +103,7 @@ def collect(configuration: str, base_data: Path | None = None) -> dict[str, Path
             raise ValueError(f"Missing or unsafe default binding: {path}")
     tree(ROOT / "data/cdata", "h2-mod", {".lua", ".gsc", ".cfg", ".json", ".csv", ".flac"})
     tree(build / "h2-mod/ui_scripts/vr_gameplay", "h2-mod/ui_scripts/vr_gameplay", {".lua"})
-    for name in ["setup.bat", "setup.ps1", "play-quest-link.bat", "quest-link-asw-off.txt"]:
+    for name in ["setup.bat", "setup.ps1", "quest-link-asw-off.txt"]:
         add(ROOT / "extras" / name, name)
     if (build / "h2-mod/dxvk").is_dir():  # Optional Vulkan renderer, not part of this repository.
         tree(build / "h2-mod/dxvk", "h2-mod/dxvk", {".dll"})

@@ -193,6 +193,7 @@ int main()
 	}
 
 	if (utils::flags::has_flag("console")) launcher_process::open_console();
+	launcher_process::disable_link_spacewarp();
 
 	limit_parallel_dll_loading();
 
