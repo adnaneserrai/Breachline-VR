@@ -50,6 +50,11 @@ namespace launcher_bridge
 				if (!params.empty()) throw std::runtime_error("Invalid risk-setting parameters.");
 				return json::parse(launcher_vr_settings::disable_risk_settings());
 			}
+			if (request.method == "settings.prepareUpscaler")
+			{
+				if (!params.empty()) throw std::runtime_error("Invalid upscaler parameters.");
+				return json::parse(launcher_vr_settings::prepare_upscaler());
+			}
 			if (request.method == "preferences.language")
 			{
 				if (params.size() != 1 || !params.contains("language") || !params["language"].is_string()) throw std::runtime_error("Invalid language parameters.");

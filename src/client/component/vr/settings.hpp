@@ -167,6 +167,7 @@ namespace vr::settings
 	inline constexpr boolean_setting alternate_eye{"vr_alternateEye", false};
 	inline constexpr boolean_setting fsr{"vr_fsr", false};
 	inline constexpr boolean_setting dlss{"vr_dlss", false};
+	inline constexpr boolean_setting fsr3{"vr_fsr3", false};
 	inline constexpr boolean_setting dxvk{"vr_dxvk", false};
 	// Standard and Legacy retain independent calibration choices. The initialized
 	// flags let the launcher seed from shared angles once, then retain custom hands.
@@ -209,6 +210,7 @@ namespace vr::settings
 		                              alternate_eye,
 		                              fsr,
 		                              dlss,
+		                              fsr3,
 		                              dxvk};
 		std::array<boolean_setting, gameplay.size() + debug_options::names.size()> result{};
 		std::copy(gameplay.begin(), gameplay.end(), result.begin());

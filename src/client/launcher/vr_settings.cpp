@@ -105,6 +105,16 @@ namespace launcher_vr_settings
 		catch (const std::exception& e) { return json{{"ok", false}, {"error", e.what()}}.dump(); }
 	}
 
+	std::string prepare_upscaler()
+	{
+		try
+		{
+			update_profile([](const auto& profile) { return disable_post_aa(profile); });
+			return json{{"ok", true}}.dump();
+		}
+		catch (const std::exception& e) { return json{{"ok", false}, {"error", e.what()}}.dump(); }
+	}
+
 	std::string disable_risk_settings()
 	{
 		try

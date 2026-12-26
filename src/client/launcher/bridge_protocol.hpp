@@ -12,7 +12,8 @@ namespace launcher_bridge
 {
 	inline constexpr std::string_view origin = "https://launcher.invalid";
 	inline constexpr std::size_t max_message_bytes = 64 * 1024;
-	inline constexpr std::array methods{"bootstrap", "settings.save", "settings.disableRisk",
+	inline constexpr std::array methods{"bootstrap", "settings.save", "settings.disableRisk", "settings.prepareUpscaler",
+		"upscaler.status", "upscaler.install", "upscaler.cancel",
 		"preferences.language", "languages.scan", "languages.save",
 		"languages.poll", "game.preflight", "game.fix", "game.launch", "window.control", "window.state", "links.open", "renderer.ready"};
 

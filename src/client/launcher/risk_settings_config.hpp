@@ -71,4 +71,16 @@ namespace launcher_vr_settings
 			result += std::string("seta ") + field.name + " \"" + field.disabled_value + "\"\r\n";
 		return result;
 	}
+
+	// The setting can only change safely while the game is closed.
+	inline std::string disable_post_aa(std::string_view config)
+	{
+		auto result = remove_config_assignments(config, [](const auto& parts)
+		{
+			return parts.size() == 3 && (same_name(parts[0], "set") || same_name(parts[0], "seta")) &&
+				native_name(parts[1], "r_postAA");
+		});
+		result += "seta r_postAA \"None\"\r\n";
+		return result;
+	}
 }

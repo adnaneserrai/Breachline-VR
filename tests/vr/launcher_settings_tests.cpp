@@ -760,6 +760,12 @@ int main(int argc, char** argv)
 			"seta r_preloadShaders \"0\"\r\nseta sm_cacheSunShadow \"Disabled\"\r\n"
 			"seta sm_cacheSpotShadows \"Disabled\"\r\n") != std::string::npos,
 			"Saving a VR draft cannot restore risk settings");
+		std::ostringstream post_aa_hash;
+		post_aa_hash << "0x" << std::hex << static_cast<std::uint32_t>(dvars::generate_hash("r_postAA"));
+		const auto post_aa = disable_post_aa("seta r_postAA \"SMAA T2x\"\nbind F \"+activate\"\nseta " + post_aa_hash.str() + " \"FXAA\"");
+		require(post_aa == "bind F \"+activate\"\nseta r_postAA \"None\"\r\n",
+			"Upscaler setup turns the game's edge smoothing off and keeps bindings");
+		require(disable_post_aa(post_aa) == post_aa, "Upscaler setup is idempotent");
 		require(disable_risk_settings("").find("seta r_ssaaSamples \"1\"") == 0,
 			"Offline repair also works before the first game start");
 		require(disable_risk_settings(long_bind).find(long_bind) == 0, "Offline repair preserves long unrelated lines");

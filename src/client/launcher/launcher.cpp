@@ -3,8 +3,10 @@
 #include "webview_window.hpp"
 #include "services.hpp"
 #include "game_language.hpp"
+#include "upscaler_setup.hpp"
 #include "launch_process.hpp"
 #include "component/game_data.hpp"
+#include "component/vr/upscaler_files.hpp"
 #include "product.hpp"
 #include <utils/flags.hpp>
 #include <utils/io.hpp>
@@ -15,6 +17,7 @@ struct launcher::impl
 	webview_window window_;
 	launcher_bridge::services services_;
 	launcher_game_language::service languages_;
+	launcher_upscaler::service upscaler_;
 	std::string session_;
 	bool language_busy_{};
 	bool settings_loaded_{};
@@ -138,6 +141,13 @@ struct launcher::impl
 				if (params.size() != 1 || !params.contains("language") || !params.at("language").is_string() || language_busy_) throw std::runtime_error("language.gameScanning");
 				result = language_result(languages_.save(params.at("language").get<std::string>()));
 			}
+			else if (request.method == "upscaler.status" || request.method == "upscaler.install" || request.method == "upscaler.cancel")
+			{
+				if (!params.empty()) throw std::runtime_error("Invalid upscaler parameters.");
+				if (request.method == "upscaler.install" && probe_path_) throw std::runtime_error("Downloads are unavailable in renderer probe mode.");
+				result = request.method == "upscaler.status" ? upscaler_.status() :
+					request.method == "upscaler.install" ? upscaler_.install() : upscaler_.cancel();
+			}
 			else if (request.method == "links.open")
 			{
 				if (params.size() != 1 || !params.contains("id") || !params.at("id").is_string()) throw std::runtime_error("Invalid project link.");
@@ -145,6 +155,8 @@ struct launcher::impl
 				const std::string url = id == "project" ? product::repository_url :
 					id == "releases" ? product::releases_url :
 					id == "notices" ? product::notices_url :
+					id == "dlssLicence" ? vr::upscaler_files::dlss.licence_url :
+					id == "fsrLicence" ? vr::upscaler_files::fsr.licence_url :
 					id == "issues" ? std::string(product::repository_url) + "/issues" : "";
 				if (url.empty()) throw std::runtime_error("Unsupported project link.");
 				const std::wstring destination(url.begin(), url.end());
