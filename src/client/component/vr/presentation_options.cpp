@@ -9,6 +9,7 @@
 #include "loader/component_loader.hpp"
 #include <utils/hook.hpp>
 #include <utils/hook_validation.hpp>
+#include <optional>
 
 namespace vr::presentation_options
 {
@@ -16,7 +17,27 @@ namespace vr::presentation_options
 	{
 		game::dvar_t* hud_option{};
 		game::dvar_t* blur_option{};
+		game::dvar_t* depth_pass_option{};
 		const game::dvar_t disabled_hud{};
+		// The game can draw all depth first to save pixel work later. With two
+		// eyes the extra draw calls cost more than they save.
+		void apply_depth_pass()
+		{
+			static std::optional<bool> applied; // main pipeline only
+			const bool skip=depth_pass_option->current.enabled;
+			if(applied==skip)return;
+			auto* native=game::Dvar_FindVar("r_depthPrepass");
+			if(!native||native->type!=game::dvar_type::enumeration)return;
+			applied=skip;
+			const auto& names=native->domain.enumeration;
+			const auto valid=[&](int index){return index>=0&&index<names.stringCount;};
+			int none{};
+			while(none<names.stringCount&&std::string_view(names.strings[none])!="None")++none;
+			if(!valid(none)||!valid(native->reset.integer))return;
+			const bool skipped=native->current.integer==none;
+			if(skip!=skipped)game::Dvar_SetFromStringFromSource(native,
+				names.strings[skip?none:native->reset.integer],game::DVAR_SOURCE_INTERNAL);
+		}
 		bool install_hud_reads()
 		{
 			static_assert(std::atomic_bool::is_always_lock_free && sizeof(hide_hud)==1);
@@ -54,6 +75,8 @@ namespace vr::presentation_options
 				"Hide native and spatial gameplay HUD while preserving menus");
 			blur_option=dvars::register_bool(settings::disable_blur.name,settings::disable_blur.default_value,game::DVAR_FLAG_SAVED,
 				"Disable fullscreen and spatial UI background blur in VR");
+			depth_pass_option=dvars::register_bool(settings::skip_depth_pass.name,settings::skip_depth_pass.default_value,
+				game::DVAR_FLAG_SAVED,"Skip the game's separate depth pass in VR for a higher frame rate; applies immediately");
 			dvars::register_bool(settings::subtitles.name,settings::subtitles.default_value,game::DVAR_FLAG_SAVED,
 				"Enable native dialogue subtitles when the player profile loads");
 			if(!install_hud_reads())console::error("[VR HUD] visibility read signatures rejected; native HUD gates preserved\n");
@@ -62,6 +85,7 @@ namespace vr::presentation_options
 				const bool vr=enabled && enabled->current.enabled;
 				hide_hud.store(vr && hud_option->current.enabled,std::memory_order_relaxed);
 				disable_blur.store(vr && blur_option->current.enabled,std::memory_order_relaxed);
+				if(vr)apply_depth_pass();
 			},scheduler::pipeline::main);
 		}
 		void pre_destroy() override {hide_hud=false;disable_blur=false;}

@@ -163,6 +163,7 @@ namespace vr::settings
 	inline constexpr boolean_setting exo_punch{"vr_exoPunch", false};
 	inline constexpr boolean_setting hei_round{"vr_heiRound", false};
 	inline constexpr boolean_setting hidden_area_mesh{"vr_hiddenAreaMesh", true};
+	inline constexpr boolean_setting skip_depth_pass{"vr_skipDepthPass", true};
 	inline constexpr boolean_setting alternate_eye{"vr_alternateEye", false};
 	inline constexpr boolean_setting fsr{"vr_fsr", false};
 	inline constexpr boolean_setting dlss{"vr_dlss", false};
@@ -204,6 +205,7 @@ namespace vr::settings
 		                              boolean_setting{stabilization_toggles[1], false},
 		                              boolean_setting{stabilization_toggles[2], false},
 		                              hidden_area_mesh,
+		                              skip_depth_pass,
 		                              alternate_eye,
 		                              fsr,
 		                              dlss,

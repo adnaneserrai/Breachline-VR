@@ -192,6 +192,14 @@
     "description": "settings.hiddenAreaMeshHint"
   },
   {
+    "name": "vr_skipDepthPass",
+    "category": "basics",
+    "group": "settings.performance",
+    "label": "settings.skipDepthPass",
+    "type": "toggle",
+    "description": "settings.skipDepthPassHint"
+  },
+  {
     "name": "vr_scopeRenderMode",
     "category": "basics",
     "group": "settings.performance",
