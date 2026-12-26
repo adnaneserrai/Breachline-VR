@@ -517,6 +517,7 @@ float4 main(float4 position : SV_Position) : SV_Target
 		{
 			pair = {};
 		}
+		upscaled_preview_ = {};
 		next_pair_index_ = 0;
 		device_generation_ = 0;
 		width_ = 0;
@@ -1153,8 +1154,43 @@ float4 main(float4 position : SV_Position) : SV_Target
 			if (!latest || pair.preview_eye_pair_ids[eye] > latest->preview_eye_pair_ids[eye]) latest = &pair;
 		}
 		if (!latest) return {};
+		// The upscaler runs when a pair is presented, so its image is one pair late.
+		const auto& upscaled = upscaled_preview_[eye];
+		const auto newest = latest->preview_eye_pair_ids[eye];
+		if (upscaled.texture && upscaled.generation == device_generation_ && upscaled_preview_thread_ == thread &&
+			upscaled.pair_id <= newest && newest - upscaled.pair_id <= 4) return upscaled;
 		return {latest->eyes[eye].color, latest->preview_eye_pair_ids[eye], device_generation_, width_, height_,
 			latest->preview_projection[eye],latest->preview_recording_crop[eye],latest->preview_camera[eye]};
+	}
+
+	std::uint64_t session::preview_pair_of(const std::uint32_t eye, ID3D11Texture2D* const source) const noexcept
+	{
+		const std::lock_guard lock(mutex_);
+		if (eye >= 2 || !source) return 0;
+		for (const auto& pair : pairs_)
+			if (pair.eyes[eye].color.Get() == source) return pair.preview_eye_pair_ids[eye];
+		return 0;
+	}
+
+	void session::set_upscaled_preview(const std::uint32_t eye, ID3D11Texture2D* const source,
+		ID3D11Texture2D* const upscaled, const float jitter_ndc_x, const float jitter_ndc_y) noexcept
+	{
+		const std::lock_guard lock(mutex_);
+		if (eye >= 2) return;
+		auto& preview = upscaled_preview_[eye];
+		preview = {};
+		if (!source || !upscaled || !status_.available) return;
+		for (const auto& pair : pairs_)
+		{
+			if (pair.eyes[eye].color.Get() != source || !pair.preview_eye_pair_ids[eye]) continue;
+			D3D11_TEXTURE2D_DESC desc{};
+			upscaled->GetDesc(&desc);
+			preview = {upscaled, pair.preview_eye_pair_ids[eye], device_generation_, desc.Width, desc.Height,
+				pair.preview_projection[eye], pair.preview_recording_crop[eye], pair.preview_camera[eye]};
+			desktop_mirror::remove_jitter(preview.projection, preview.recording_crop, jitter_ndc_x, jitter_ndc_y);
+			upscaled_preview_thread_ = GetCurrentThreadId();
+			return;
+		}
 	}
 
 	bool session::pair_failed(const std::uint64_t pair_id) const noexcept

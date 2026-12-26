@@ -13,8 +13,8 @@
 // Subtitles, announcements and fades follow the head, so an upscaler that
 // reprojects the scene smears them, and it only gets them at render size. Each
 // eye therefore keeps a copy without them. DLSS or FSR reads it and the text is
-// drawn once on the full-size result. The scene image still carries the text for
-// the desktop mirror and as a fallback.
+// drawn once on the full-size result. The scene image still carries the text as a
+// fallback, for the headset and the desktop mirror.
 namespace vr::upscaled_text
 {
 	struct layer

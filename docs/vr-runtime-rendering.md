@@ -162,6 +162,8 @@ require headset acceptance. Native SSAA remains a separate scene-size setting.
 Optional head, hand and desktop stabilization is documented in [pose stabilization](vr-stabilization.md).
 
 The desktop mirror samples the completed selected output-eye texture on the existing GUI owner.
+With DLSS or FSR it samples the upscaled image of that eye instead, with the scene's jitter
+removed from its projection. That image is made when a pair is presented, so it is one pair late.
 `vr_desktopEye` selects `right` (default, index 1) or `left` (index 0), is saved, and applies
 immediately. The launcher exposes this choice under **VR Settings > Basics > Stabilization**.
 It keeps that eye's origin and orientation and crops around its optical forward direction,

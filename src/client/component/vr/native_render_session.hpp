@@ -170,6 +170,11 @@ namespace vr::native_render_session
 		// Read-only selected-eye preview on the same H2 GPU owner thread. This does
 		// not lease/retire a pair, wait for SteamVR, or retain a desktop backbuffer.
 		[[nodiscard]] desktop_eye eye_for_desktop(std::uint32_t eye) const noexcept;
+		// Lets the desktop preview show the DLSS or FSR result of `source` instead of
+		// the smaller, unsmoothed scene. A null image returns to the scene.
+		void set_upscaled_preview(std::uint32_t eye, ID3D11Texture2D* source,
+			ID3D11Texture2D* upscaled, float jitter_ndc_x, float jitter_ndc_y) noexcept;
+		[[nodiscard]] std::uint64_t preview_pair_of(std::uint32_t eye, ID3D11Texture2D* source) const noexcept;
 		[[nodiscard]] bool pair_failed(std::uint64_t pair_id) const noexcept;
 		[[nodiscard]] bool pair_deferred(std::uint64_t pair_id) const noexcept;
 		[[nodiscard]] bool pair_published(std::uint64_t pair_id) const noexcept;
@@ -213,6 +218,8 @@ namespace vr::native_render_session
 			bool failed) noexcept;
 		static constexpr std::size_t pair_count = 3;
 		std::array<target_pair, pair_count> pairs_{};
+		std::array<desktop_eye, 2> upscaled_preview_{};
+		std::uint32_t upscaled_preview_thread_{};
 		std::size_t next_pair_index_{};
 		std::uint64_t device_generation_{};
 		std::uint32_t width_{};

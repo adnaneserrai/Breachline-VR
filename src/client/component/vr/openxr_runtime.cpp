@@ -1957,6 +1957,12 @@ namespace vr::openxr
 					effective_source = upscaled;
 					upscaler_applied = true;
 				}
+				auto& scenes = native_render_session::active();
+				const auto jitter = upscaler_applied
+				                        ? render_tuning::sample_fsr3_jitter(scenes.preview_pair_of(index, source))
+				                        : render_tuning::jitter_sample{};
+				scenes.set_upscaled_preview(
+				    index, source, upscaler_applied ? effective_source : nullptr, jitter.ndc_x, jitter.ndc_y);
 
 				const texture_blit::renderer::draw_request transfer{
 				    .graphics = graphics_,

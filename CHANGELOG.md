@@ -5,6 +5,7 @@
 - The launcher installs NVIDIA DLSS in one click on GeForce RTX cards. You no longer need a special build.
 - On AMD, Intel and older NVIDIA cards it offers AMD FSR instead.
 - Both are downloaded from the vendor's official page and checked before use.
+- The game window on the PC shows the smooth DLSS or FSR picture too.
 - FSR has a switch in the launcher, and keeps subtitles and on-screen text sharp like DLSS does.
 
 ## 1.0.0
