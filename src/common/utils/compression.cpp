@@ -1,6 +1,7 @@
 #include "compression.hpp"
 #include <algorithm>
 #include <cstring>
+#include <limits>
 
 #include <zlib.h>
 #include <zip.h>
@@ -50,6 +51,23 @@ namespace utils::compression
 				bool valid_{false};
 				z_stream stream_{};
 			};
+		}
+
+		std::string inflate_raw(const std::string& data, const std::size_t expected_size)
+		{
+			constexpr auto limit = static_cast<std::size_t>((std::numeric_limits<uInt>::max)());
+			if (data.empty() || !expected_size || data.size() > limit || expected_size > limit) return {};
+			std::string result(expected_size, '\0');
+			z_stream stream{};
+			if (inflateInit2(&stream, -MAX_WBITS) != Z_OK) return {};
+			stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(data.data()));
+			stream.avail_in = static_cast<uInt>(data.size());
+			stream.next_out = reinterpret_cast<Bytef*>(result.data());
+			stream.avail_out = static_cast<uInt>(result.size());
+			const auto status = inflate(&stream, Z_FINISH);
+			const auto complete = status == Z_STREAM_END && stream.total_out == expected_size;
+			inflateEnd(&stream);
+			return complete ? result : std::string{};
 		}
 
 		std::string decompress(const std::string& data)

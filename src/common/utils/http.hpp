@@ -16,6 +16,9 @@ namespace utils::http
 	{
 		std::chrono::milliseconds connect_timeout{std::chrono::seconds(10)};
 		std::chrono::milliseconds timeout{std::chrono::seconds(60)};
+		// Redirects stay on HTTPS. An empty range requests the whole file.
+		bool follow_redirects{};
+		std::string range;
 		std::size_t max_response_bytes{(std::numeric_limits<std::size_t>::max)()};
 		// Called on the request owner, including idle transfer progress. A true
 		// result aborts the transfer; it is never a request to publish partial data.

@@ -12,6 +12,9 @@ namespace utils::compression
 	{
 		std::string compress(const std::string& data);
 		std::string decompress(const std::string& data);
+		// Raw deflate data, as stored in ZIP archives. Empty unless the result has
+		// exactly the expected size.
+		std::string inflate_raw(const std::string& data, std::size_t expected_size);
 	}
 
 	namespace zip

@@ -114,6 +114,13 @@ namespace utils::http
 		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, static_cast<long>(options.connect_timeout.count()));
 		curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, static_cast<long>(options.timeout.count()));
 		curl_easy_setopt(curl, CURLOPT_DNS_LOCAL_IP4, "1.1.1.1");
+		if (options.follow_redirects)
+		{
+			curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+			curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
+			curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS_STR, "https");
+		}
+		if (!options.range.empty()) curl_easy_setopt(curl, CURLOPT_RANGE, options.range.c_str());
 
 		if (curl_easy_perform(curl) == CURLE_OK && !(options.cancelled && options.cancelled()))
 		{
