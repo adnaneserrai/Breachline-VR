@@ -13,6 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 LICENSE_SOURCES = {
     "GSL": "deps/GSL/LICENSE",
+    "Streamline": "deps/streamline/license.txt",
     "WinToast": "deps/WinToast/LICENSE.txt",
     "asmjit": "deps/asmjit/LICENSE.md",
     "CascLib": "deps/casclib/LICENSE",

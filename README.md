@@ -11,7 +11,7 @@ Breachline VR is made for game version **1.1.2.1279292** and tuned for Meta Ques
 - **Full motion controls.** Aim, reload, throw grenades and climb with your hands.
 - **Help in the headset.** Short instructions appear when a gesture is needed, such as climbing with ice picks or reloading. You can turn them off.
 - **Smooth on Quest Link.** A frame pacer built for Meta's software removes the stalls that can drop the game to 6 frames per second.
-- **NVIDIA DLSS.** On GeForce RTX cards it smooths the shimmering edges of fences, nets and cables. You [build that version yourself](docs/dlss.md), and GitHub can do it for you.
+- **DLSS and FSR in one click.** They smooth the shimmering edges of fences, nets and cables. The launcher picks the right one for your graphics card and installs it.
 - **A launcher for every setting.** Turning, comfort, height, weapons and graphics, in nine languages.
 - **Quest Link at full rate.** The mod turns off Asynchronous Spacewarp when the game starts, because it can hold the game at half the headset's refresh rate.
 
@@ -33,14 +33,11 @@ You also need:
 4. Connect your headset and open its PC VR home.
 5. Run `breachline.exe`.
 
-## DLSS for GeForce RTX
+## DLSS and FSR
 
-The ZIP on the Releases page does not contain DLSS, because NVIDIA's licence does not allow its files under this project's open source licence. The code is here, so you can make your own build:
+The first time you open the launcher, it looks at your graphics card and offers the right upscaler: **DLSS** on GeForce RTX, **FSR** on AMD, Intel and older NVIDIA cards. Choose **Install** and it sets everything up. The files come straight from NVIDIA or AMD, under their own licence.
 
-- **Nothing to install:** import this repository as a private copy, run **Build with DLSS** in its Actions tab and download the result.
-- **On your PC:** run one script to fetch NVIDIA's files, then build with Visual Studio.
-
-The [DLSS guide](docs/dlss.md) covers both, and the settings to use.
+FSR has not been tested on an AMD or Intel card yet. The [upscaling guide](docs/upscaling.md) has the details.
 
 ## Better frame rate
 

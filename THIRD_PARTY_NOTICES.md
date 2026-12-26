@@ -99,15 +99,20 @@ validation is scoped to the combinations documented in the runtime guide.
 ## AMD FidelityFX API headers
 
 `deps/ffx_api` contains headers from the FidelityFX SDK, Copyright (C) 2026
-Advanced Micro Devices, Inc., under the MIT license reproduced in each file. No
-FidelityFX binary is distributed by this project.
+Advanced Micro Devices, Inc., under the MIT license reproduced in each file.
 
-## NVIDIA DLSS SDK
+## NVIDIA Streamline headers
 
-The optional DLSS code calls the NVIDIA DLSS SDK. No NVIDIA file is included in
-this repository or its releases. `tools/get_dlss_sdk.ps1` downloads the SDK from
-NVIDIA after the user accepts its separate licence. Builds made with it are for
-personal use.
+`deps/streamline/include` contains interface headers from NVIDIA Streamline
+2.14.16, Copyright (c) 2022-2023 NVIDIA CORPORATION, under the MIT license
+reproduced in `deps/streamline/license.txt`.
+
+## Files downloaded by the launcher
+
+This repository and its releases contain no DLSS or FSR library. When the player
+asks for it, the launcher downloads them from NVIDIA's Streamline release or AMD's
+FidelityFX SDK repository. They stay under the vendor's own licence, which is saved
+next to them.
 
 ## REFramework reference implementation
 
