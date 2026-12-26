@@ -29,8 +29,13 @@ namespace vr::gameplay::help_hints
 			if (climb.stage == phase::climbing) out.latched = climb.latched;
 			for (const auto& source : weapon_hud::source_owners())
 				if (source.owner.weapon && source.definition && source.channel == weapon_hud::feed::primary &&
-					!source.disposable && !source.quick_loading && source.loaded == 0 && source.reserve > 0)
-					out.empty = true;
+					!source.disposable && !source.quick_loading)
+				{
+					const bool empty = source.loaded == 0 && source.reserve > 0;
+					if (!empty && (out.empty || source.loaded <= 0)) continue;
+					out.empty = empty;
+					out.weapon = source.owner.weapon;
+				}
 			return out;
 		}
 

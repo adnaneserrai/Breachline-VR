@@ -23,15 +23,32 @@ int main()
 	check(climb.update({8, true, 0}) == hint::climb, "a new attempt is explained again");
 
 	policy reload;
-	check(reload.update({100, false, 0, true}) == hint::none, "a normal reload is not interrupted");
-	check(reload.update({3100, false, 0, true}) == hint::reload, "a stuck player gets help");
-	check(reload.update({15100, false, 0, true}) == hint::none, "the hint does not stay on screen");
+	std::uint64_t now = 100;
+	// Runs the policy at ten updates per second, as the game does.
+	const auto play = [&](std::uint64_t time, bool empty, std::uint64_t weapon)
+	{
+		auto shown = reload.update({now, false, 0, empty, weapon});
+		for (const auto end = now + time; now < end;)
+			shown = reload.update({now += 100, false, 0, empty, weapon});
+		return shown;
+	};
+	check(play(2000, true, 1) == hint::none, "a normal reload is not interrupted");
+	now += 60000;
+	check(play(100, true, 1) == hint::none, "time spent in a menu does not count");
+	check(play(1000, true, 1) == hint::reload, "a stuck player gets help");
+	check(play(12000, true, 1) == hint::none, "the hint does not stay on screen");
+	for (int i = 0; i < policy::reloads + 1; ++i)
+	{
+		play(100, false, 2);
+		play(100, true, 1);
+	}
+	check(play(4000, true, 1) == hint::reload, "changing weapons does not count as a reload");
 	for (int i = 0; i < policy::reloads; ++i)
 	{
-		reload.update({20000, false, 0, false});
-		reload.update({20001, false, 0, true});
+		play(100, false, 1);
+		play(100, true, 1);
 	}
-	check(reload.update({24000, false, 0, true}) == hint::none, "an experienced player is left alone");
+	check(play(4000, true, 1) == hint::none, "an experienced player is left alone");
 
 	const auto rows = lines({{"Hold ", false}, {"Trigger", true}, {" now\nthen", false}, {" Grip", true}});
 	check(rows.size() == 2 && rows[0].size() == 3 && rows[1].size() == 2 && rows[1][0].value == "then" &&
