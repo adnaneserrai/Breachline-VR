@@ -466,9 +466,12 @@ async function artworkLoads(shell: HTMLElement) {
   const source = /url\("(.+?)"\)/.exec(getComputedStyle(shell).backgroundImage)?.[1];
   if (!source) return false;
   const image = new Image();
-  image.src = source;
-  await image.decode();
-  return image.naturalWidth >= 1200;
+  // Not decode(): a hidden window may never finish it.
+  return new Promise<boolean>((resolve) => {
+    image.onload = () => resolve(image.naturalWidth >= 1200);
+    image.onerror = () => resolve(false);
+    image.src = source;
+  });
 }
 
 export async function inspectHomeLayout() {
