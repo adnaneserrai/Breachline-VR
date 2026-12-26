@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bridge } from "./bridge";
 import { errorKey } from "./i18n";
+import type { Values } from "./model";
 
+export type UpscalerKind = "dlss" | "fsr";
 export interface UpscalerStatus {
-  kind: "" | "dlss" | "fsr";
+  kind: "" | UpscalerKind;
   installed: boolean;
+  // Every upscaler whose files are present, not only the one for this card.
+  ready: string[];
   busy: boolean;
   received: number;
   total: number;
@@ -23,9 +27,60 @@ export function progressPercent(status: UpscalerStatus) {
 export function shouldOffer(status: UpscalerStatus, postponed: boolean) {
   return !!status.kind && !status.installed && !postponed;
 }
-function postponed() {
+export const upscalerSettings: Record<string, UpscalerKind> = {
+  vr_dlss: "dlss",
+  vr_fsr3: "fsr",
+};
+export function enablePatch(kind: UpscalerKind, scale: number): Values {
+  return {
+    vr_dlss: kind === "dlss",
+    vr_fsr3: kind === "fsr",
+    vr_renderScale: Math.min(scale || upscalerScale, upscalerScale),
+  };
+}
+// Without an upscaler the reduced scale only blurs the image. A scale the
+// player picked since then is kept.
+export function disablePatch(
+  key: string,
+  scale: number,
+  previous: number,
+): Values {
+  return {
+    [key]: false,
+    ...(scale === upscalerScale ? { vr_renderScale: previous } : {}),
+  };
+}
+// Hides a switch that cannot do anything on this computer.
+export function switchVisible(
+  key: string,
+  on: boolean,
+  status: UpscalerStatus | null,
+) {
+  const kind = upscalerSettings[key];
+  return (
+    !kind || on || !status?.kind || status.kind === kind ||
+    status.ready.includes(kind)
+  );
+}
+const scaleKey = "breachline.upscaler.previousScale";
+export function rememberScale(scale: number) {
   try {
-    return localStorage.getItem(postponedKey) === "1";
+    if (scale > upscalerScale) localStorage.setItem(scaleKey, String(scale));
+  } catch {
+    /* Turning the upscaler off then returns to 100%. */
+  }
+}
+export function previousScale() {
+  try {
+    const scale = Number(localStorage.getItem(scaleKey));
+    return scale > upscalerScale && scale <= 1.2 ? scale : 1;
+  } catch {
+    return 1;
+  }
+}
+function postponed(kind: string) {
+  try {
+    return localStorage.getItem(postponedKey) === kind;
   } catch {
     return false;
   }
@@ -33,7 +88,7 @@ function postponed() {
 
 export function useUpscaler(
   gameAvailable: boolean,
-  enable: (kind: "dlss" | "fsr") => Promise<boolean>,
+  enable: (kind: UpscalerKind) => Promise<boolean>,
 ) {
   const [status, setStatus] = useState<UpscalerStatus | null>(null);
   const [open, setOpen] = useState(false);
@@ -50,7 +105,7 @@ export function useUpscaler(
         .then((next) => {
           if (!live.current) return;
           setStatus(next);
-          setOpen(shouldOffer(next, postponed()));
+          setOpen(shouldOffer(next, postponed(next.kind)));
         })
         .catch(() => {});
     return () => {
@@ -85,14 +140,16 @@ export function useUpscaler(
   const cancel = useCallback(() => {
     void bridge!.request("upscaler.cancel").catch(() => {});
   }, []);
+  const kind = status?.kind ?? "";
   const postpone = useCallback(() => {
     try {
-      localStorage.setItem(postponedKey, "1");
+      // Another graphics card gets its own offer.
+      localStorage.setItem(postponedKey, kind);
     } catch {
       /* The offer simply returns next time. */
     }
     setOpen(false);
-  }, []);
+  }, [kind]);
   const show = useCallback(() => {
     setError(null);
     setOpen(true);

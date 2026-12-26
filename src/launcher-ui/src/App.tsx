@@ -35,9 +35,15 @@ import { useSettings, type Notice } from "./useSettings";
 import { angleModePatch, calibrationBank, handAnglePatch } from "./calibration";
 import { useGameLanguages } from "./useGameLanguages";
 import {
+  disablePatch,
+  enablePatch,
+  previousScale,
+  rememberScale,
+  switchVisible,
   upscalerNames,
-  upscalerScale,
+  upscalerSettings,
   upscalerVendors,
+  type UpscalerKind,
   useUpscaler,
 } from "./useUpscaler";
 import { initialHelpState } from "./helpState";
@@ -240,21 +246,35 @@ function Launcher({ data }: { data: Bootstrap }) {
         ? { key: "language.loadError", error: true }
         : null,
   );
+  async function enableUpscaler(kind: UpscalerKind) {
+    await bridge!.request("settings.prepareUpscaler");
+    const scale = Number(controller.state.values.vr_renderScale);
+    const saved = await controller.update(enablePatch(kind, scale));
+    if (saved) {
+      rememberScale(scale);
+      setNotice({ key: "upscaler.ready", values: { name: upscalerNames[kind] } });
+    }
+    return saved;
+  }
   const upscaler = useUpscaler(
     data.settings.onboarding.gameAvailable,
-    async (kind) => {
-      await bridge!.request("settings.prepareUpscaler");
-      const scale = Number(controller.state.values.vr_renderScale);
-      const saved = await controller.update({
-        vr_dlss: kind === "dlss",
-        vr_fsr3: kind === "fsr",
-        vr_renderScale: Math.min(scale || upscalerScale, upscalerScale),
-      });
-      if (saved)
-        setNotice({ key: "upscaler.ready", values: { name: upscalerNames[kind] } });
-      return saved;
-    },
+    enableUpscaler,
   );
+  // The switch does the same setup as the install button.
+  async function switchUpscaler(key: string, on: boolean) {
+    const kind = upscalerSettings[key];
+    setNotice(null);
+    try {
+      if (!on)
+        await controller.update(disablePatch(
+          key, Number(controller.state.values.vr_renderScale), previousScale()));
+      else if (upscaler.status?.ready.includes(kind)) await enableUpscaler(kind);
+      else if (upscaler.status?.kind === kind) upscaler.show();
+      else await controller.update({ [key]: true });
+    } catch (error) {
+      setNotice({ key: errorKey(error), error: true });
+    }
+  }
   const disabled = launching || checking || !!preflight || startupNotice || upscaler.open;
   useEffect(() => {
     if (!data.renderProbe) return;
@@ -344,6 +364,10 @@ function Launcher({ data }: { data: Bootstrap }) {
     }
   }
   function change(key: string, value: string | boolean, numeric: boolean) {
+    if (Object.hasOwn(upscalerSettings, key)) {
+      if (!controller.pending) void switchUpscaler(key, value === true);
+      return;
+    }
     if (key === calibrationBank(controller.draft).independent) {
       if (poseModePending || controller.pending) return;
       try { void controller.update(angleModePatch(controller.draft, controller.state, value === true)); }
@@ -897,7 +921,8 @@ function Launcher({ data }: { data: Bootstrap }) {
                       presetControl}
                     {groupControls(fields.filter(
                         (field) =>
-                          field.category === category && field.group === group,
+                          field.category === category && field.group === group &&
+                          switchVisible(field.name, controller.draft[field.name] === true, upscaler.status),
                       ))}
                   </div>
                 </div>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import preflightLocales from "../../client/resources/launcher/preflight-locales.json";
 import test from "node:test";
-import { progressPercent, shouldOffer } from "../src/useUpscaler";
+import { disablePatch, enablePatch, progressPercent, shouldOffer, switchVisible } from "../src/useUpscaler";
 import {
   collect,
   displayLimit,
@@ -602,7 +602,7 @@ test("scope render mode sits in Performance and round-trips choices across all l
 });
 
 test("the upscaler offer appears only for a supported card without the files", () => {
-  const status = { kind: "dlss", installed: false, busy: false, received: 0, total: 0, failure: "" } as const;
+  const status = { kind: "dlss", installed: false, ready: [] as string[], busy: false, received: 0, total: 0, failure: "" } as const;
   assert.equal(shouldOffer(status, false), true);
   assert.equal(shouldOffer(status, true), false);
   assert.equal(shouldOffer({ ...status, installed: true }, false), false);
@@ -610,6 +610,20 @@ test("the upscaler offer appears only for a supported card without the files", (
   assert.equal(progressPercent(status), 0);
   assert.equal(progressPercent({ ...status, received: 999, total: 1000 }), 99);
   assert.equal(progressPercent({ ...status, received: 1200, total: 1000 }), 100);
+});
+
+test("the upscaler switches set up or undo everything the install does", () => {
+  assert.deepEqual(enablePatch("fsr", 1), { vr_dlss: false, vr_fsr3: true, vr_renderScale: 0.77 });
+  assert.deepEqual(enablePatch("dlss", 0.6), { vr_dlss: true, vr_fsr3: false, vr_renderScale: 0.6 });
+  assert.deepEqual(disablePatch("vr_dlss", 0.77, 0.9), { vr_dlss: false, vr_renderScale: 0.9 });
+  assert.deepEqual(disablePatch("vr_dlss", 0.67, 1), { vr_dlss: false });
+  const status = { kind: "fsr", installed: false, ready: [] as string[], busy: false, received: 0, total: 0, failure: "" } as const;
+  assert.equal(switchVisible("vr_fsr3", false, status), true);
+  assert.equal(switchVisible("vr_dlss", false, status), false);
+  assert.equal(switchVisible("vr_dlss", true, status), true);
+  assert.equal(switchVisible("vr_dlss", false, { ...status, ready: ["dlss"] }), true);
+  assert.equal(switchVisible("vr_dlss", false, null), true);
+  assert.equal(switchVisible("vr_renderScale", false, status), true);
 });
 
 test("every language translates the upscaler texts with the same placeholders", () => {

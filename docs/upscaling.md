@@ -23,13 +23,14 @@ The files come straight from the vendor's official GitHub page: about 32 MB from
 [AMD](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK). They are signed
 by the vendor and under its own licence, which the launcher shows before the
 download. The launcher keeps a file only if it is identical to the one that was
-published. They go into `h2-mod\dlss` or `h2-mod\fsr`. To remove them, delete that
-folder and turn the option off.
+published. They go into `h2-mod\dlss` or `h2-mod\fsr`. To remove them, turn the option off and
+delete that folder. Turning it off also restores the render scale. The game's own
+anti-aliasing stays off until you turn it on again in the game's menu.
 
 ## Settings
 
-The launcher turns the option on, sets the VR render scale to 77% and switches off
-the game's own anti-aliasing. To adjust the result:
+Installing, or using the switch later, turns the option on, sets the VR render scale
+to 77% and switches off the game's own anti-aliasing. Only one of the two runs at a time. To adjust the result:
 
 - **VR render scale:** 67% is lighter on the graphics card, 100% gives the best image.
 - **FidelityFX CAS sharpening:** 50% makes a DLSS picture crisper. FSR has its own

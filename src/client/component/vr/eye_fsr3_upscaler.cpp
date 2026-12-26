@@ -220,7 +220,8 @@ namespace vr::eye_fsr3_upscaler
 				}
 				return api.load_loader(L"amd_fidelityfx_loader_dx12.dll",
 					"amd_fidelityfx_loader_dx12.dll not found",
-					reason_out);
+					reason_out,
+					L"amd_fidelityfx_upscaler_dx12.dll");
 			}
 
 			void reset_device() noexcept

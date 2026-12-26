@@ -187,7 +187,10 @@ namespace launcher_upscaler
 	json service::report() const
 	{
 		const auto* package = supported_ ? find(*supported_) : nullptr;
-		return {{"ok", true}, {"kind", package ? std::string(package->id) : std::string{}},
+		auto ready = json::array();
+		for (const auto* item : {&files::dlss, &files::fsr})
+			if (files::installed(*item)) ready.push_back(std::string(item->id));
+		return {{"ok", true}, {"ready", std::move(ready)}, {"kind", package ? std::string(package->id) : std::string{}},
 			{"installed", package && files::installed(*package)}, {"busy", worker_.valid()},
 			{"received", transfer_ ? transfer_->received.load() : 0u},
 			{"total", package ? package->download_size() : 0u}, {"failure", failure_}};

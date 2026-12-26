@@ -69,6 +69,7 @@ namespace vr::eye_fsr3_upscaler::detail
 	struct ffx_dll_api
 	{
 		HMODULE loader_mod{};
+		HMODULE provider_mod{};
 		PfnFfxCreateContext create_context{};
 		PfnFfxDestroyContext destroy_context{};
 		PfnFfxDispatch dispatch{};
@@ -87,13 +88,19 @@ namespace vr::eye_fsr3_upscaler::detail
 				FreeLibrary(loader_mod);
 				loader_mod = nullptr;
 			}
+			if (provider_mod)
+			{
+				FreeLibrary(provider_mod);
+				provider_mod = nullptr;
+			}
 			ready = false;
 			attempted = false;
 		}
 
 		[[nodiscard]] bool load_loader(const wchar_t* dll_name,
 			const char* not_found_msg,
-			std::atomic<const char*>& reason_out) noexcept
+			std::atomic<const char*>& reason_out,
+			const wchar_t* provider_name = nullptr) noexcept
 		{
 			// The launcher installs the files in their own folder. Files placed next
 			// to the program by hand still work.
@@ -101,6 +108,13 @@ namespace vr::eye_fsr3_upscaler::detail
 			for (const auto& directory : {folder, folder.parent_path().parent_path()})
 			{
 				if (loader_mod || directory.empty()) continue;
+				// The loader opens the upscaler by name, and Windows does not search
+				// this folder. A library that is already loaded is found by name.
+				std::error_code missing;
+				if (provider_name && !provider_mod && std::filesystem::exists(directory / dll_name, missing))
+					provider_mod = LoadLibraryExW((directory / provider_name).c_str(),
+						nullptr,
+						LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
 				loader_mod = LoadLibraryExW((directory / dll_name).c_str(),
 					nullptr,
 					LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
