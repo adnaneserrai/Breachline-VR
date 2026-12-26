@@ -50,6 +50,25 @@ namespace vr::desktop_mirror
 			static_cast<float>(2.0 * std::atan(half_x) * 180.0 / std::numbers::pi), half_x < requested_x};
 	}
 
+	// An upscaled image has no sub-pixel jitter, but the projection and the
+	// recording crop saved with its scene still do. Without this the desktop
+	// picture would shake by a fraction of a pixel.
+	inline void remove_jitter(engine_stereo_bridge::eye_projection& projection, crop& recording,
+		const float ndc_x, const float ndc_y) noexcept
+	{
+		const auto x = ndc_x * 0.5f * (projection.tan_right - projection.tan_left);
+		const auto y = ndc_y * 0.5f * (projection.tan_up - projection.tan_down);
+		projection.tan_left += x;
+		projection.tan_right += x;
+		projection.tan_down += y;
+		projection.tan_up += y;
+		if (!recording) return;
+		recording.u0 = std::clamp(recording.u0 - ndc_x * 0.5f, 0.0f, 1.0f);
+		recording.u1 = std::clamp(recording.u1 - ndc_x * 0.5f, 0.0f, 1.0f);
+		recording.v0 = std::clamp(recording.v0 + ndc_y * 0.5f, 0.0f, 1.0f);
+		recording.v1 = std::clamp(recording.v1 + ndc_y * 0.5f, 0.0f, 1.0f);
+	}
+
 	// The submit texture is linear (OpenVR ColorSpace_Linear). ImGui's normal
 	// pixel shader is for display-encoded UI textures, so the desktop mirror
 	// alone must encode to sRGB for H2's SDR UNORM backbuffer.

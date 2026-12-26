@@ -344,6 +344,46 @@ vertex main(uint id : SV_VertexID) {
 			require(!session.eye_for_desktop(eye).texture, "device invalidation removes both images and metadata");
 	}
 
+	void test_jitter_removal()
+	{
+		// Jittered bounds as read_projection returns them: tan - ndc * extent / 2.
+		vr::engine_stereo_bridge::eye_projection projection{-1.f - .01f * 1.f, 1.f - .01f * 1.f, -.8f + .02f * .8f, .8f + .02f * .8f};
+		vr::desktop_mirror::crop recording{.2f, .3f, .8f, .7f, 90, false}, none{};
+		vr::desktop_mirror::remove_jitter(projection, recording, .01f, -.02f);
+		require(std::abs(projection.tan_left + 1.f) < 1e-5f && std::abs(projection.tan_right - 1.f) < 1e-5f &&
+			std::abs(projection.tan_down + .8f) < 1e-5f && std::abs(projection.tan_up - .8f) < 1e-5f,
+			"jitter leaves the projection of an upscaled image");
+		require(std::abs(recording.u0 - .195f) < 1e-5f && std::abs(recording.v0 - .29f) < 1e-5f,
+			"the saved recording crop follows the same shift");
+		vr::desktop_mirror::remove_jitter(projection, none, .01f, .01f);
+		require(!none, "a missing recording crop stays missing");
+	}
+
+	void test_upscaled_preview(const d3d11::device_snapshot& graphics, vr::native_render_session::session& session)
+	{
+		// Pair 102 is the newest complete pair here.
+		const auto scene = session.eye_for_desktop(1);
+		D3D11_TEXTURE2D_DESC desc{};
+		scene.texture->GetDesc(&desc);
+		desc.Width *= 2;
+		desc.Height *= 2;
+		desc.MiscFlags = 0;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> upscaled;
+		check(graphics.device->CreateTexture2D(&desc, nullptr, &upscaled), "create upscaled image");
+		require(session.preview_pair_of(1, scene.texture.Get()) == 102 && !session.preview_pair_of(1, upscaled.Get()),
+			"a scene image names its pair");
+		session.set_upscaled_preview(1, scene.texture.Get(), upscaled.Get(), 0, 0);
+		const auto shown = session.eye_for_desktop(1);
+		require(shown.texture == upscaled && shown.pair_id == 102 && shown.width == desc.Width && shown.height == desc.Height,
+			"the desktop shows the upscaled image with its own size");
+		require(session.eye_for_desktop(0).texture != upscaled, "the other eye keeps its scene image");
+		session.set_upscaled_preview(1, upscaled.Get(), upscaled.Get(), 0, 0);
+		require(session.eye_for_desktop(1).texture == scene.texture, "an unknown source never reaches the desktop");
+		session.set_upscaled_preview(1, scene.texture.Get(), upscaled.Get(), 0, 0);
+		session.set_upscaled_preview(1, scene.texture.Get(), nullptr, 0, 0);
+		require(session.eye_for_desktop(1).texture == scene.texture, "without an upscaler the scene image returns");
+	}
+
 	void test_ring()
 	{
 		d3d11::device_snapshot graphics;
@@ -395,6 +435,7 @@ vertex main(uint id : SV_VertexID) {
 		render(102, 1);
 		for (unsigned eye=0;eye<2;++eye)
 			require(session.eye_for_desktop(eye).pair_id == 102, "new complete pair replaces both mirror choices");
+		test_upscaled_preview(graphics, session);
 		session.quarantine_pair(102);
 		for (unsigned eye=0;eye<2;++eye)
 			require(session.eye_for_desktop(eye).pair_id == 101, "neither eye of a quarantined pair can be displayed");
@@ -416,7 +457,7 @@ int main()
 {
 	try
 	{
-			test_layout(); test_recording_layout(); test_projection_metadata(); test_ring();
+			test_layout(); test_jitter_removal(); test_recording_layout(); test_projection_metadata(); test_ring();
 		std::cout << "PASS: desktop mirror eye selection, optical crop, FOV bounds, per-eye metadata, ownership and sRGB shader (CPU/WARP only; no H2/HMD acceptance)\n";
 		return 0;
 	}
