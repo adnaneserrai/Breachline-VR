@@ -13,7 +13,7 @@ using vr::hand;
 #include "startup_callbacks_tests.hpp"
 #include "skinned_part_tests.hpp"
 #include "opaque_mesh_tests.hpp"
-#include "capsule_renderer_tests.hpp"
+#include "gesture_renderer_tests.hpp"
 #include "native_fx_world_space_tests.hpp"
 #include "native_fx_checkpoint_tests.hpp"
 #include "native_weapon_fx_notetrack_tests.hpp"
@@ -54,7 +54,7 @@ int main()
 	if (FAILED(D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_WARP,nullptr,0,nullptr,0,D3D11_SDK_VERSION,&device,nullptr,&context))) return 1;
 	failed+=skinned_part_tests::run(device.Get(),context.Get());
 	opaque_mesh_tests(device.Get(),context.Get(),check);
-	capsule_renderer_tests(device.Get(),context.Get(),check);
+	gesture_renderer_tests(device.Get(),context.Get(),check);
 	std::array<game::GfxPackedVertex,6> vertices{};
 	for (int i=0;i<6;++i) { vertices[i].xyz[0]=float(i); vertices[i].xyz[1]=float(i%3); }
 	std::array<game::Face,2> indices{{{0,1,2},{3,4,5}}};

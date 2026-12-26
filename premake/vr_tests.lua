@@ -19,7 +19,8 @@ return function()
 
 	test_executable("vr-help-hints-tests", "help-hints")
 		files {"./tests/vr/help_hints_tests.cpp", "./src/client/component/vr/gameplay/help_hints.hpp",
-			"./src/client/component/vr/gameplay/gesture_demo.hpp", "./src/client/component/vr/gameplay/gesture_director.hpp"}
+			"./src/client/component/vr/gameplay/gesture_demo.hpp",
+			"./src/client/component/vr/gameplay/gesture_models.hpp", "./src/client/component/vr/gameplay/gesture_director.hpp"}
 		includedirs {"./src/client"}
 
 	-- Optional offline asset preparation; never linked into the client.
@@ -278,7 +279,7 @@ return function()
 
 	test_executable("vr-rigid-part-tests", "rigid-part")
 		files {"./tests/vr/rigid_part_tests.cpp", "./src/client/component/scene_rigid_part.cpp",
-			"./src/client/component/vr/opaque_mesh_renderer.cpp", "./src/client/component/vr/capsule_renderer.cpp"}
+			"./src/client/component/vr/opaque_mesh_renderer.cpp", "./src/client/component/vr/gesture_renderer.cpp"}
 		includedirs {"./tests/vr", "./src/client", "./src/common"}
 		gsl.import()
 		asmjit.import()

@@ -30,6 +30,8 @@
 #define LUI_CAMPAIGN_UNLOCK   323
 #define LUI_SUBTITLES         324
 
+#define GESTURE_MODELS        325
+
 #define LUA_JSON              305
 
 #define DVAR_LIST			  306

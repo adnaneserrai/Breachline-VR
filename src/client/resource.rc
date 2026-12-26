@@ -123,6 +123,7 @@ OPENXR_LOADER_RESOURCE RCDATA "../../build/bin/x64/Release/openxr_loader.dll"
 #endif
 
 ICON_IMAGE            RCDATA "resources/icon.png"
+GESTURE_MODELS        RCDATA "resources/gesture_models.bin"
 
 #endif    // English (United States) resources
 /////////////////////////////////////////////////////////////////////////////

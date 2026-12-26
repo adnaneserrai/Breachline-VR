@@ -1,6 +1,8 @@
 #include "component/vr/gameplay/gesture_director.hpp"
 #include "component/vr/gameplay/help_hints.hpp"
+#include <fstream>
 #include <iostream>
+#include <iterator>
 
 using namespace vr::gameplay::help_hints;
 
@@ -70,35 +72,57 @@ int main()
 
 	namespace demo = vr::gameplay::gesture_demo;
 	using demo::gesture;
-	for (std::size_t i = 1; i < demo::gesture_count; ++i)
+	// Run from the repository root, like the build does.
+	std::ifstream file("src/client/resources/gesture_models.bin", std::ios::binary);
+	std::vector<char> bytes(std::istreambuf_iterator<char>(file), {});
+	demo::models source;
+	const auto view = std::as_bytes(std::span(bytes));
+	check(!bytes.empty() && demo::models::load(view, source), "the gesture models load");
+	demo::models refused;
+	check(!demo::models::load(view.first(view.size() / 2), refused) && !demo::models::load({}, refused) &&
+		refused.vertices.empty(), "a damaged model file is refused");
+	for (std::size_t i = 1; i < demo::gesture_count && !source.vertices.empty(); ++i)
 		for (const bool left_handed : {false, true})
 		{
 			const auto value = gesture(i);
-			bool shaped = true, close = true, smooth = true, highlighted = false;
+			bool shaped = true, close = true, smooth = true, upright = true;
+			float pressed = 0;
 			const auto length = demo::period(value);
-			demo::figure before;
+			vr::spatial_math::vec before{};
 			for (int frame = 0; frame <= 360; ++frame)
 			{
-				const auto shown = demo::staged(value, length * frame / 360, left_handed);
-				shaped &= shown.count > 10 && shown.count < demo::figure::capacity;
-				for (const auto& part : shown.shapes())
+				const auto shown = demo::staged(source, value, length * frame / 360, left_handed);
+				shaped &= shown.model_count >= 7 && shown.model_count < demo::figure::model_capacity &&
+					shown.bone_count < demo::figure::bone_capacity && shown.capsule_count < demo::figure::capsule_capacity;
+				std::size_t shells = 0;
+				vr::spatial_math::vec shell{};
+				for (std::size_t n = 0; n < shown.model_count; ++n)
 				{
-					highlighted |= part.color == demo::paint::active;
-					for (const auto& point : {part.a, part.b})
-						for (const float v : point) shaped &= std::isfinite(v) && std::abs(v) < 3;
-					shaped &= part.start_radius > 0 && part.end_radius > 0;
-					// Nothing may touch the eyes.
-					close &= part.a[0] > .1f && part.b[0] > .1f;
+					const auto& part = shown.models[n];
+					const auto& bone = shown.bones[part.first_bone];
+					const vr::spatial_math::vec point{bone.rows[0][3], bone.rows[1][3], bone.rows[2][3]};
+					for (const float v : point) shaped &= std::isfinite(v) && std::abs(v) < 3;
+					if (part.shape < demo::mesh::hand)
+					{
+						pressed = std::max(pressed, part.glow);
+						const auto& r = bone.rows;
+						const float turn = r[0][0] * (r[1][1] * r[2][2] - r[1][2] * r[2][1]) -
+							r[0][1] * (r[1][0] * r[2][2] - r[1][2] * r[2][0]) + r[0][2] * (r[1][0] * r[2][1] - r[1][1] * r[2][0]);
+						upright &= turn > 0; // A mirrored controller would show mirrored letters.
+					}
+					if (part.shape != demo::mesh::right_shell && part.shape != demo::mesh::left_shell) continue;
+					if (!shells++) shell = point;
+					close &= point[0] > .3f; // Nothing may touch the eyes.
 				}
-				// The first shape is a palm or an object that never teleports.
-				if (frame && before.count == shown.count)
-					smooth &= vr::spatial_math::length(vr::spatial_math::sub(shown.parts[0].a, before.parts[0].a)) < .12f;
-				before = shown;
+				shaped &= shells > 0;
+				if (frame) smooth &= vr::spatial_math::length(vr::spatial_math::sub(shell, before)) < .08f;
+				before = shell;
 			}
 			check(shaped, "every gesture stays a complete and finite shape");
 			check(close, "every gesture stays in front of the eyes");
 			check(smooth, "every gesture moves without jumps");
-			check(highlighted, "every gesture highlights what matters");
+			check(upright, "a left-handed player sees a real left controller");
+			check(pressed > .95f, "every gesture lights the control to press");
 		}
 	check(demo::demonstration(game_text::key::help_climb) == gesture::climb &&
 		demo::demonstration(game_text::key::cinematic_skip) == gesture::none, "only gestures get a demonstration");
@@ -129,13 +153,40 @@ int main()
 	watch(1000, gesture::grab, false);
 	check(shown.value == gesture::grab, "the training camp always shows the hands");
 
-	demo::follower follower;
-	follower.update(0, 0, true);
-	check(follower.update(.3f, .02f, false) == 0, "a glance leaves the hands in place");
-	float yaw{};
-	for (int i = 0; i < 200; ++i) yaw = follower.update(3.1f, .02f, false);
-	for (int i = 0; i < 200; ++i) yaw = follower.update(-3.1f, .02f, false);
-	check(std::abs(std::remainder(yaw + 3.1f, 6.2831853f)) < demo::follower::dead_zone + .01f, "a full turn is followed");
+	{
+		demo::placement place;
+		const auto focus = demo::focus(gesture::fire, false);
+		vr::spatial_math::vec eyes{10, 20, 1.6f};
+		demo::placement::result at;
+		const auto step = [&](float yaw, vr::spatial_math::vec move, int frames, bool restart = false)
+		{
+			for (int i = 0; i < frames; ++i)
+			{
+				eyes = vr::spatial_math::add(eyes, move);
+				at = place.update(eyes, yaw, .01f, focus, demo::placement::reach, restart);
+			}
+		};
+		step(.5f, {}, 1, true);
+		const auto start = at.origin;
+		check(at.opacity == 1 && at.yaw == .5f && start == eyes, "a gesture appears in front of the player");
+		step(1.5f, {-.003f, .004f, 0}, 100);
+		check(at.origin == start && at.yaw == .5f && at.opacity == 1, "looking and walking around leaves it in place");
+		step(3.5f, {}, 100);
+		check(at.origin == start, "a glance behind leaves it in place");
+		step(3.5f, {}, 600);
+		check(at.origin == eyes && at.yaw == 3.5f && at.opacity == 1, "a player who turned away finds it in front again");
+		step(3.5f, {.03f, 0, 0}, 400);
+		step(3.5f, {}, 300);
+		check(at.opacity == 1 && vr::spatial_math::length(vr::spatial_math::sub(at.origin, eyes)) < demo::placement::reach,
+			"a player who walked away finds it nearby");
+		const auto rested = at.origin;
+		step(3.5f, {.005f, 0, 0}, 100);
+		check(at.origin == rested, "it stays in place again after the walk");
+		step(0, {.15f, 0, 0}, 300);
+		float lowest = 1;
+		for (int i = 0; i < 500; ++i) step(0, {.15f, 0, 0}, 1), lowest = std::min(lowest, at.opacity);
+		check(lowest == 1, "it travels with a moving vehicle without flashing");
+	}
 
 	const auto rows = lines({{"Hold ", false}, {"Trigger", true}, {" now\nthen", false}, {" Grip", true}});
 	check(rows.size() == 2 && rows[0].size() == 3 && rows[1].size() == 2 && rows[1][0].value == "then" &&

@@ -26,5 +26,9 @@ THIRD_PARTY_NOTICES.md. The bundled Premake executable identifies itself as
 - `assets/icon/`, `assets/steamvr/`, `src/client/resources/icon.png` and the
   launcher background were made for Breachline VR and are under the project
   license.
+- `src/client/resources/gesture_models.bin` is written by
+  `tools/build_gesture_models.py`. The controllers and the hand come from
+  `@webxr-input-profiles/assets` (see THIRD_PARTY_NOTICES.md). The mannequin and
+  the objects are made by the script; no game model is used.
 - Game executables, game archives, asset exports, captures and minidumps are
   never part of the source or a release.

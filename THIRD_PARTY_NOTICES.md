@@ -35,6 +35,11 @@ Premake 5.0.0-beta2 is bundled as a build tool. Its upstream license is in
 `licenses/Premake.txt`, from the matching
 [premake-core tag](https://github.com/premake/premake-core/blob/v5.0.0-beta2/LICENSE.txt).
 
+The gesture help shows the Touch Plus controllers and the hand of
+`@webxr-input-profiles/assets` 1.0.20 (MIT, Copyright (c) 2019 Amazon), without the
+vendor logo. Its license is in `licenses/webxr-input-profiles.txt`, from the
+[WebXR Input Profiles project](https://github.com/immersive-web/webxr-input-profiles).
+
 The base files that `setup.bat` downloads include an IBM Plex font under SIL OFL
 1.1. Its notice and full license are in `licenses/IBM-Plex-OFL.txt`, from the
 [IBM Plex project](https://github.com/IBM/plex/blob/master/LICENSE.txt).

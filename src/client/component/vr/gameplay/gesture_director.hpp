@@ -101,21 +101,65 @@ namespace vr::gameplay::gesture_demo
 		float opacity_{};
 	};
 
-	// Turns with the player, but not with every glance: the stage stays put until
-	// the head leaves it, then follows smoothly.
-	class follower
+	// Keeps the demonstration in one place in the world, so the player can look at
+	// it from every side. It moves only when it is of no use where it stands, and
+	// always while faded out. Positions are in meters.
+	class placement
 	{
 	public:
-		static constexpr float dead_zone = 28 * degree;
-		float update(float head_yaw, float seconds, bool restart) noexcept
+		static constexpr float reach = 2.6f, climbing_reach = 1.3f, field = 100 * degree;
+		static constexpr float lost_seconds = .4f, unseen_seconds = 4, fade_seconds = .25f;
+		struct result { vec origin{}; float yaw{}, opacity{}; };
+
+		result update(vec eyes, float head_yaw, float seconds, vec focus, float limit, bool restart) noexcept
 		{
-			if (restart || !std::isfinite(yaw_)) return yaw_ = head_yaw;
-			const float offset = std::remainder(head_yaw - yaw_, 360 * degree);
-			const float excess = offset - std::clamp(offset, -dead_zone, dead_zone);
-			yaw_ += excess * (1 - std::exp(-std::clamp(seconds, 0.f, .1f) * 8));
-			return yaw_;
+			seconds = std::clamp(seconds, 0.f, .1f);
+			const auto moved = spatial_math::sub(eyes, eyes_);
+			const float distance = spatial_math::length(moved);
+			eyes_ = eyes;
+			// A mission change or a scripted cut leaves nothing to fade.
+			if (restart || !(distance < 3))
+			{
+				speed_ = 0;
+				place(head_yaw);
+				opacity_ = 1;
+				return state();
+			}
+			if (seconds > 0) speed_ += (distance / seconds - speed_) * (1 - std::exp(-seconds * 6));
+			// In a vehicle or during a run, a fixed place would be left at once.
+			// Travel along until the player slows down, then stay there.
+			if (carried_)
+			{
+				origin_ = spatial_math::add(origin_, moved);
+				slow_ = speed_ < .5f ? slow_ + seconds : 0;
+				if (slow_ > .4f) carried_ = false;
+			}
+			const auto target = spatial_math::transform_point({origin_, yaw_left(yaw_ / degree)}, focus);
+			const auto line = spatial_math::sub(target, eyes);
+			const float off = std::abs(std::remainder(std::atan2(line[1], line[0]) - head_yaw, 360 * degree));
+			const bool near_enough = spatial_math::length(line) < limit;
+			lost_ = near_enough ? 0 : lost_ + seconds;
+			unseen_ = off < field || spatial_math::length(line) < .5f ? 0 : unseen_ + seconds;
+			if (lost_ > lost_seconds || unseen_ > unseen_seconds)
+			{
+				opacity_ -= seconds / fade_seconds;
+				if (opacity_ <= 0) place(head_yaw);
+			}
+			else opacity_ += seconds / fade_seconds;
+			opacity_ = std::clamp(opacity_, 0.f, 1.f);
+			return state();
 		}
 	private:
-		float yaw_{};
+		void place(float head_yaw) noexcept
+		{
+			origin_ = eyes_;
+			yaw_ = head_yaw;
+			opacity_ = lost_ = unseen_ = slow_ = 0;
+			carried_ = speed_ > 1;
+		}
+		result state() const noexcept { return {origin_, yaw_, opacity_}; }
+		vec eyes_{}, origin_{};
+		float yaw_{}, opacity_{}, lost_{}, unseen_{}, slow_{}, speed_{};
+		bool carried_{};
 	};
 }
