@@ -121,7 +121,7 @@ export function inspectStartupNotice(version: string) {
 function hasFocusRule() {
   return [...document.styleSheets].some((sheet) => [...sheet.cssRules].some((rule) =>
     rule instanceof CSSStyleRule && rule.selectorText.includes(":focus-visible") &&
-    rule.style.outlineStyle === "solid" && parseFloat(rule.style.outlineWidth) >= 2));
+    /^2px solid|solid 2px/.test(rule.style.outline || rule.style.getPropertyValue("outline"))));
 }
 
 // The native smoke run uses an isolated, hidden window and never loads the game.
