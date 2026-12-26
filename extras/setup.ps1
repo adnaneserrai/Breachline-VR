@@ -57,7 +57,9 @@ try {
         $target = Join-Path (Join-Path $game 'h2-mod') $file.FullName.Substring($source.Length + 1)
         if (Test-Path -LiteralPath $target) { continue }
         New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
-        Copy-Item -LiteralPath $file.FullName -Destination $target
+        # Rename last, so an interrupted copy is never taken for a finished file.
+        Copy-Item -LiteralPath $file.FullName -Destination "$target.tmp" -Force
+        Move-Item -LiteralPath "$target.tmp" -Destination $target
         $added++
     }
     Write-Host "Done: $added files added, $($files.Count - $added) already there."
