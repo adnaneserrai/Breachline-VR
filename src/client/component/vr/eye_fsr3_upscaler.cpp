@@ -3,6 +3,7 @@
 #include "eye_fsr3_upscaler.hpp"
 #include "eye_fsr3_upscaler_shared.hpp"
 #include "render_tuning.hpp"
+#include "upscaled_text.hpp"
 #include "component/command.hpp"
 #include "component/console.hpp"
 #include "game/dvars.hpp"
@@ -407,6 +408,7 @@ namespace vr::eye_fsr3_upscaler
 					    display_h,
 					    color_format,
 					    D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS |
+						    D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET |
 						    D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS,
 					    e.output_d12,
 					    e.output_d11))
@@ -571,7 +573,8 @@ namespace vr::eye_fsr3_upscaler
 			e.wait_idle(dx12_backend.shared_fence_d12.Get());
 
 			auto* ctx = graphics.context.Get();
-			ctx->CopyResource(e.color_d11.Get(), source);
+			const auto text = upscaled_text::take(source, eye);
+			ctx->CopyResource(e.color_d11.Get(), text ? text->clean.Get() : source);
 			ctx->CopyResource(e.depth_d11.Get(), mv_in.depth_r32);
 			ctx->CopyResource(e.mv_d11.Get(), mv_in.motion_vectors);
 
@@ -641,6 +644,9 @@ namespace vr::eye_fsr3_upscaler
 				stats.last_reason.store("D3D11 Wait on D3D12 fence failed", std::memory_order_relaxed);
 				return false;
 			}
+
+			if (text)
+				upscaled_text::draw(*text, ctx, e.output_d11.Get(), display_width, display_height);
 
 			e.hist.last_pair_id = mv_in.pair_id;
 			e.hist.last_time = now;

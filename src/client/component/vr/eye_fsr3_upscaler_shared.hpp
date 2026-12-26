@@ -2,6 +2,7 @@
 
 #include "component/d3d11.hpp"
 #include "eye_motion_vectors.hpp"
+#include "upscaler_files.hpp"
 #include "../../../../deps/ffx_api/api/include/ffx_api.h"
 #include "../../../../deps/ffx_api/upscalers/include/ffx_upscale.h"
 
@@ -94,14 +95,16 @@ namespace vr::eye_fsr3_upscaler::detail
 			const char* not_found_msg,
 			std::atomic<const char*>& reason_out) noexcept
 		{
-			wchar_t exe_path[MAX_PATH]{};
-			std::filesystem::path loader_path = dll_name;
-			if (GetModuleFileNameW(nullptr, exe_path, MAX_PATH) > 0)
-				loader_path = std::filesystem::path(exe_path).parent_path() / dll_name;
-
-			loader_mod = LoadLibraryExW(loader_path.c_str(),
-				nullptr,
-				LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+			// The launcher installs the files in their own folder. Files placed next
+			// to the program by hand still work.
+			const auto folder = upscaler_files::folder(upscaler_files::fsr);
+			for (const auto& directory : {folder, folder.parent_path().parent_path()})
+			{
+				if (loader_mod || directory.empty()) continue;
+				loader_mod = LoadLibraryExW((directory / dll_name).c_str(),
+					nullptr,
+					LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+			}
 			if (!loader_mod)
 				loader_mod = LoadLibraryW(dll_name);
 

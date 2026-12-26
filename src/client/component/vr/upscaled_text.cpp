@@ -1,7 +1,6 @@
 #include <std_include.hpp>
 #include "upscaled_text.hpp"
 #include "component/console.hpp"
-#include "eye_dlss_upscaler.hpp"
 #include "render_tuning.hpp"
 #include <atomic>
 #include <mutex>
@@ -67,7 +66,7 @@ namespace vr::upscaled_text
 		const std::uint32_t eye) noexcept
 	{
 		// The jitter flag is set only while an upscaler really runs.
-		if (eye > 1 || !context || broken || !eye_dlss_upscaler::requested() ||
+		if (eye > 1 || !context || broken ||
 			!render_tuning::fsr3_jitter_active.load(std::memory_order_acquire)) return false;
 		try
 		{
