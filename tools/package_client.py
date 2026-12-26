@@ -111,8 +111,6 @@ def collect(configuration: str, base_data: Path | None = None) -> dict[str, Path
         add(ROOT / name, name)
     add(ROOT / "docs/client-installation.md", "README.md")
     tree(ROOT / "licenses", "licenses", {".txt"})
-    add(ROOT / "docs/releasing.md", "docs/releasing.md")
-    add(ROOT / "docs/release-validation.md", "docs/release-validation.md")
     add(ROOT / "docs/source-provenance.md", "docs/source-provenance.md")
     for name, path in LICENSE_SOURCES.items():
         add(ROOT / path, f"licenses/{name}.txt")

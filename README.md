@@ -44,9 +44,8 @@ The [DLSS guide](docs/dlss.md) covers both, and the settings to use.
 
 ## Better frame rate
 
-Open the console with the key above Tab and try these, one at a time:
+**Skip the depth pass** in the launcher settings is on by default. It gave the largest gain in the test scene, from 36 to 44 fps. To go further, try these one at a time:
 
-- `r_depthPrepass None` gave the largest gain in the test scene, from 36 to 44 fps.
 - Turn off ambient occlusion, depth of field and motion blur in the video options.
 - Lower the headset resolution if your graphics card is the limit.
 
@@ -61,7 +60,7 @@ Change anti-aliasing from the main menu, never during a mission: it can crash th
 - **You need the text console:** start `breachline.exe -console`.
 - **Your hands look offset:** redo the controller calibration in the VR settings.
 
-Still stuck? Press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an [issue](https://github.com/adnaneserrai/Breachline-VR/issues).
+Still stuck? Press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an [issue](https://github.com/adnaneserrai/Breachline-VR/issues). Its text files hide your Windows user folder, but crash dumps can still contain it.
 
 ## Status
 

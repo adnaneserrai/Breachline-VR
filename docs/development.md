@@ -158,9 +158,8 @@ Artifact checks are prerequisites for the
 with the exact staged Release binary loading a level and running the affected
 path; successful builds or checks alone leave it a candidate for retest.
 
-For native executable versions, source inventories and H2/H1 adapter boundaries,
-see [native bindings and version adaptation](native-bindings.md). These checks
-are offline and do not establish runtime or HMD compatibility.
+For native executable versions, see [the port to build 1279292](porting-1279292.md).
+These checks are offline and do not establish runtime or HMD compatibility.
 
 The config validation test compiles the production config namespace and public
 accessors in Debug and optimized Release modes, with in-memory file I/O and

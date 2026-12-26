@@ -26,7 +26,6 @@ Report reproducible problems in the
 The source and pinned dependencies are available from the
 [source repository](https://github.com/adnaneserrai/Breachline-VR).
 Preserve LICENSE, NOTICE, THIRD_PARTY_NOTICES.md and licenses/ when redistributing.
-Review docs/source-provenance.md before public redistribution.
 
 ## Runtime selection
 

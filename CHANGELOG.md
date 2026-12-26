@@ -13,5 +13,8 @@
 - Fixed the same fault blocking the big jump in Cliffhanger: the game now sees you facing the gap.
 - With DLSS, subtitles and on-screen text are drawn at full resolution after upscaling, so they stay sharp when you move your head.
 - The sharpening setting now also works with DLSS.
+- Higher frame rate by default: the game's separate depth pass is skipped in VR, with a switch in the launcher.
+- The launcher tells you when `setup.bat` has not been run yet.
+- Diagnostic files no longer show your Windows user folder.
 - New launcher design, artwork and icon.
 - Scenery no longer vanishes at the edges of the view: tight culling is off by default.

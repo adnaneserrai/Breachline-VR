@@ -33,8 +33,8 @@ You need Git, Python, Node.js and Visual Studio 2022 with the C++ workload.
 
 ```powershell
 git clone --recursive https://github.com/adnaneserrai/Breachline-VR.git
-cd breachline-vr
-.\tools\get_dlss_sdk.ps1 -AcceptLicense
+cd Breachline-VR
+powershell -ExecutionPolicy Bypass -File tools\get_dlss_sdk.ps1 -AcceptLicense
 .\tools\premake5.exe vs2022
 msbuild build\breachline.sln /t:client /m:2 /p:Configuration=Release /p:Platform=x64
 ```
