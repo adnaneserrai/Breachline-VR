@@ -171,6 +171,7 @@ namespace vr::narrative_ui
 					return;
 				bool any{};
 				std::vector<upscaled_text::layer> full_size;
+				full_size.reserve(pair.layers.size());
 				for (const auto& layer : pair.layers)
 					if (layer.ink)
 						full_size.push_back(

@@ -110,8 +110,9 @@ namespace vr::eye_composition
 	{
 		// Its scene camera follows the launcher, while the viewer sees a separate
 		// plane. World-projected panels/markers cannot be pasted over that plane.
+		// Motion vectors draw nothing, but the upscaler needs this frame's jitter.
 		return slot == layer::weapon_display || slot == layer::screen_scope || slot == layer::damage ||
-		       slot == layer::narrative || slot == layer::recording_frame;
+		       slot == layer::narrative || slot == layer::recording_frame || slot == layer::motion_vectors;
 	}
 	// Optional scene registration BEFORE dispatching native backend jobs.
 	// Copy MOD metadata only; no native/GPU calls or waits.

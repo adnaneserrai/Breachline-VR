@@ -624,6 +624,11 @@ float4 ps(VsOut input) : SV_Target
 		{
 			if (!alive.load(std::memory_order_acquire) || event.eye > 1)
 				return;
+			{
+				// An early return below must not leave an older pair for the upscaler.
+				const std::lock_guard lock(state_mutex);
+				published_inputs[event.eye].valid = false;
+			}
 
 			const bool enabled = (mv_enabled_dvar && mv_enabled_dvar->current.enabled) ||
 				required_by_upscaler.load(std::memory_order_acquire);
@@ -684,6 +689,8 @@ float4 ps(VsOut input) : SV_Target
 			}
 
 			const std::lock_guard lock(state_mutex);
+			if (pipeline.device != device)
+				published_inputs = {}; // ensure() releases the textures of both eyes
 			if (!pipeline.ensure(device.Get()))
 			{
 				failures.fetch_add(1, std::memory_order_relaxed);

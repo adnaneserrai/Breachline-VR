@@ -22,6 +22,7 @@ int main()
 	optic_tests(check);
 	check(eye_composition::visible_on_weapon_display(eye_composition::layer::weapon_display) &&
 		eye_composition::visible_on_weapon_display(eye_composition::layer::narrative) &&
+		eye_composition::visible_on_weapon_display(eye_composition::layer::motion_vectors) &&
 		!eye_composition::visible_on_weapon_display(eye_composition::layer::spatial_hud) &&
 		!eye_composition::visible_on_weapon_display(eye_composition::layer::indicators),
 		"independent display retains narrative layers without misprojected world HUD");
