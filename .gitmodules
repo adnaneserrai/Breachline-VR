@@ -49,9 +49,6 @@
 [submodule "deps/gsc-tool"]
 	path = deps/gsc-tool
 	url = https://github.com/xensik/gsc-tool.git
-[submodule "deps/shader-tool"]
-	path = deps/shader-tool
-	url = https://github.com/alicealys/shader-tool.git
 [submodule "deps/openxr"]
 	path = deps/openxr
 	url = https://github.com/KhronosGroup/OpenXR-SDK.git
