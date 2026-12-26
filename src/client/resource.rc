@@ -77,7 +77,7 @@ BEGIN
             VALUE "InternalName", "breachline"
             VALUE "LegalCopyright", "Copyright (C) 2026 Adnane Serrai. Original copyright notices: see NOTICE."
             VALUE "Licence", "GPLv3"
-            VALUE "Info", "https://github.com/adnaneserrai/breachline-vr"
+            VALUE "Info", "https://github.com/adnaneserrai/Breachline-VR"
 #ifdef _DEBUG
             VALUE "OriginalFilename", "breachline-debug.exe"
 #else

@@ -12,9 +12,9 @@ namespace product
 	inline constexpr auto application_key = "breachline";
 	inline constexpr auto application_manifest = L"breachline.vrmanifest";
 #endif
-	inline constexpr auto repository_url = "https://github.com/adnaneserrai/breachline-vr";
-	inline constexpr auto releases_url = "https://github.com/adnaneserrai/breachline-vr/releases";
-	inline constexpr auto notices_url = "https://github.com/adnaneserrai/breachline-vr/blob/main/NOTICE";
+	inline constexpr auto repository_url = "https://github.com/adnaneserrai/Breachline-VR";
+	inline constexpr auto releases_url = "https://github.com/adnaneserrai/Breachline-VR/releases";
+	inline constexpr auto notices_url = "https://github.com/adnaneserrai/Breachline-VR/blob/main/NOTICE";
 
 	constexpr std::string_view localization_key(std::string_view key) noexcept
 	{
