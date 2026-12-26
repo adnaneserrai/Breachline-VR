@@ -168,7 +168,7 @@
   "settings.smartAmmoSelection": "스마트 탄약 선택",
   "settings.smartAmmoSelectionHint": "허리에서 탄약을 꺼낼 때 주 무기의 탄창이 없거나 장전된 탄약이 소진되면 주 탄창을 우선합니다. 그 외에는 비어 있고 충분히 열린 M203 또는 빈 GP-25에는 유탄을, 탄관에 여유가 있는 하부 산탄총에는 산탄을 선택합니다. Grip을 누르면 다른 탄약을 선택합니다. 기본적으로 켜져 있습니다.",
   "settings.ammoDropHint": "버린 탄창의 남은 탄약을 잃습니다. 탄약을 회수하려면 들고 있는 탄창을 허리에서 놓으세요. 기본적으로 꺼져 있습니다.",
-  "home.tagline": "캠페인을 직접 두 손으로 플레이하세요.",
+  "home.tagline": "Call of Duty: Modern Warfare 2 Campaign Remastered",
   "about.stage": "버전 {version}",
   "about.github": "GitHub의 Breachline VR",
   "about.notices": "라이선스 및 고지",

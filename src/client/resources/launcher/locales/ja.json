@@ -168,7 +168,7 @@
   "settings.smartAmmoSelection": "弾薬の自動選択",
   "settings.smartAmmoSelectionHint": "腰から弾薬を取るとき、主武器のマガジンが外れているか装填済みの弾薬がない場合は主武器用を優先します。それ以外は、空で十分に開いた M203 または空の GP-25 には榴弾、弾倉に空きがあるアンダーバレルショットガンには散弾を選びます。Grip を押すと別の弾薬を選べます。初期状態は有効です。",
   "settings.ammoDropHint": "捨てたマガジンに残った弾薬を失います。手に持ったマガジンを腰で離すと弾薬を回収できます。初期状態は無効です。",
-  "home.tagline": "キャンペーンを、自分の手でプレイ。",
+  "home.tagline": "Call of Duty: Modern Warfare 2 Campaign Remastered",
   "about.stage": "バージョン {version}",
   "about.github": "GitHub の Breachline VR",
   "about.notices": "ライセンスと著作権表示",

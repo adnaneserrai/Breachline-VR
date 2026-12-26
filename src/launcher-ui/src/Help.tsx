@@ -2,7 +2,6 @@ import { useMemo, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { Translate } from "./i18n";
 import { MotionSurface } from "./components/MotionSurface";
-import { DecodedText } from "./components/DecodedText";
 import {
   articles,
   instruction,
@@ -47,7 +46,7 @@ export function Help({
   return (
     <MotionSurface className="page help-page" motionKey="help" motion="fade">
       <div className="page-heading">
-        <h1 className="display-heading"><DecodedText text={t("nav.help")} glow={{}} /></h1>
+        <h1 className="display-heading">{t("nav.help")}</h1>
         <p className="hint">{t("help.searchHint")}</p>
       </div>
       <input

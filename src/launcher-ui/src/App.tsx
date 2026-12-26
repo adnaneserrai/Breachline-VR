@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import credits from "../../client/resources/launcher/credits.json";
 import { bridge } from "./bridge";
@@ -25,7 +26,7 @@ import { FieldControl, SettingRow, Switch } from "./components/controls";
 import { WindowControls } from "./components/WindowControls";
 import { HomePage } from "./components/HomePage";
 import { MotionSurface } from "./components/MotionSurface";
-import { DecodedText } from "./components/DecodedText";
+import { Mark } from "./components/Mark";
 import { LaunchDialog } from "./components/LaunchDialog";
 import { StartupNotice } from "./components/StartupNotice";
 import type { PreflightReport, LaunchResult } from "./preflight";
@@ -119,6 +120,27 @@ function Status({ notice, t }: { notice: Notice | null; t: Translate }) {
   );
 }
 
+function Rail({
+  product,
+  version,
+  children,
+}: {
+  product: string;
+  version?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <aside className="rail">
+      <div className="rail-brand">
+        <Mark />
+        <span className="brand">{product}</span>
+      </div>
+      {children}
+      {version && <span className="build-label">v{version}</span>}
+    </aside>
+  );
+}
+
 export default function App() {
   const [data, setData] = useState<Bootstrap | null>(null);
   const [language, setLanguage] = useState("en");
@@ -147,8 +169,9 @@ export default function App() {
   if (!data)
     return (
       <div className="launcher-shell">
+        <Rail product="Breachline VR" />
+        <div className="stage">
         <header className="app-header">
-          <span className="brand">Breachline VR</span>
           <WindowControls
             t={t}
             onError={(error) => setError(errorKey(error))}
@@ -164,6 +187,7 @@ export default function App() {
             </button>
           )}
         </main>
+        </div>
       </div>
     );
   return <Launcher data={data} />;
@@ -585,15 +609,8 @@ function Launcher({ data }: { data: Bootstrap }) {
   ];
 
   return (
-    <div className="launcher-shell">
-      <header className="app-header">
-        <span className="brand">{data.product}</span>
-        <span className="build-label">v{data.version}</span>
-        <WindowControls
-          t={t}
-          onError={(error) => setNotice({ key: errorKey(error), error: true })}
-        />
-      </header>
+    <div className="launcher-shell" data-page={guide ? "guide" : page}>
+      <Rail product={data.product} version={data.version}>
       {!guide && (
         <nav className="main-navigation" aria-label={data.product}>
           {mainPages.map((item) => (
@@ -610,17 +627,25 @@ function Launcher({ data }: { data: Bootstrap }) {
               {t(`nav.${item}`)}
             </button>
           ))}
-          {currentNotice?.error && page !== "play" && (
-            <Status notice={currentNotice} t={t} />
-          )}
         </nav>
       )}
+      </Rail>
+      <div className="stage">
+      <header className="app-header">
+        {!guide && currentNotice?.error && page !== "play" && (
+          <Status notice={currentNotice} t={t} />
+        )}
+        <WindowControls
+          t={t}
+          onError={(error) => setNotice({ key: errorKey(error), error: true })}
+        />
+      </header>
       <main className="workspace">
         {guide ? (
           <MotionSurface className="page guide-page" motionKey={guideStep} motion={guideDirection}>
             <div className="page-heading guide-heading">
               <div>
-                <h1><DecodedText text={t(`oobe.${guideSteps[guideStep]}`)} glow={{}} /></h1>
+                <h1>{t(`oobe.${guideSteps[guideStep]}`)}</h1>
                 <p className="hint">{t(`oobe.${guideSteps[guideStep]}Hint`)}</p>
               </div>
               <span className="hint">
@@ -686,8 +711,6 @@ function Launcher({ data }: { data: Bootstrap }) {
           <HomePage
             t={t}
             product={data.product}
-            version={data.version}
-            revealReady={!startupNotice}
             runtime={String(controller.draft.vr_runtimeBackend)}
             choices={controller.state.choices.vr_runtimeBackend}
             launching={launching}
@@ -713,7 +736,7 @@ function Launcher({ data }: { data: Bootstrap }) {
           />
         ) : page === "settings" ? (
           <section className="settings-layout">
-            <aside className="settings-sidebar">
+            <div className="settings-tabs">
               <nav
                 className="settings-navigation"
                 aria-label={t("a11y.categories")}
@@ -733,7 +756,7 @@ function Launcher({ data }: { data: Bootstrap }) {
                   </button>
                 ))}
               </nav>
-              <div className="settings-sidebar-actions">
+              <div className="settings-tabs-actions">
                 <button
                   id="vr-reset"
                   type="button"
@@ -748,14 +771,14 @@ function Launcher({ data }: { data: Bootstrap }) {
                   {t("common.reset")}
                 </button>
               </div>
-            </aside>
+            </div>
             <MotionSurface
               as="div"
               className="page settings-page"
               motionKey={category}
             >
               <div className="page-heading">
-                <h1 className="display-heading"><DecodedText text={t(`settings.${category}`)} glow={{}} /></h1>
+                <h1 className="display-heading">{t(`settings.${category}`)}</h1>
                 <p className="hint">
                   {t(`settings.${category}Hint`) === `settings.${category}Hint`
                     ? t("settings.basicsHint")
@@ -842,7 +865,7 @@ function Launcher({ data }: { data: Bootstrap }) {
         ) : page === "language" ? (
           <MotionSurface className="page language-page" motionKey="language">
             <div className="page-heading">
-              <h1 className="display-heading"><DecodedText text={t("nav.language")} glow={{}} /></h1>
+              <h1 className="display-heading">{t("nav.language")}</h1>
               <p className="hint">{t("language.headingHint")}</p>
             </div>
             <div className="panel">
@@ -907,7 +930,7 @@ function Launcher({ data }: { data: Bootstrap }) {
         ) : (
           <MotionSurface className="page about-page" motionKey="about">
             <div className="page-heading">
-              <h1 className="display-heading"><DecodedText text={data.product} glow={{}} /></h1>
+              <h1 className="display-heading">{data.product}</h1>
               <p className="hint">
                 {t("about.stage", { version: data.version })}
               </p>
@@ -943,10 +966,10 @@ function Launcher({ data }: { data: Bootstrap }) {
             </div>
             {credits.map((group) => (
               <div className="credits-group" key={group.title}>
-                <h2><DecodedText text={t(group.title)} /></h2>
+                <h2>{t(group.title)}</h2>
                 <ul>
                   {group.people.map((person) => (
-                    <li key={person}><DecodedText text={person} glow={{}} /></li>
+                    <li key={person}>{person}</li>
                   ))}
                 </ul>
               </div>
@@ -954,6 +977,7 @@ function Launcher({ data }: { data: Bootstrap }) {
           </MotionSurface>
         )}
       </main>
+      </div>
       {startupNotice && (
         <StartupNotice
           version={data.version}

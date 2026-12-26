@@ -168,7 +168,7 @@
   "settings.smartAmmoSelection": "Selección inteligente de munición",
   "settings.smartAmmoSelectionHint": "En la cintura, prioriza el cargador principal si falta o no queda munición cargada. Si no, elige una granada para el M203 vacío y suficientemente abierto o el GP-25 vacío, o un cartucho si el tubo de la escopeta acoplada tiene espacio. Mantén Grip para elegir la otra munición. Activado por defecto.",
   "settings.ammoDropHint": "Pierdes los cartuchos restantes en cargadores descartados. Suelta el cargador en la cintura para recuperar sus cartuchos. Desactivado por defecto.",
-  "home.tagline": "La campaña, jugada con tus propias manos.",
+  "home.tagline": "Call of Duty: Modern Warfare 2 Campaign Remastered",
   "about.stage": "Versión {version}",
   "about.github": "Breachline VR en GitHub",
   "about.notices": "Licencia y avisos",

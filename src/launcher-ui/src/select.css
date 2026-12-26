@@ -1,5 +1,5 @@
-/* InspireDeputy's menu treatment, using Chromium's native top-layer picker.
- * Keep selection, keyboard navigation and viewport placement browser-owned. */
+/* Chromium's native top-layer picker: selection, keyboard navigation and
+ * viewport placement stay with the browser. */
 .game-language-select option[data-detected="true"] {
   color: var(--text);
 }
@@ -27,9 +27,8 @@
   }
 
   select:hover:enabled,
-  select:focus-visible:enabled,
   select:open {
-    background: #252525;
+    background: var(--surface);
   }
 
   select::picker-icon {
@@ -49,18 +48,14 @@
   }
 
   select::picker(select) {
-    padding: 6px;
+    padding: 0;
     margin-block: 4px;
     max-inline-size: min(360px, calc(100dvw - 24px));
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 2px;
+    border: 1px solid var(--strong);
+    border-radius: 0;
     outline: none;
-    background:
-      linear-gradient(180deg, rgb(34 34 34 / 0.9), rgb(18 18 18 / 0.82)),
-      rgb(24 24 24 / 0.9);
-    color: var(--muted);
-    backdrop-filter: blur(32px) saturate(1.45);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+    background: var(--surface);
+    color: var(--text);
     font: inherit;
     overscroll-behavior: contain;
     opacity: 0;
@@ -88,9 +83,9 @@
     align-items: center;
     min-height: 32px;
     padding: 6px 12px 6px 32px;
-    margin-block: 1px;
+    margin-block: 0;
     border: 0;
-    border-radius: 2px;
+    border-radius: 0;
     outline: none;
     background: transparent;
     color: var(--muted);
@@ -106,8 +101,8 @@
 
   select option:hover:enabled,
   select option:focus:enabled {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text);
+    background: var(--bone);
+    color: var(--ink);
   }
 
   select option:checked {
