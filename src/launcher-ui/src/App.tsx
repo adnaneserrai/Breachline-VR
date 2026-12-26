@@ -29,10 +29,17 @@ import { MotionSurface } from "./components/MotionSurface";
 import { Mark } from "./components/Mark";
 import { LaunchDialog } from "./components/LaunchDialog";
 import { StartupNotice } from "./components/StartupNotice";
+import { UpscalerDialog } from "./components/UpscalerDialog";
 import type { PreflightReport, LaunchResult } from "./preflight";
 import { useSettings, type Notice } from "./useSettings";
 import { angleModePatch, calibrationBank, handAnglePatch } from "./calibration";
 import { useGameLanguages } from "./useGameLanguages";
+import {
+  upscalerNames,
+  upscalerScale,
+  upscalerVendors,
+  useUpscaler,
+} from "./useUpscaler";
 import { initialHelpState } from "./helpState";
 import {
   inspectHomeLayout,
@@ -233,7 +240,22 @@ function Launcher({ data }: { data: Bootstrap }) {
         ? { key: "language.loadError", error: true }
         : null,
   );
-  const disabled = launching || checking || !!preflight || startupNotice;
+  const upscaler = useUpscaler(
+    data.settings.onboarding.gameAvailable,
+    async (kind) => {
+      await bridge!.request("settings.prepareUpscaler");
+      const scale = Number(controller.state.values.vr_renderScale);
+      const saved = await controller.update({
+        vr_dlss: kind === "dlss",
+        vr_fsr3: kind === "fsr",
+        vr_renderScale: Math.min(scale || upscalerScale, upscalerScale),
+      });
+      if (saved)
+        setNotice({ key: "upscaler.ready", values: { name: upscalerNames[kind] } });
+      return saved;
+    },
+  );
+  const disabled = launching || checking || !!preflight || startupNotice || upscaler.open;
   useEffect(() => {
     if (!data.renderProbe) return;
     void document.fonts.ready
@@ -728,7 +750,7 @@ function Launcher({ data }: { data: Bootstrap }) {
               controller.pending ||
               !controller.state.onboarding.gameAvailable
             }
-            notice={currentNotice?.error || launching ? currentNotice : null}
+            notice={currentNotice?.error || currentNotice?.key === "upscaler.ready" || launching ? currentNotice : null}
             onRuntimeChange={(value) =>
               change("vr_runtimeBackend", value, false)
             }
@@ -850,6 +872,26 @@ function Launcher({ data }: { data: Bootstrap }) {
                 <div className="setting-group" key={group} data-setting-group={group}>
                   <h2>{t(group)}</h2>
                   <div className="panel">
+                    {group === "settings.performance" &&
+                      upscaler.status?.kind &&
+                      !upscaler.status.installed && (
+                        <SettingRow
+                          title={t("upscaler.title", {
+                            name: upscalerNames[upscaler.status.kind],
+                          })}
+                          description={t("upscaler.settingsHint", {
+                            vendor: upscalerVendors[upscaler.status.kind],
+                          })}
+                        >
+                          <button
+                            className="button"
+                            disabled={disabled || controller.pending}
+                            onClick={upscaler.show}
+                          >
+                            {t("upscaler.install")}
+                          </button>
+                        </SettingRow>
+                      )}
                     {category === "calibration" &&
                       group === "settings.alignment" &&
                       presetControl}
@@ -985,6 +1027,18 @@ function Launcher({ data }: { data: Bootstrap }) {
           onClose={() => setStartupNotice(false)}
           onIssues={() => void bridge!.request("links.open", { id: "issues" }).catch((error) =>
             setNotice({ key: errorKey(error), error: true }))}
+        />
+      )}
+      {!startupNotice && upscaler.open && upscaler.status?.kind && (
+        <UpscalerDialog
+          status={{ ...upscaler.status, kind: upscaler.status.kind }}
+          error={upscaler.error}
+          t={t}
+          onInstall={() => void upscaler.install()}
+          onCancel={upscaler.cancel}
+          onLicence={() => void bridge!.request("links.open", { id: `${upscaler.status!.kind}Licence` }).catch((error) =>
+            setNotice({ key: errorKey(error), error: true }))}
+          onClose={upscaler.postpone}
         />
       )}
       {preflight && (
