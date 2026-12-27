@@ -179,3 +179,12 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Tracer style | Choice | Native does not add tracers to every round. All other styles trigger tracers on every shot. | `vr_tracerStyle` |
+
+## Cheats
+
+### Player attributes
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Invincibility mode | Choice | Demigod lets you take damage but prevents normal death. God mode prevents normal damage. Neither prevents scripted deaths. | `vr_cheatHealth` |
+| Invisibility mode | Choice | Enemies ignore you as a target. Uses native notarget behavior; your character remains visible and scripted events can still occur. | `vr_cheatNotarget` |
