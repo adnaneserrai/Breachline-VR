@@ -19,3 +19,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Señalar, recoger y usar](world-use.md)
 - [Depósitos de munición](resupply.md)
 - [Si un objeto no responde](world-trouble.md)
+
+## Manos y equipo
+
+- [Sujetar, guardar y cambiar de mano](carry.md)
