@@ -17,3 +17,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Using the world
 
 - [Pointing, picking up and using](world-use.md)
+- [Ammunition caches](resupply.md)
