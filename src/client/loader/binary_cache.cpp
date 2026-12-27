@@ -66,9 +66,10 @@ namespace binary_cache
 		const auto file = open_executable(path);
 		if (!file) throw std::runtime_error("The selected game executable is missing: " + path.generic_string());
 		LARGE_INTEGER size{};
-		if (!GetFileSizeEx(file.get(), &size) || size.QuadPart != game_data::supported_binary_size)
+		if (!GetFileSizeEx(file.get(), &size) || size.QuadPart < 0 ||
+			!game_data::supported_binary_size(static_cast<std::uintmax_t>(size.QuadPart)))
 			throw std::runtime_error("File size mismatch, bad game files");
-		std::string data(static_cast<std::size_t>(game_data::supported_binary_size), '\0');
+		std::string data(static_cast<std::size_t>(size.QuadPart), '\0');
 		DWORD received{};
 		if (!ReadFile(file.get(), data.data(), static_cast<DWORD>(data.size()), &received, nullptr) || received != data.size())
 			throw std::runtime_error("Could not completely read the selected game executable");
@@ -77,7 +78,7 @@ namespace binary_cache
 
 	void patch_aslr(std::string& data)
 	{
-		if (data.size() != game_data::supported_binary_size)
+		if (!game_data::supported_binary_size(data.size()))
 			throw std::runtime_error("File size mismatch, bad game files");
 
 		IMAGE_DOS_HEADER dos{};
