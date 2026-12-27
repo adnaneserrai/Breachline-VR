@@ -15,3 +15,7 @@ contains `MW2CR.exe`, then run `setup.bat` again.
 
 The downloaded file is not the expected one, so nothing from it was installed.
 Run `setup.bat` again later.
+
+### setup.bat could not open the archive
+
+Install 7-Zip from [7-zip.org](https://www.7-zip.org), then run `setup.bat` again.
