@@ -1,0 +1,9 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { catalogs, errorKey, translator } from "../src/i18n";
+
+test("every language has the same texts as English", () => {
+  const keys = Object.keys(catalogs.en).sort();
+  for (const [language, catalog] of Object.entries(catalogs))
+    assert.deepEqual(Object.keys(catalog).sort(), keys, language);
+});
