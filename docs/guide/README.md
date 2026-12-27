@@ -27,3 +27,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Waist quick loading](quick-load.md)
 - [Grenades, flashbangs and smoke](grenades.md)
 - [Chest knife and melee](knife.md)
+- [Night vision](nightvision.md)
