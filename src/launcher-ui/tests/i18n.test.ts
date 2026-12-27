@@ -22,3 +22,9 @@ test("no translation is empty or padded with spaces", () => {
       assert.equal(text, text.trim(), `${language}: ${key}`);
     }
 });
+
+test("an unknown language falls back to English and an unknown key to itself", () => {
+  const key = Object.keys(catalogs.en)[0];
+  assert.equal(translator("xx")(key), catalogs.en[key]);
+  assert.equal(translator("fr")("missing.key"), "missing.key");
+});
