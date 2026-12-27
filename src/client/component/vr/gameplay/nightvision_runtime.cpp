@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "nightvision_runtime.hpp"
+#include "game/build.hpp"
 #include "weapon_carry_runtime.hpp"
 #include "nightvision.hpp"
 #include "native_action_slots.hpp"
@@ -34,7 +35,7 @@ namespace vr::gameplay::equipment::nightvision
 		template<class T>T field(const void* ps,std::size_t offset)noexcept
 		{T value{};utils::native_memory::read_bytes(&value,static_cast<const std::byte*>(ps)+offset,sizeof(value));return value;}
 		template<std::size_t N>bool matches(std::uintptr_t address,const std::array<std::uint8_t,N>& expected)noexcept
-		{std::array<std::uint8_t,N> actual{};return utils::native_memory::read_bytes(actual.data(),reinterpret_cast<const void*>(address),N) && actual==expected;}
+		{std::array<std::uint8_t,N> actual{};return utils::native_memory::read_bytes(actual.data(),reinterpret_cast<const void*>(address),N) && utils::hook_validation::same_code(actual.data(),expected.data(),N);}
 		device_view current_presentation(bool rendering=false)
 		{
 			if(!presenting.load(std::memory_order_relaxed))return {};
@@ -128,7 +129,7 @@ namespace vr::gameplay::equipment::nightvision
 				{const std::lock_guard lock(presentation_mutex);
 					if(!presentation.sound_ready(serial,view.time))return scheduler::cond_continue;}
 				const game::snd_alias_list_t* alias{};
-				if(!utils::native_memory::read_bytes(&alias,reinterpret_cast<const void*>(on?0x141B83DA8:0x141B83DB0),sizeof(alias)) ||
+				if(!utils::native_memory::read_bytes(&alias,reinterpret_cast<const void*>(on?game_build::data(0x141B83DA8):game_build::data(0x141B83DB0)),sizeof(alias)) ||
 					!loaded_alias(alias,on?"item_nightvision_on":"item_nightvision_off"))return scheduler::cond_end;
 				if(claim_sound(view)){utils::hook::invoke<void>(0x1403801C0,0,alias);++sound_requests;}
 				return scheduler::cond_end;
