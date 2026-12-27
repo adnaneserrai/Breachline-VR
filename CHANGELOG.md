@@ -4,6 +4,7 @@
 
 - New option "Lighter edges of the view": less detail at the edges, where the lenses are blurry, to free the graphics card. GeForce GTX 16 and RTX cards. Off by default.
 - New option "Lighter DLSS": a faster DLSS model, mainly for RTX 20 and 30 cards. Off by default.
+- FSR: the processor no longer waits for the graphics card to finish the previous picture of each eye.
 - The Ctrl+Shift+F8 report now contains the time the graphics card spends on each eye.
 
 ## 1.1.0
