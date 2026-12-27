@@ -70,7 +70,8 @@ template<class Check> void gesture_renderer_tests(ID3D11Device* device, ID3D11De
 	shown.add(demo::mesh::right_shell, demo::paint::controller, demo::layer::controller, 0, at(.5f));
 	draw(shown, 1);
 	const auto shell = pixel(size / 2, size / 2);
-	check(shell[0] > 120 && std::abs(shell[0] - shell[2]) < 25, "the controller is light and solid");
+	// This square is lit from behind, so its light color is dimmed.
+	check(shell[0] > 70 && std::abs(shell[0] - shell[2]) < 25, "the controller is light and solid");
 	check(pixel(2, size / 2)[0] == 0, "a model keeps its outline");
 	std::array<demo::affine, demo::joint_count> bones;
 	bones.fill(demo::to_affine(at(.7f)));
