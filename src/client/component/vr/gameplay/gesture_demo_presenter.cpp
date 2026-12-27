@@ -20,12 +20,24 @@ namespace vr::gameplay::gesture_demo
 		std::mutex mutex;
 		director stage_director;
 		std::atomic_bool alive{true}, allowed{}, training{}, left_handed{}, draw_failed{};
+		// One bit for each gesture, for the log only.
+		std::atomic_uint32_t asked{}, drawn_once{};
+		static_assert(gesture_count <= 32);
 
 		// Dvars and the console state belong to the frontend; the eye callback
 		// runs on the render thread and only reads these copies.
 		void refresh()
 		{
 			static bool reported = false;
+			static std::uint32_t asked_logged = 0, drawn_logged = 0;
+			const auto log_new = [](const char* what, std::uint32_t now, std::uint32_t& logged)
+			{
+				for (std::size_t i = 0; i < gesture_count; ++i)
+					if ((now & ~logged) >> i & 1) console::info("Gesture help: gesture %d %s\n", int(i), what);
+				logged |= now;
+			};
+			log_new("asked", asked, asked_logged);
+			log_new("drawn", drawn_once, drawn_logged);
 			if (draw_failed && !reported)
 			{
 				reported = true;
@@ -40,6 +52,7 @@ namespace vr::gameplay::gesture_demo
 		}
 		void request(gesture value, bool from_mission) noexcept
 		{
+			if (value != gesture::none) asked |= 1u << unsigned(value);
 			if (!alive || !allowed || value == gesture::none || !engine_stereo_bridge::is_active()) return;
 			const std::lock_guard lock(mutex);
 			stage_director.request(value, from_mission && !training, GetTickCount64());
@@ -122,6 +135,7 @@ namespace vr::gameplay::gesture_demo
 			const bool drawn = renderer.render(context, output, library, pair.shown, pair.placement[event.eye],
 				pair.view_projection[event.eye], event.width, event.height, pair.opacity);
 			if (!drawn) draw_failed = true;
+			else if (pair.opacity > 0) drawn_once |= 1u << unsigned(previous);
 			if (!event.eye) pair.left_drawn = drawn;
 		}
 	}
