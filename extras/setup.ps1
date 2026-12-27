@@ -1,4 +1,4 @@
-# Checks the game version, then downloads the base files that Breachline VR needs
+# Shows the game version, then downloads the base files that Breachline VR needs
 # and that cannot be shipped with it. Existing files are never replaced.
 param([string]$Archive)
 $ErrorActionPreference = 'Stop'
@@ -6,31 +6,36 @@ $ProgressPreference = 'SilentlyContinue'
 $game = $PSScriptRoot
 $url = 'https://github.com/Aeka0/Overlord/releases/download/v0.8.0-beta/Overlord.Beta.8.7z'
 $hash = '46342a80974a470c951447fc86fd7f3e003e38e4e9cf36de0945bebb8b174bdf'
+$extractorUrl = 'https://github.com/ip7z/7zip/releases/download/26.00/7zr.exe'
+$extractorHash = '4bec0bc59836a890a11568b58bd12a3e7b23a683557340562da211b6088058ba'
 $work = Join-Path $env:TEMP ('breachline-setup-' + [guid]::NewGuid().ToString('N'))
+
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 try {
     $exe = Join-Path $game 'MW2CR.exe'
     if (-not (Test-Path -LiteralPath $exe)) {
         throw 'MW2CR.exe is not here. Extract the ZIP into the game folder, then run setup.bat again.'
     }
-    $size = (Get-Item -LiteralPath $exe).Length
-    if ($size -ne 14803528) {
-        throw "This game version is not supported. MW2CR.exe is $size bytes, and it must be 14803528."
+    # The launcher checks the version itself. This only tells which one is here.
+    switch ((Get-Item -LiteralPath $exe).Length) {
+        14803528 { Write-Host 'Game version: April 2020 (OK)' }
+        14803144 { Write-Host 'Game version: February 2021 (OK)' }
+        default { Write-Host "Game version: not known yet (MW2CR.exe is $_ bytes). It may still work." }
     }
-    Write-Host 'Game version: OK'
 
     New-Item -ItemType Directory -Path $work | Out-Null
     if (-not $Archive) {
         $Archive = Join-Path $work 'base.7z'
         Write-Host "Downloading the base files (60 MB) from $url"
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         Invoke-WebRequest -Uri $url -OutFile $Archive -UseBasicParsing
     }
     if ((Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash -ne $hash) {
         throw 'The download is damaged or has changed. Run setup.bat again later.'
     }
 
-    # Windows 11 can open 7z archives by itself. Older versions may need 7-Zip.
+    # Windows 11 can open 7z archives by itself. Older versions use an installed
+    # 7-Zip, or its small official extractor, which is downloaded and then removed.
     $out = Join-Path $work 'files'
     New-Item -ItemType Directory -Path $out | Out-Null
     $ErrorActionPreference = 'Continue'
@@ -40,6 +45,15 @@ try {
     if (-not $extracted -and (Test-Path -LiteralPath $sevenZip)) {
         & $sevenZip x $Archive "-o$out" -y | Out-Null
         $extracted = $LASTEXITCODE -eq 0
+    }
+    if (-not $extracted) {
+        $extractor = Join-Path $work '7zr.exe'
+        Invoke-WebRequest -Uri $extractorUrl -OutFile $extractor -UseBasicParsing
+        if ((Test-Path -LiteralPath $extractor) -and
+            (Get-FileHash -LiteralPath $extractor -Algorithm SHA256).Hash -eq $extractorHash) {
+            & $extractor x $Archive "-o$out" -y | Out-Null
+            $extracted = $LASTEXITCODE -eq 0
+        }
     }
     $ErrorActionPreference = 'Stop'
     if (-not $extracted) {
