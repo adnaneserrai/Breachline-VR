@@ -93,3 +93,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Whiskey Hotel: Leuchtfackel](flare.md)
 - [Loose Ends: DSM und Minen](dsm.md)
 - [Sprengzugang und Zeitlupenkampf](breach.md)
+- [Team Player / Of Their Own Accord: stationäre Geschütze](turret.md)
