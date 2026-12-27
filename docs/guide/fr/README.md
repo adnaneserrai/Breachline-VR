@@ -19,3 +19,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Viser, ramasser et utiliser](world-use.md)
 - [Caches de munitions](resupply.md)
 - [Si un objet ne répond pas](world-trouble.md)
+
+## Mains et équipement
+
+- [Tenir, ranger et changer de main](carry.md)
