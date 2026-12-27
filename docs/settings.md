@@ -67,6 +67,7 @@ texts. Run the tool again after changing a setting.
 | FidelityFX CAS sharpening | Number | Applies AMD FidelityFX CAS spatial sharpening to recover detail (0% to 100%, default: 0%). Applies immediately. | `vr_sharpening` |
 | OpenXR hidden area mesh | On or off | Masks invisible OpenXR lens corners in depth so edge pixels are skipped during rendering. Improves GPU performance; on by default. | `vr_hiddenAreaMesh` |
 | Skip the depth pass | On or off | Skips a preparation step that costs more than it saves in VR. Raises the frame rate; on by default. Turn it off if scenery flickers. | `vr_skipDepthPass` |
+| Lighter edges of the view | Choice | Draws the edges of the view with less detail, where the lenses are blurry. Raises the frame rate on GeForce GTX 16 and RTX cards; other cards are not affected. Off by default. | `vr_foveation` |
 | Scope PIP rendering | Choice | Controls whether magnified scopes render an extra 3D scene pass. Choosing Thermal only uses a lightweight same-eye zoom on regular scopes while keeping native thermal optics active, saving major CPU/GPU cost when aiming. | `vr_scopeRenderMode` |
 
 ## Calibration
