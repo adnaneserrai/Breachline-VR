@@ -91,3 +91,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Exodus: Lasermarkierer](designator.md)
 - [Wolverines! / Contingency: Raketen-Laptop](agm.md)
 - [Whiskey Hotel: Leuchtfackel](flare.md)
+- [Loose Ends: DSM und Minen](dsm.md)
