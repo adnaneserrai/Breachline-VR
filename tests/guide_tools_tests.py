@@ -1,0 +1,24 @@
+"""Check how the player guide and the settings reference are written."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import build_player_guide
+import build_settings_guide
+
+RECIPES = {"magazine": {"en": {"steps": ["Remove the magazine."]}}}
+
+
+def article(name: str, category: str = "weapons", **extra) -> dict:
+    return {"id": name, "category": category, "text": {"en": {"title": name.upper(), "steps": ["Fire."]}}, **extra}
+
+
+class PlayerGuide(unittest.TestCase):
+    def test_shared_steps_come_before_the_weapon_steps(self) -> None:
+        page = build_player_guide.page(article("m4", recipe="magazine"), {}, RECIPES)
+        self.assertIn("1. Remove the magazine.\n2. Fire.\n", page)
+
+
+if __name__ == "__main__":
+    unittest.main()
