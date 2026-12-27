@@ -13,3 +13,11 @@ test("every help article has a title and a body in English", () => {
     assert.ok(text.intro || text.steps.length || text.note, article.id);
   }
 });
+
+test("help search ignores case and extra spaces", () => {
+  const found = (query: string) =>
+    searchHelp({ ...initialHelpState, query }).map((article) => article.id);
+  assert.ok(found("reload").length);
+  assert.deepEqual(found("  RELOAD  "), found("reload"));
+  assert.deepEqual(found("no such words anywhere"), []);
+});
