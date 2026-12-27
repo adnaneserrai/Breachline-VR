@@ -30,3 +30,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Night vision](nightvision.md)
 - [Claymores and abdominal equipment](claymore.md)
 - [Special throwables](throwables.md)
+
+## Weapons
+
+- [M9 / 92FS](m9.md)
