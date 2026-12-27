@@ -29,3 +29,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Chest knife and melee](knife.md)
 - [Night vision](nightvision.md)
 - [Claymores and abdominal equipment](claymore.md)
+- [Special throwables](throwables.md)
