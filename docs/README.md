@@ -13,6 +13,7 @@ headset acceptance where those boundaries matter.
 | Install DLSS or FSR | [DLSS and FSR](upscaling.md) |
 | Support another version of the game | [Game builds](game-builds.md), [porting notes](porting-1279292.md) |
 | Generate projects, build, and select focused validation | [Build and validation](development.md) |
+| Review defensive checks | [Defensive-check review](defensive-checks.md) |
 | Prepare a public release | [Release preparation](releasing.md) |
 | Accept a release candidate | [Release validation](release-validation.md) |
 | Review source and asset redistribution boundaries | [Source and asset provenance](source-provenance.md) |
