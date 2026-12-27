@@ -119,11 +119,10 @@ Script tests can run directly from the repository root:
 python tests/config_validation_tests.py
 python tests/lua_restart_tests.py
 python tests/background_update_tests.py
-python tests/native_bindings_tests.py
-python tools/native_bindings/cli.py check --target h2-sp --repo .
 python tests/vr/test_region_capture_analysis.py
 python tests/vr/aim_assist_adapter_tests.py
 npm --prefix src/launcher-ui test
+python tests/docs_links_tests.py
 python tests/vr/client_feature_parity_tests.py build/bin/x64/RelWithDebInfo/breachline.exe
 python tests/vr/client_feature_parity_tests.py build/bin/x64/Debug/breachline-debug.exe
 python tests/vr/client_feature_parity_tests.py build/bin/x64/Release/breachline.exe
