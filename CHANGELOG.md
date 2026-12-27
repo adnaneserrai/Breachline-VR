@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New option "Lighter edges of the view": less detail at the edges, where the lenses are blurry, to free the graphics card. GeForce GTX 16 and RTX cards. Off by default.
+- New option "Lighter DLSS": a faster DLSS model, mainly for RTX 20 and 30 cards. Off by default.
+- The Ctrl+Shift+F8 report now contains the time the graphics card spends on each eye.
+
 ## 1.1.0
 
 - Runs on more game versions: the February 2021 build (`MW2CR.exe` of 14,803,144 bytes) as well as the April 2020 one. Another build starts if its code matches. One player has played part of a mission on the February 2021 build.
