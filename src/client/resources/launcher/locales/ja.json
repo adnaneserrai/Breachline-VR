@@ -172,6 +172,7 @@
   "about.stage": "バージョン {version}",
   "about.github": "GitHub の Breachline VR",
   "about.notices": "ライセンスと著作権表示",
+  "about.support": "Modを支援",
   "about.legal": "Breachline VR は GNU GPL 3.0 に基づくフリーソフトウェアで、一切の保証はありません。著作権表示は NOTICE ファイルに記載されています。",
   "about.developers": "開発者",
   "about.upstream": "上流プロジェクトの貢献者",

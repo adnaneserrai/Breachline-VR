@@ -155,6 +155,7 @@ struct launcher::impl
 				const std::string url = id == "project" ? product::repository_url :
 					id == "releases" ? product::releases_url :
 					id == "notices" ? product::notices_url :
+					id == "support" ? product::support_url :
 					id == "dlssLicence" ? vr::upscaler_files::dlss.licence_url :
 					id == "fsrLicence" ? vr::upscaler_files::fsr.licence_url :
 					id == "issues" ? std::string(product::repository_url) + "/issues" : "";

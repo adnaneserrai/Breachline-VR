@@ -7,6 +7,7 @@
 - Both are downloaded from the vendor's official page and checked before use.
 - The game window on the PC shows the smooth DLSS or FSR picture too.
 - FSR has a switch in the launcher, and keeps subtitles and on-screen text sharp like DLSS does.
+- The launcher has a "Support the mod" button for optional tips. They unlock nothing.
 
 ## 1.0.0
 

@@ -125,6 +125,29 @@ button {
   padding: 16px 20px;
   color: var(--muted);
 }
+.rail-support {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  min-height: 42px;
+  padding: 9px 20px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+.rail-support svg {
+  flex-shrink: 0;
+  color: var(--orange);
+}
+.rail-support:hover:enabled {
+  background: var(--hover);
+}
+.rail .rail-support + .build-label {
+  margin-top: 0;
+}
 .stage {
   display: flex;
   flex-direction: column;
@@ -833,6 +856,7 @@ mark {
     padding: 18px 14px 20px;
   }
   .main-navigation button,
+  .rail-support,
   .rail .build-label {
     padding-inline: 14px;
   }

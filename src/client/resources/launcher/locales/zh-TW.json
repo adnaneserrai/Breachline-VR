@@ -172,6 +172,7 @@
   "about.stage": "版本 {version}",
   "about.github": "GitHub 上的 Breachline VR",
   "about.notices": "授權條款與聲明",
+  "about.support": "支持本模組",
   "about.legal": "Breachline VR 是採用 GNU GPL 3.0 授權的自由軟體，不提供任何擔保。著作權聲明請見 NOTICE 檔案。",
   "about.developers": "開發者",
   "about.upstream": "上游貢獻者",
