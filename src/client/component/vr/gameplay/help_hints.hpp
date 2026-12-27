@@ -138,6 +138,60 @@ namespace vr::gameplay::help_hints
 		first.insert(first.end(), second.begin(), second.end());
 		return first;
 	}
+	// Some instructions of the campaign are one long line. Break it between words,
+	// or between characters where the language writes without spaces.
+	template <class Measure>
+	std::vector<game_text::runs> wrapped(const game_text::runs& line, float limit, Measure&& width)
+	{
+		const auto length = [](unsigned char lead) -> std::size_t { return lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4; };
+		const auto ideograph = [](std::string_view text) { return static_cast<unsigned char>(text[0]) >= 0xe3; };
+		// Closing punctuation stays with the character before it.
+		const auto closing = [](std::string_view text)
+		{
+			for (const std::string_view mark : {"\xe3\x80\x81", "\xe3\x80\x82", "\xef\xbc\x8c", "\xef\xbc\x9b", "\xef\xbc\x9f", "\xef\xbc\x81", "\xe3\x83\xbc"})
+				if (text == mark) return true;
+			return false;
+		};
+		std::vector<game_text::runs> out(1);
+		std::string row; // The text of the last row, for its width.
+		game_text::runs word;
+		std::string word_text;
+		const auto add = [](game_text::runs& to, std::string_view text, bool emphasized)
+		{
+			if (!to.empty() && to.back().emphasized == emphasized) to.back().value += text;
+			else to.push_back({std::string(text), emphasized});
+		};
+		const auto flush = [&]
+		{
+			if (word_text.empty()) return;
+			if (!row.empty() && width(row + word_text) > limit)
+			{
+				out.emplace_back();
+				row.clear();
+			}
+			for (const auto& run : word)
+			{
+				std::string_view text = run.value;
+				if (row.empty()) while (!text.empty() && text[0] == ' ') text.remove_prefix(1);
+				if (text.empty()) continue;
+				add(out.back(), text, run.emphasized);
+				row += text;
+			}
+			word.clear();
+			word_text.clear();
+		};
+		for (const auto& run : line)
+			for (std::size_t i = 0; i < run.value.size();)
+			{
+				const auto text = std::string_view(run.value).substr(i, length(static_cast<unsigned char>(run.value[i])));
+				if (text == " " || (ideograph(text) && !closing(text))) flush();
+				add(word, text, run.emphasized);
+				word_text += text;
+				i += text.size();
+			}
+		flush();
+		return out;
+	}
 	// Translations choose their own line break.
 	inline std::vector<game_text::runs> lines(const game_text::runs& source)
 	{
