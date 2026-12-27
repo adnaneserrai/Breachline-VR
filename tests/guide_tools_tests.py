@@ -40,6 +40,9 @@ class SettingsReference(unittest.TestCase):
         fields = [{"category": "basics", "group": name} for name in ("turning", "comfort", "turning")]
         self.assertEqual(build_settings_guide.groups(fields), [("basics", "turning"), ("basics", "comfort")])
 
+    def test_texts_stay_inside_one_table_cell(self) -> None:
+        self.assertEqual(build_settings_guide.cell("one\ntwo | three"), "one two \\| three")
+
 
 if __name__ == "__main__":
     unittest.main()
