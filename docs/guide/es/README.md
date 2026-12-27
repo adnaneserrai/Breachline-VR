@@ -69,3 +69,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [M1014](m1014.md)
 - [SPAS-12](spas12.md)
 - [W1200](w1200.md)
+- [Striker](striker.md)
