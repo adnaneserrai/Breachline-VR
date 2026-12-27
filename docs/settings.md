@@ -87,3 +87,34 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Controller pose pipeline | Choice | Standard uses OpenXR grip and aim coordinates. Legacy restores the previous implementation. Each keeps separate hand calibration. Changing the pipeline takes effect on the next game launch. | `vr_controllerPoseMode` |
+
+### Controller alignment
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Inward | Number |  | `vr_standardHandOffsetInward` |
+| Inward | Number |  | `vr_handOffsetInward` |
+| Backward | Number |  | `vr_standardHandOffsetBack` |
+| Backward | Number |  | `vr_handOffsetBack` |
+| Upward | Number |  | `vr_standardHandOffsetUp` |
+| Upward | Number |  | `vr_handOffsetUp` |
+| Adjust hands separately | On or off | Set angles for each physical controller. First use copies the shared angles; switching modes keeps your saved hand settings. | `vr_standardHandAnglesIndependent` |
+| Adjust hands separately | On or off | Set angles for each physical controller. First use copies the shared angles; switching modes keeps your saved hand settings. | `vr_handAnglesIndependent` |
+| Pitch | Number |  | `vr_standardHandAnglePitch` |
+| Pitch | Number |  | `vr_handAnglePitch` |
+| Yaw | Number |  | `vr_standardHandAngleYaw` |
+| Yaw | Number |  | `vr_handAngleYaw` |
+| Roll | Number |  | `vr_standardHandAngleRoll` |
+| Roll | Number |  | `vr_handAngleRoll` |
+| Pitch | Number |  | `vr_standardLeftHandAnglePitch` |
+| Pitch | Number |  | `vr_leftHandAnglePitch` |
+| Yaw | Number |  | `vr_standardLeftHandAngleYaw` |
+| Yaw | Number |  | `vr_leftHandAngleYaw` |
+| Roll | Number |  | `vr_standardLeftHandAngleRoll` |
+| Roll | Number |  | `vr_leftHandAngleRoll` |
+| Pitch | Number |  | `vr_standardRightHandAnglePitch` |
+| Pitch | Number |  | `vr_rightHandAnglePitch` |
+| Yaw | Number |  | `vr_standardRightHandAngleYaw` |
+| Yaw | Number |  | `vr_rightHandAngleYaw` |
+| Roll | Number |  | `vr_standardRightHandAngleRoll` |
+| Roll | Number |  | `vr_rightHandAngleRoll` |
