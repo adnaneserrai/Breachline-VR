@@ -24,3 +24,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 
 - [Halten, Verstauen und Handwechsel](carry.md)
 - [Physisches Nachladen: Grundlagen](reload.md)
+- [Schnellladen an der Hüfte](quick-load.md)
