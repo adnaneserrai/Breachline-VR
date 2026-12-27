@@ -13,3 +13,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Gehen, Sprinten und Drehen](move.md)
 - [Ducken, Hinlegen und Springen](stance.md)
 - [Pause, Menüs und Zentrieren](menu.md)
+
+## Interaktion mit der Umgebung
+
+- [Zeigen, Aufheben und Benutzen](world-use.md)
