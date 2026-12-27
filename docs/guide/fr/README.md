@@ -67,3 +67,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [WA2000](wa2000.md)
 - [AA-12](aa12.md)
 - [M1014](m1014.md)
+- [SPAS-12](spas12.md)
