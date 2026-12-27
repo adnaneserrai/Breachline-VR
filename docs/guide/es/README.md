@@ -23,3 +23,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Manos y equipo
 
 - [Sujetar, guardar y cambiar de mano](carry.md)
+- [Recarga física básica](reload.md)
