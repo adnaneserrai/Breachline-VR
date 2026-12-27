@@ -87,3 +87,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Cliffhanger: ice-pick climbing](climbing.md)
 - [Cliffhanger: Green Beret ice picks](cliff-green-beret.md)
 - [Cliffhanger: planting and detonating C4](cliff-c4.md)
+- [Cliffhanger / Endgame: driving](driving.md)
