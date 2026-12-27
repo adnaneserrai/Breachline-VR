@@ -11,7 +11,7 @@ namespace vr::gesture_renderer
 	{
 		namespace demo = gameplay::gesture_demo;
 		constexpr unsigned rings = 8, sides = 14, capsule_vertices = (rings - 1) * sides * 6;
-		constexpr std::size_t data_rows = 96;
+		constexpr std::size_t data_rows = 144;
 		static_assert(demo::joint_count * 3 <= data_rows && demo::figure::capsule_capacity * 3 <= data_rows);
 		constexpr char shader[] = R"(
 cbuffer Scene : register(b0) {
@@ -19,7 +19,7 @@ cbuffer Scene : register(b0) {
     float4 tint;    // Color and coverage.
     float4 look;    // Glow, edge darkening, gloss, texture slice.
     float4 options; // Opacity.
-    float4 data[96]; // Bone rows, or start, finish and color of each capsule.
+    float4 data[144]; // Bone rows, or start, finish and color of each capsule.
 };
 Texture2DArray<float> prints : register(t0);
 SamplerState smooth : register(s0);
