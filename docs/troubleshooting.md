@@ -71,3 +71,10 @@ shadow caches.
 
 Filling the remaining video memory slows down streaming and other VR software.
 Choose **Fix** to turn the option off.
+
+## DLSS and FSR
+
+### The NVIDIA driver is too old for DLSS
+
+Update it to version 512.15 or newer on [nvidia.com](https://www.nvidia.com),
+then restart the PC.
