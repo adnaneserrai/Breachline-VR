@@ -7,7 +7,7 @@ namespace openxr_device_input_tests
 		using namespace vr;
 		using namespace controller_input;
 		for (const bool standard : {false, true})
-		for (unsigned profile = 0; profile < 3; ++profile)
+		for (unsigned profile = 0; profile < 4; ++profile)
 		{
 			configure(loader, graphics, tests::mock::scenario::happy);
 			openxr::runtime_backend runtime{standard ? openxr_adaptation_tests::standard_startup : openxr_adaptation_tests::legacy_startup};
@@ -15,7 +15,8 @@ namespace openxr_device_input_tests
 			runtime.set_scene_mode(scene_mode::synthetic);
 			tests::require(runtime.initialize(graphics), "analog input initialization failed");
 			const char* paths[]{"/interaction_profiles/oculus/touch_controller",
-				"/interaction_profiles/valve/index_controller", "/interaction_profiles/htc/vive_controller"};
+				"/interaction_profiles/valve/index_controller", "/interaction_profiles/htc/vive_controller",
+				"/interaction_profiles/microsoft/motion_controller"};
 			loader.set_interaction_profile(1, paths[profile]); // Left hand remains Touch.
 			loader.queue_session_state(XR_SESSION_STATE_READY);
 			loader.queue_session_state(XR_SESSION_STATE_FOCUSED);
@@ -36,15 +37,15 @@ namespace openxr_device_input_tests
 				return controller_input::latest();
 			};
 			const auto trigger = profile == 1 ? index_trigger : value_button;
-			const auto squeeze = profile == 1 ? index_squeeze : profile == 2 ? click_button : value_button;
+			const auto squeeze = profile == 1 ? index_squeeze : profile >= 2 ? click_button : value_button;
 			sample(0, 0);
-			const auto pressed = sample(trigger.press, profile == 2 ? 1.f : squeeze.press);
+			const auto pressed = sample(trigger.press, profile >= 2 ? 1.f : squeeze.press);
 			tests::require(pressed.trigger[1].down && pressed.squeeze[1].down && !pressed.squeeze[0].down &&
 				pressed.trigger_analog[1].active && pressed.squeeze_analog[1].source == squeeze.source &&
-				pressed.squeeze_analog[1].value == (profile == 2 ? 1.f : squeeze.press),
+				pressed.squeeze_analog[1].value == (profile >= 2 ? 1.f : squeeze.press),
 				"profile/action analog policy or physical hand identity was not preserved");
 			const auto held = sample((trigger.press + trigger.release) / 2,
-				profile == 2 ? 1.f : (squeeze.press + squeeze.release) / 2);
+				profile >= 2 ? 1.f : (squeeze.press + squeeze.release) / 2);
 			tests::require(held.trigger[1].down && held.squeeze[1].down &&
 				held.trigger[1].presses == pressed.trigger[1].presses && held.squeeze[1].releases == pressed.squeeze[1].releases,
 				"analog jitter emitted a false edge inside the hysteresis band");

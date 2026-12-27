@@ -43,7 +43,7 @@ namespace vr::presentation_options
 			static_assert(std::atomic_bool::is_always_lock_free && sizeof(hide_hud)==1);
 			// All native cg_drawHUD readers, including Game.IsHudEnabled and the
 			// ownerdraw fallback. cg_draw2D and LUI/menu rendering stay untouched.
-			constexpr std::uintptr_t native=0x141E38EA0;
+			const std::uintptr_t native=game_build::data(0x141E38EA0);
 			constexpr std::array<std::uintptr_t,8> sites{0x140367A2A,0x140367A69,0x140367B03,0x140367B51,
 				0x140367BCF,0x140368815,0x140368975,0x14038AD7E};
 			std::array<void*,sites.size()> relays{};

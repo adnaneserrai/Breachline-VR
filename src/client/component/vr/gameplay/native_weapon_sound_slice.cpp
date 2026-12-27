@@ -25,7 +25,7 @@ namespace vr::gameplay::weapons::native_weapon_sound_slice
 		std::atomic<std::uint64_t>* budget(void* source)
 		{
 			const auto address=reinterpret_cast<std::uintptr_t>(source);
-			constexpr std::uintptr_t first=0x14BC7D580+0x28;
+			const std::uintptr_t first=game_build::data(0x14BC7D580)+0x28;
 			if(address<first || (address-first)%0x2d8)return nullptr;
 			const auto index=(address-first)/0x2d8;
 			return index<budgets.size() ? &budgets[index] : nullptr;

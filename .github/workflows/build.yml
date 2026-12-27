@@ -102,6 +102,35 @@ jobs:
       - name: Generate projects
         run: tools/premake5.exe vs2022 --with-vr-tests
 
+      - name: Build game version tests
+        run: |
+          msbuild build/game-build-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+          msbuild build/game-loader-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run game version tests
+        run: |
+          build/bin/x64/Release/vr-tests/game-build/game-build-tests.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          build/bin/x64/Release/vr-tests/game-loader/game-loader-tests.exe
+
+      # Also covers Windows 10 without 7-Zip: the script has to find its own extractor.
+      - name: Run the setup script on both game sizes
+        shell: pwsh
+        run: |
+          foreach ($size in 14803528, 14803144) {
+            $game = Join-Path $env:RUNNER_TEMP "game-$size"
+            New-Item -ItemType Directory -Path $game | Out-Null
+            Copy-Item extras/setup.ps1 $game
+            [IO.File]::WriteAllBytes((Join-Path $game 'MW2CR.exe'), [byte[]]::new($size))
+            $programs = $env:ProgramFiles
+            $env:ProgramFiles = $game
+            powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $game 'setup.ps1')
+            $code = $LASTEXITCODE
+            $env:ProgramFiles = $programs
+            if ($code -ne 0) { exit 1 }
+            if (-not (Test-Path (Join-Path $game 'h2-mod/zone/h2_mod_common.ff'))) { throw 'base files are missing' }
+          }
+
       - name: Build no-loader smoke test
         run: msbuild build/vr-runtime-no-loader-smoke.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
 

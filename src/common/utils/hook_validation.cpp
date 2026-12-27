@@ -59,75 +59,58 @@ namespace utils::hook_validation
 		}
 
 		const auto* actual_bytes = static_cast<const std::uint8_t*>(address);
+		// Find the readable part first: a signature may cross memory regions.
 		std::size_t offset = 0;
+		auto status = masked_byte_status::matched;
 		while (offset < pattern.size)
 		{
 			MEMORY_BASIC_INFORMATION memory{};
 			if (VirtualQuery(actual_bytes + offset, &memory, sizeof(memory)) != sizeof(memory))
 			{
-				result.status = masked_byte_status::query_failed;
-				result.checked_size = offset;
-				return result;
+				status = masked_byte_status::query_failed;
+				break;
 			}
 
 			if (memory.State != MEM_COMMIT)
 			{
-				result.status = masked_byte_status::uncommitted_memory;
-				result.checked_size = offset;
-				return result;
+				status = masked_byte_status::uncommitted_memory;
+				break;
 			}
 
 			if (!is_readable(memory.Protect))
 			{
-				result.status = masked_byte_status::inaccessible_memory;
-				result.checked_size = offset;
-				return result;
+				status = masked_byte_status::inaccessible_memory;
+				break;
 			}
 
 			const auto region_start = reinterpret_cast<std::uintptr_t>(memory.BaseAddress);
-			if (memory.RegionSize > (std::numeric_limits<std::uintptr_t>::max)() - region_start)
-			{
-				result.status = masked_byte_status::address_overflow;
-				result.checked_size = offset;
-				return result;
-			}
-
-			const auto region_end = region_start + memory.RegionSize;
 			const auto current = start + offset;
-			if (current < region_start || current >= region_end)
+			if (memory.RegionSize > (std::numeric_limits<std::uintptr_t>::max)() - region_start ||
+				current < region_start || current >= region_start + memory.RegionSize)
 			{
-				result.status = masked_byte_status::address_overflow;
-				result.checked_size = offset;
-				return result;
+				status = masked_byte_status::address_overflow;
+				break;
 			}
 
-			const auto available = region_end - current;
+			const auto available = region_start + memory.RegionSize - current;
 			const auto remaining = pattern.size - offset;
-			const auto chunk_size = static_cast<std::size_t>(available < remaining ? available : remaining);
-
-			for (std::size_t i = 0; i < chunk_size; ++i)
-			{
-				const auto index = offset + i;
-				const auto mask = pattern.mask[index];
-				const auto expected = static_cast<std::uint8_t>(pattern.bytes[index] & mask);
-				const auto actual = static_cast<std::uint8_t>(actual_bytes[index] & mask);
-				if (actual != expected)
-				{
-					result.status = masked_byte_status::mismatch;
-					result.checked_size = index;
-					result.mismatch_offset = index;
-					result.expected = pattern.bytes[index];
-					result.actual = actual_bytes[index];
-					result.mask = mask;
-					return result;
-				}
-			}
-
-			offset += chunk_size;
+			offset += static_cast<std::size_t>(available < remaining ? available : remaining);
 		}
 
-		result.status = masked_byte_status::matched;
-		result.checked_size = pattern.size;
+		const auto index = first_difference(actual_bytes, pattern.bytes, pattern.mask, offset,
+			data_shift.load(std::memory_order_relaxed));
+		result.checked_size = index;
+		if (index < offset)
+		{
+			result.status = masked_byte_status::mismatch;
+			result.mismatch_offset = index;
+			result.expected = pattern.bytes[index];
+			result.actual = actual_bytes[index];
+			result.mask = pattern.mask[index];
+			return result;
+		}
+
+		result.status = status;
 		return result;
 	}
 

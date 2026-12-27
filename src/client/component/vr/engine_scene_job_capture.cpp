@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "engine_scene_job_capture.hpp"
+#include "game/build.hpp"
 #include "debug_options.hpp"
 #include "loader/target_identity.hpp"
 #include "component/console.hpp"
@@ -12,8 +13,8 @@ namespace vr::engine_scene_job_capture
 	{
 		constexpr std::uintptr_t wait_function = 0x140793DE0;
 		constexpr std::uintptr_t producer_function = 0x14077FB10;
-		constexpr std::uintptr_t backend_frontend = 0x151A7E3B0;
-		constexpr std::uintptr_t producer_frontend = 0x150F90188;
+		const std::uintptr_t backend_frontend = game_build::data(0x151A7E3B0);
+		const std::uintptr_t producer_frontend = game_build::data(0x150F90188);
 		using wait_fn = std::uintptr_t(*)(void*, std::uint32_t);
 		using producer_fn = std::uintptr_t(*)(void*, void*, void*, void*, void*);
 

@@ -17,7 +17,7 @@ namespace vr::gameplay::native_fx::checkpoint
 		constexpr std::uintptr_t find_address = 0x140446C90;
 		constexpr std::uintptr_t read_particles = 0x140429930;
 		constexpr std::uintptr_t release_reference = 0x1404553B0, collect_garbage = 0x140457620;
-		constexpr std::uintptr_t native_definitions = 0x14439B690, native_count = 0x14439F690;
+		const std::uintptr_t native_definitions = game_build::data(0x14439B690), native_count = game_build::data(0x14439F690);
 		utils::hook::detour prepare_hook;
 		registry definitions;
 		std::mutex mutex;

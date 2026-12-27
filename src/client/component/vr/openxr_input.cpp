@@ -47,6 +47,17 @@ namespace vr::openxr
 		                   .trigger_touch = false,
 		                   .menu_button = true,
 		                   .trigger_policy = controller_input::value_button,
+		                   .squeeze_policy = controller_input::click_button},
+		    // Windows Mixed Reality has no face buttons: a touchpad click replaces
+		    // the upper one, which releases the magazine on many weapons.
+		    binding_recipe{.profile = "/interaction_profiles/microsoft/motion_controller",
+		                   .axis = "/input/thumbstick",
+		                   .squeeze = "/input/squeeze/click",
+		                   .primary = {},
+		                   .secondary = {"/input/trackpad/click", "/input/trackpad/click"},
+		                   .trigger_touch = false,
+		                   .menu_button = true,
+		                   .trigger_policy = controller_input::value_button,
 		                   .squeeze_policy = controller_input::click_button}};
 	}
 
@@ -135,16 +146,13 @@ namespace vr::openxr
 				    !bind(h == 0 ? move_ : turn_, user + recipe.axis) ||
 				    !bind(h == 0 ? sprint_ : jump_, user + recipe.axis + "/click"))
 					return false;
-				if (recipe.primary[h])
-				{
-					if ((recipe.trigger_touch && !bind(hand.touch, user + "/input/trigger/touch")) ||
-					    !bind(hand.secondary, user + recipe.secondary[h]))
-						return false;
-					// Left face-primary is the dedicated tap/hold menu control. Never
-					// bind the runtime/system button or emit a simultaneous HUD action.
-					if (!bind(h == 0 ? recenter_ : hand.primary, user + recipe.primary[h]))
-						return false;
-				}
+				if ((recipe.trigger_touch && !bind(hand.touch, user + "/input/trigger/touch")) ||
+				    (recipe.secondary[h] && !bind(hand.secondary, user + recipe.secondary[h])))
+					return false;
+				// Left face-primary is the dedicated tap/hold menu control. Never
+				// bind the runtime/system button or emit a simultaneous HUD action.
+				if (recipe.primary[h] && !bind(h == 0 ? recenter_ : hand.primary, user + recipe.primary[h]))
+					return false;
 			}
 			if (recipe.menu_button && !bind(menu_, "/user/hand/left/input/menu/click"))
 				return false;

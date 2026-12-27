@@ -20,8 +20,8 @@ namespace vr::native_post_aa
 	namespace
 	{
 		constexpr std::uintptr_t dispatch_address = 0x140296EB0;
-		constexpr std::uintptr_t frame_address = 0x14EEDFC9C;
-		constexpr std::uintptr_t progress_address = 0x14EEDFCA0;
+		const std::uintptr_t frame_address = game_build::data(0x14EEDFC9C);
+		const std::uintptr_t progress_address = game_build::data(0x14EEDFCA0);
 		constexpr std::uintptr_t temporal_frame_read = 0x1402970DF, filmic_frame_read = 0x14029737B;
 		constexpr std::uint8_t temporal_frame_bytes[]{0x8b,0x0d,0xb7,0x8b,0xc4,0x0e};
 		constexpr std::uint8_t filmic_frame_bytes[]{0x8b,0x05,0x1b,0x89,0xc4,0x0e};

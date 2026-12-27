@@ -63,7 +63,7 @@ namespace vr::native_fullscreen_blur
 		float radius{};std::memcpy(&radius,static_cast<const std::byte*>(record)+0x234,sizeof(radius));
 		if(!std::isfinite(radius) || radius<0)return reject("invalid native blur radius");
 		last_radius=radius;
-		const auto* enabled=*reinterpret_cast<const game::dvar_t* const*>(0x14EE398A8);
+		const auto* enabled=*reinterpret_cast<const game::dvar_t* const*>(game_build::data(0x14EE398A8));
 		if(!enabled || !enabled->current.enabled || !utils::hook::invoke<bool>(0x1407B0E60,record))
 		{++skipped;reason="native blur inactive";return true;}
 		try

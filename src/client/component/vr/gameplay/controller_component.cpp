@@ -62,8 +62,8 @@ namespace vr::controllers
 		constexpr std::uintptr_t notify_command_address = 0x1403D3A90;
 		constexpr int jump_binding = 37; // Native whitelist: +gostand.
 		constexpr int sprint_binding = 83; // Native whitelist: +sprint.
-		constexpr std::uintptr_t client_angles_address = 0x141E8965C;
-		constexpr std::uintptr_t client_yaw_address = 0x141E89660;
+		const std::uintptr_t client_angles_address = game_build::data(0x141E8965C);
+		const std::uintptr_t client_yaw_address = game_build::data(0x141E89660);
 		utils::hook::detour create_command_hook;
 		game::dvar_t* enabled{};
 		game::dvar_t* deadzone{};
@@ -81,7 +81,7 @@ namespace vr::controllers
 		controller_input::stance_gesture stance;
 		bool stance_verified{};
 		constexpr std::uintptr_t execute_binding_address=0x1403CF1E0;
-		constexpr std::uintptr_t native_stance_address=0x141E8961C;
+		const std::uintptr_t native_stance_address=game_build::data(0x141E8961C);
 		std::atomic<std::uint64_t> stance_count{};
 		gameplay::sequences::actions story_actions;
 		gameplay::sentry::placement_input sentry_placement;
@@ -126,7 +126,7 @@ namespace vr::controllers
 			constexpr std::array<std::uint32_t,2> hashes{0x75a9d11a,0xcf6fd58b};
 			for(unsigned i=0;i<2;++i)
 			{
-				const auto* value=*reinterpret_cast<const game::dvar_t* const*>(0x14CDFFE30+i*8);
+				const auto* value=*reinterpret_cast<const game::dvar_t* const*>(game_build::data(0x14CDFFE30)+i*8);
 				if(!value || std::uint32_t(value->hash)!=hashes[i] || value->type!=game::dvar_type::value)return {};
 				result[i]=value->current.value;
 			}

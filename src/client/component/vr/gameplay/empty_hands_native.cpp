@@ -34,7 +34,7 @@ namespace vr::gameplay::hands::empty_native
 		constexpr std::uintptr_t lock_object = 0x140659010, unlock_object = 0x1406596C0;
 		constexpr std::uintptr_t config_string = 0x1403C9D60;
 		constexpr std::uintptr_t hide_emp_reticles = 0x1403BC890;
-		constexpr std::uintptr_t predicted_state = 0x141BB2C30;
+		const std::uintptr_t predicted_state = game_build::data(0x141BB2C30);
 		// The native primary viewmodel's scene identity, used only while it is
 		// absent. This is not a client DObj handle or inventory slot allocation.
 		constexpr unsigned scene_entity = 3999;

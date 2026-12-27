@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include "../../../game/build.hpp"
 
 namespace vr::h2
 {
@@ -41,13 +42,13 @@ namespace vr::h2
 		explicit constexpr read_only_global(std::uintptr_t address) noexcept : address_(address)
 		{
 		}
-		constexpr std::uintptr_t address() const noexcept
+		std::uintptr_t address() const noexcept
 		{
-			return address_;
+			return game_build::data(address_);
 		}
 		const T* get() const noexcept
 		{
-			return reinterpret_cast<const T*>(address_);
+			return reinterpret_cast<const T*>(address());
 		}
 		T read() const
 		{

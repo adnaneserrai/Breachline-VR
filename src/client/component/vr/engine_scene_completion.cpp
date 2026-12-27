@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "engine_scene_completion.hpp"
+#include "game/build.hpp"
 #include "engine_scene_job_capture.hpp"
 #include "loader/target_identity.hpp"
 #include "component/console.hpp"
@@ -9,7 +10,7 @@ namespace vr::engine_scene_completion
 {
 	namespace
 	{
-		constexpr std::uintptr_t backend_frontend = 0x151A7E3B0;
+		const std::uintptr_t backend_frontend = game_build::data(0x151A7E3B0);
 		constexpr std::uintptr_t wait_function = 0x140793DE0;
 		constexpr std::array<std::uintptr_t, 3> predicates{0x1407A7190, 0x1407A71F0, 0x1407A71C0};
 		std::atomic_uint64_t attempts{}, completions{}, failures{}, pending{};

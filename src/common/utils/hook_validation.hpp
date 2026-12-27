@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -40,6 +42,59 @@ namespace utils::hook_validation
 			return status == masked_byte_status::matched;
 		}
 	};
+
+	// Compares native bytes with the reference build. A 32-bit operand that points
+	// into the data section differs by exactly the section's shift; nothing else may
+	// differ. Returns the first unexpected offset, or size when everything matches.
+	[[nodiscard]] constexpr std::size_t first_difference(const std::uint8_t* actual, const std::uint8_t* expected,
+		const std::uint8_t* mask, const std::size_t size, const std::int64_t shift) noexcept
+	{
+		const auto same = [&](const std::size_t i)
+		{
+			const auto bits = mask ? mask[i] : std::uint8_t{0xFF};
+			return (actual[i] & bits) == (expected[i] & bits);
+		};
+		std::size_t settled = 0; // Bytes before this belong to an accepted operand.
+		for (std::size_t i = 0; i < size; ++i)
+		{
+			if (i < settled || same(i)) continue;
+			if (!shift) return i;
+			bool moved{};
+			// Data shifts are whole pages, so byte 0 of the operand is unchanged.
+			for (std::size_t back = 1; back <= 3 && back <= i && !moved; ++back)
+			{
+				const auto start = i - back;
+				if (start < settled) break;
+				// A signature may end inside the operand.
+				const auto count = (std::min)(std::size_t{4}, size - start);
+				std::uint32_t before{}, after{};
+				bool exact = true;
+				for (std::size_t j = 0; j < count; ++j)
+				{
+					exact = exact && (!mask || mask[start + j] == 0xFF);
+					before |= std::uint32_t{expected[start + j]} << (j * 8);
+					after |= std::uint32_t{actual[start + j]} << (j * 8);
+				}
+				const auto limit = count == 4 ? 0xFFFFFFFFu : (1u << (count * 8)) - 1u;
+				if (exact && ((after - before) & limit) == (static_cast<std::uint32_t>(shift) & limit))
+				{
+					moved = true;
+					settled = start + count;
+				}
+			}
+			if (!moved) return i;
+		}
+		return size;
+	}
+
+	// Zero for the reference build. The loader sets it before any signature is checked.
+	inline constinit std::atomic<std::int64_t> data_shift{0};
+
+	[[nodiscard]] inline bool same_code(const void* actual, const void* expected, const std::size_t size) noexcept
+	{
+		return first_difference(static_cast<const std::uint8_t*>(actual), static_cast<const std::uint8_t*>(expected),
+			nullptr, size, data_shift.load(std::memory_order_relaxed)) == size;
+	}
 
 	enum class executable_target_status
 	{

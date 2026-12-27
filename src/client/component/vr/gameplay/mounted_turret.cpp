@@ -488,7 +488,7 @@ namespace vr::gameplay::mounted
 			if(!matrices || !(read<std::uint32_t>(object,0x80+(muzzle/32)*4)&(0x80000000u>>(muzzle%32))))return false;
 			emitter=matrices[muzzle];
 		}
-		const auto* view=*reinterpret_cast<const std::byte* const*>(0x141E38D30);
+		const auto* view=*reinterpret_cast<const std::byte* const*>(game_build::data(0x141E38D30));
 		if(!view || !finite(emitter.position) || !finite(rotate(emitter.rotation,{1,0,0})))return false;
 		output.origin=add(emitter.position,read<vec>(view,0x58));
 		output.forward=rotate(emitter.rotation,{1,0,0});output.units=body.units_per_meter;
@@ -645,7 +645,7 @@ namespace vr::gameplay::mounted
 			cached.object=object;cached.matrices=matrices;cached.timestamp=timestamp;cached.sequence=0;
 		}
 		const bool spatial=head_pose_bridge::get_spatial_frame(body);
-		const auto* view=*reinterpret_cast<const std::byte* const*>(0x141E38D30);
+		const auto* view=*reinterpret_cast<const std::byte* const*>(game_build::data(0x141E38D30));
 		const auto offset=view?read<vec>(view,0x58):vec{};
 		// Camera tag queries can solve this world DObj before this frame's HMD
 		// camera is composed. A later skin query must refresh the same input sample.

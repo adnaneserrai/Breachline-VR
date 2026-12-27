@@ -15,6 +15,7 @@
 #include "gameplay/grenade_runtime.hpp"
 #include "gameplay/campaign/scripted_sequences.hpp"
 #include "gameplay/vehicles/runtime.hpp"
+#include <utils/hook_validation.hpp>
 #include <utils/native_memory.hpp>
 #include "game/game.hpp"
 #include <utils/hook.hpp>
@@ -91,7 +92,7 @@ namespace vr::hud_prompts
 		{
 			std::array<std::uint8_t,N> actual{};
 			return utils::native_memory::read_bytes(actual.data(),reinterpret_cast<const void*>(address),N) &&
-				std::equal(actual.begin(),actual.end(),expected);
+				utils::hook_validation::same_code(actual.data(),expected,N);
 		}
 		bool hint_contract()
 		{
@@ -132,7 +133,7 @@ namespace vr::hud_prompts
 		const auto language=game_text::current();if(!owns_world_text(language))return true;
 		if(!game::CL_IsCgameInitialized() || !hint_contract())return true;
 		unsigned hint{};
-		if(!utils::native_memory::read_bytes(&hint,reinterpret_cast<const void*>(0x141C11978),sizeof(hint)))return true;
+		if(!utils::native_memory::read_bytes(&hint,reinterpret_cast<const void*>(game_build::data(0x141C11978)),sizeof(hint)))return true;
 		const auto id=world_message(hint);
 		return id && !compose(*id,language,{-1,true,{}});
 	}

@@ -28,7 +28,7 @@ namespace
 
 	std::string executable()
 	{
-		std::string bytes(static_cast<std::size_t>(game_data::supported_binary_size), '\0');
+		std::string bytes(static_cast<std::size_t>(game_data::minimum_binary_size), '\0');
 		IMAGE_DOS_HEADER dos{};
 		dos.e_magic = IMAGE_DOS_SIGNATURE;
 		dos.e_lfanew = 0x80;

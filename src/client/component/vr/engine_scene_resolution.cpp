@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "component/vr/native_render_contract.hpp"
+#include "game/build.hpp"
 #include "engine_scene_resolution.hpp"
 #include "engine_backend_probe.hpp"
 #include "component/console.hpp"
@@ -18,7 +19,7 @@ namespace vr::engine_scene_resolution
 		constexpr std::uintptr_t calculate_scene = 0x14074F670;
 		constexpr std::uintptr_t check_video_changes = 0x1403D3C10;
 		constexpr std::uintptr_t request_soft_resize = 0x1403D6B50;
-		constexpr std::uintptr_t video_config_address = 0x14EEDFCF0;
+		const std::uintptr_t video_config_address = game_build::data(0x14EEDFCF0);
 		std::atomic<phase> state{phase::awaiting_runtime};
 		std::atomic_uint64_t requested{};
 		std::mutex status_mutex;
