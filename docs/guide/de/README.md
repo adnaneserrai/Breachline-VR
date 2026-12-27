@@ -38,3 +38,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Desert Eagle](deagle.md)
 - [M1911 .45](m1911.md)
 - [G18](g18.md)
+- [M93 Raffica](m93r.md)
