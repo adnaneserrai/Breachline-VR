@@ -249,3 +249,11 @@ texts. Run the tool again after changing a setting.
 | Audio output diagnostics | On or off | Record the game output device, volume and mute state to investigate missing audio. Requires a game restart. | `vr_debugAudioOutput` |
 | Sun-shadow capture | On or off | Include sun-shadow evidence when collecting diagnostics with Ctrl+Shift+F8. Collection takes about 29 seconds. Applies on the next game start. | `vr_debugSunShadowCapture` |
 | Scene surface diagnostics | On or off |  | `vr_debugSceneModels` |
+
+### Input and weapon events
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Menu input recording | On or off | Record 30-second menu input windows at startup and after tracking recovery; save CSV reports automatically. | `vr_debugMenuInput` |
+| Weapon event recording | On or off | Record native ammunition, reload and equipment transitions for status and diagnostic reports. | `vr_debugWeaponEvents` |
+| Vehicle steering recording | On or off | Keep recent snowmobile steering samples. Export with vr_vehicle_steering_trace. | `vr_debugVehicle` |
