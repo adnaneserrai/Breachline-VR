@@ -92,3 +92,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Wolverines! / Contingency : terminal de missiles](agm.md)
 - [Whiskey Hotel : fusée de signalisation](flare.md)
 - [Loose Ends : DSM et mines](dsm.md)
+- [Brèches et combat au ralenti](breach.md)
