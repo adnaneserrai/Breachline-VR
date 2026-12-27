@@ -13,6 +13,7 @@ headset acceptance where those boundaries matter.
 | Support another version of the game | [Game builds](game-builds.md) |
 | Generate projects, build, and select focused validation | [Build and validation](development.md) |
 | Prepare a public release | [Release preparation](releasing.md) |
+| Accept a release candidate | [Release validation](release-validation.md) |
 | Review source and asset redistribution boundaries | [Source and asset provenance](source-provenance.md) |
 | Add or revise localized game text | [In-game text and VR action prompts](game-text-i18n.md) |
 | Change launcher/game language selection or locale coverage | [Launcher and installed game languages](launcher-localization.md) |
