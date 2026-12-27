@@ -75,7 +75,7 @@ The [player guide](docs/guide/README.md) explains the controls, every weapon and
 - **You need the text console:** start `breachline.exe -console`.
 - **Your hands look offset:** redo the controller calibration in the VR settings.
 
-Still stuck? Press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an [issue](https://github.com/adnaneserrai/Breachline-VR/issues). Its text files hide your Windows user folder, but crash dumps can still contain it.
+More cases are in the [troubleshooting guide](docs/troubleshooting.md). Still stuck? Press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an [issue](https://github.com/adnaneserrai/Breachline-VR/issues). Its text files hide your Windows user folder, but crash dumps can still contain it.
 
 ## Status
 
