@@ -53,3 +53,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [ACR](acr.md)
 - [FAMAS](famas.md)
 - [FAL](fal.md)
+- [TAR-21](tavor.md)
