@@ -60,3 +60,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [M240](m240.md)
 - [MG4](mg4.md)
 - [RPD](rpd.md)
+- [Intervention / M200](m200.md)
