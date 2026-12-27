@@ -21,11 +21,15 @@ namespace vr::gameplay::gesture_demo
 		// Six controller parts for each side, in the same order.
 		right_shell, right_stick, right_trigger, right_grip, right_lower, right_upper,
 		left_shell, left_stick, left_trigger, left_grip, left_lower, left_upper,
-		hand, torso, vest, pouch, rifle, magazine, grenade, pin, knife, pick, goggles, rope,
+		// One skinned hand in four parts, which share their bones.
+		hand, thumb, index_finger, grip_fingers,
+		torso, vest, pouch, rifle, magazine, grenade, pin, knife, pick, goggles, rope,
 		machinegun, cover, ammo_box, belt, charging_handle, launcher, launcher_tube, launcher_round,
 		shotgun, pump, shell, lever, break_stock, break_barrel, revolver, cylinder, speedloader,
-		sniper, bolt, rpg, rocket, flare, flare_cap, ak, ak_magazine, module_shotgun, module_pump, count
+		sniper, bolt, rpg, rocket, flare, flare_cap, ak, ak_magazine, module_shotgun, module_pump, waist,
+		case_base, case_lid, mine, turret, count
 	};
+	constexpr bool skinned(mesh value) noexcept { return value >= mesh::hand && value <= mesh::grip_fingers; }
 	enum class grasp : std::uint8_t { hold, loose, trigger, push, pull, click, button, count };
 	inline constexpr std::size_t mesh_count = std::size_t(mesh::count), joint_count = 25,
 		grasp_count = std::size_t(grasp::count);

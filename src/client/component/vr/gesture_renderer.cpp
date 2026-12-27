@@ -112,7 +112,7 @@ float4 ps(Vertex v) : SV_Target {
 			for (std::size_t i = 0; i < shown.model_count; ++i)
 			{
 				const auto& part = shown.models[i];
-				const std::size_t expected = part.shape == demo::mesh::hand ? demo::joint_count : 1;
+				const std::size_t expected = demo::skinned(part.shape) ? demo::joint_count : 1;
 				if (part.shape >= demo::mesh::count || part.bones != expected ||
 					std::size_t(part.first_bone) + part.bones > shown.bone_count || !std::isfinite(part.glow)) return false;
 			}
