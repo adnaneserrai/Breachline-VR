@@ -42,6 +42,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"在<em>腰部</em>按住<em>扳機鍵</em>取出一發<em>霰彈</em>\n裝入槍管下方的霰彈槍"},
 		{key::guide_module_pump,u8"在槍管下方的<em>霰彈槍</em>處按住<em>握持鍵</em>\n向後拉，再向前推"},
 		{key::guide_module_fire,u8"要使用<em>槍管下方的武器</em>，在<em>彈匣</em>處按住<em>握持鍵</em>\n再用同一隻手按<em>扳機鍵</em>"},
+		{key::guide_module_shot,u8"要使用<em>槍管下方的霰彈槍</em>，在<em>彈匣</em>處按住<em>握持鍵</em>\n再用同一隻手按<em>扳機鍵</em>"},
 		{key::guide_gp25_fire,u8"要使用<em>榴彈發射器</em>，按住<em>握持鍵</em>握住它\n再用同一隻手按<em>扳機鍵</em>"},
 		{key::button_trigger,u8"扳機鍵"},
 		{key::button_grip_left,u8"左手握持鍵"},

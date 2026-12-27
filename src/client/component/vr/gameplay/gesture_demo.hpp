@@ -36,6 +36,7 @@ namespace vr::gameplay::gesture_demo
 		case gesture::launcher_close: return 3.6;
 		case gesture::bolt_cycle:
 		case gesture::module_fire:
+		case gesture::module_shot:
 		case gesture::gp25_fire: return 4.6;
 		case gesture::pump:
 		case gesture::module_pump:
@@ -87,6 +88,7 @@ namespace vr::gameplay::gesture_demo
 		case gesture::cylinder_empty:
 		case gesture::cylinder_close:
 		case gesture::module_fire:
+		case gesture::module_shot:
 		case gesture::gp25_fire:
 		case gesture::module_pump:
 		case gesture::launcher_open:
@@ -416,8 +418,9 @@ namespace vr::gameplay::gesture_demo
 				{.10f, -.12f, -.24f}},
 				[&](const anchor& gun) { out.add(mesh::rpg, paint::object, layer::object, 0, gun); });
 			break;
-		case gesture::module_fire: weapon_demo::fire_module(out, source, t, true); break;
-		case gesture::gp25_fire: weapon_demo::fire_module(out, source, t, false); break;
+		case gesture::module_fire: weapon_demo::fire_module(out, source, t, true, false); break;
+		case gesture::module_shot: weapon_demo::fire_module(out, source, t, true, true); break;
+		case gesture::gp25_fire: weapon_demo::fire_module(out, source, t, false, false); break;
 		case gesture::launcher_open: weapon_demo::slide(out, source, t, false, true); break;
 		case gesture::launcher_load:
 			weapon_demo::load(out, source, t, {mesh::launcher_round,
@@ -426,12 +429,12 @@ namespace vr::gameplay::gesture_demo
 				[&](const anchor& gun) { weapon_demo::add_launcher_rifle(out, gun, 1, 0); });
 			break;
 		case gesture::gp25_load:
-			weapon_demo::load(out, source, t, {mesh::launcher_round, {spatial_math::add(weapon_demo::tube_rest, {.135f, 0, 0})},
+			weapon_demo::load(out, source, t, {mesh::launcher_round, {spatial_math::add(spatial_math::add(weapon_demo::tube_rest, weapon_demo::ak_launcher_offset), {.135f, 0, 0})},
 				{.11f, .02f, 0}, {.010f, .030f, -.040f}},
-				[&](const anchor& gun) { weapon_demo::add_launcher_rifle(out, gun, 0, 0); });
+				[&](const anchor& gun) { weapon_demo::add_launcher_rifle(out, gun, 0, 0, true); });
 			break;
 		case gesture::module_shell:
-			weapon_demo::load(out, source, t, {mesh::shell, {{.175f, 0, .004f}}, {0, .03f, -.09f}, {-.030f, .012f, -.045f}},
+			weapon_demo::load(out, source, t, {mesh::shell, {{.372f, 0, -.020f}}, {0, .03f, -.09f}, {-.030f, .012f, -.045f}},
 				[&](const anchor& gun) { weapon_demo::add_module_shotgun(out, gun, 0, 0); });
 			break;
 		case gesture::module_pump: weapon_demo::pump_module(out, source, t); break;

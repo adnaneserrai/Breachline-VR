@@ -80,7 +80,9 @@ namespace belt_reload_tests
 			f.geometry.hand_in_gun=vr::gameplay::hands::scale(p->interaction.manual_magazine->pull_axis,.06f);f.step();
 			check(!f.state.magazine_inserted && !f.state.belt.laid && f.state.held_rounds==100,"physical pull atomically withdraws nonempty box and belt");
 			f.trigger(false);f.geometry.magazine.grip_distance=1;f.geometry.waist_distance=0;f.trigger(true);
-			f.geometry.magazine_top_in_well={0,0,-.2f};f.step();f.geometry.magazine_top_in_well={0,0,-.04f};f.step();f.trigger(false);f.geometry.waist_distance=10;
+			f.geometry.magazine_top_in_well={.12f,0,-.2f};f.step();f.geometry.magazine_top_in_well={.12f,0,-.04f};f.step();
+			check(!f.state.magazine_inserted,"a box beside the weapon is not inserted");
+			f.geometry.magazine_top_in_well={.09f,0,-.09f};f.step();f.trigger(false);f.geometry.waist_distance=10;
 			check(f.state.magazine_inserted && !f.state.belt.laid,"physical insertion still requires explicit chain grasp");
 			c.chain_distance=0;f.trigger(true);check(f.control.belt_grip().part==w::belt_feed::lease::chain,"leading link gets own hand lease");
 			c.feed_distance=0;c.alignment=-1;f.step();check(!f.state.belt.laid,"backward feed contact rejected");
@@ -107,6 +109,13 @@ namespace belt_reload_tests
 			f.geometry.slide_distance=1;f.geometry.magazine.grip_distance=0;f.trigger(true);f.step();
 			check(f.control.belt_grip().part==w::belt_feed::lease::chain && !f.control.magazine_grabbed() && !f.state.belt.laid,"chain wins box overlap but overlapping tray radius cannot auto-load on grab");
 			c.feed_distance=.06f;f.step();check(f.state.belt.laid,"deliberate short approach seats belt with relaxed position and wrist angle");
+			f.trigger(false);s=f.state;s.belt={1,false};f.adopt(s);
+			c.cover_distance=.05f;c.chain_distance=.15f;c.feed_distance=.25f;c.alignment=-.5f;f.geometry.magazine.grip_distance=1;f.trigger(true);
+			check(f.control.belt_grip().part==w::belt_feed::lease::chain,"a loose belt wins a nearby grasp against the open cover");
+			c.feed_distance=.20f;f.step();check(!f.state.belt.laid,"belt outside the tray area is not seated");
+			c.feed_distance=.17f;f.step();check(f.state.belt.laid,"belt seats from the enlarged tray area");
+			f.trigger(false);s=f.state;s.belt={1,false};f.adopt(s);c.cover_distance=0;c.chain_distance=.15f;f.trigger(true);
+			check(f.control.belt_grip().part==w::belt_feed::lease::cover,"a direct cover grasp stays possible beside a loose belt");
 		}
 	}
 }

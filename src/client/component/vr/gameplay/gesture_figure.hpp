@@ -25,7 +25,7 @@ namespace vr::gameplay::gesture_demo
 		cylinder_empty, cylinder_load, cylinder_close, rocket_load,
 		// A second weapon under the barrel.
 		module_fire, gp25_fire, launcher_open, launcher_load, launcher_close,
-		gp25_load, module_shell, module_pump,
+		gp25_load, module_shell, module_pump, module_shot,
 		// Equipment.
 		belly, use, flare, stow, count
 	};

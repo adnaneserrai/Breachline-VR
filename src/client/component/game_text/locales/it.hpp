@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"Tieni premuto il <em>grilletto</em> alla <em>vita</em> per prendere una <em>cartuccia</em>\nInseriscila nel fucile sotto la canna"},
 		{key::guide_module_pump,u8"Tieni premuta la <em>presa</em> sul <em>fucile</em> sotto la canna\nTiralo indietro, poi spingilo avanti"},
 		{key::guide_module_fire,u8"Per sparare con l’<em>arma sotto la canna</em>, tieni premuta la <em>presa</em> sul <em>caricatore</em>\nPoi premi il <em>grilletto</em> con la stessa mano"},
+		{key::guide_module_shot,u8"Per sparare con il <em>fucile sotto la canna</em>, tieni premuta la <em>presa</em> sul <em>caricatore</em>\nPoi premi il <em>grilletto</em> con la stessa mano"},
 		{key::guide_gp25_fire,u8"Per sparare con il <em>lanciagranate</em>, tienilo con la <em>presa</em>\nPoi premi il <em>grilletto</em> con la stessa mano"},
 		{key::cinematic_skip,u8"Tieni premuto il <em>grilletto</em> o <em>Invio</em> per saltare"},
 		{key::signal_flare,u8"Prendi il bengala dallo <em>slot equipaggiamento</em> e rimuovi il <em>tappo</em> per accenderlo"},

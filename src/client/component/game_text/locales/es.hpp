@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"Mantén el <em>gatillo</em> en la <em>cintura</em> para coger un <em>cartucho</em>\nMételo en la escopeta bajo el cañón"},
 		{key::guide_module_pump,u8"Mantén el <em>agarre</em> en la <em>escopeta</em> bajo el cañón\nTira hacia atrás y empuja hacia delante"},
 		{key::guide_module_fire,u8"Para disparar el <em>arma bajo el cañón</em>, mantén el <em>agarre</em> en el <em>cargador</em>\nLuego pulsa el <em>gatillo</em> con esa misma mano"},
+		{key::guide_module_shot,u8"Para disparar la <em>escopeta bajo el cañón</em>, mantén el <em>agarre</em> en el <em>cargador</em>\nLuego pulsa el <em>gatillo</em> con esa misma mano"},
 		{key::guide_gp25_fire,u8"Para disparar el <em>lanzagranadas</em>, mantén el <em>agarre</em> sobre él\nLuego pulsa el <em>gatillo</em> con esa misma mano"},
 		{key::cinematic_skip,u8"Mantén <em>gatillo</em> o <em>Intro</em> para saltar"},
 		{key::signal_flare,u8"Saca la bengala del <em>espacio de equipo</em> y quita la <em>tapa</em> para encenderla"},

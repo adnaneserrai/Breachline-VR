@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"Przytrzymaj <em>spust</em> przy <em>pasie</em>, aby wziąć <em>nabój</em>\nWłóż go do strzelby pod lufą"},
 		{key::guide_module_pump,u8"Przytrzymaj <em>chwyt</em> na <em>strzelbie</em> pod lufą\nOdciągnij i popchnij do przodu"},
 		{key::guide_module_fire,u8"Aby strzelić z <em>broni pod lufą</em>, przytrzymaj <em>chwyt</em> na <em>magazynku</em>\nPotem naciśnij <em>spust</em> tą samą ręką"},
+		{key::guide_module_shot,u8"Aby strzelić z <em>strzelby pod lufą</em>, przytrzymaj <em>chwyt</em> na <em>magazynku</em>\nPotem naciśnij <em>spust</em> tą samą ręką"},
 		{key::guide_gp25_fire,u8"Aby strzelić z <em>granatnika</em>, złap go, trzymając <em>chwyt</em>\nPotem naciśnij <em>spust</em> tą samą ręką"},
 		{key::cinematic_skip,u8"Przytrzymaj <em>spust</em> lub <em>Enter</em>, aby pominąć"},
 		{key::signal_flare,u8"Wyjmij flarę ze <em>slotu wyposażenia</em> i zdejmij <em>nasadkę</em>, aby ją zapalić"},

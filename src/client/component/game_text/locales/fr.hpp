@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"Maintenez la <em>gâchette</em> à la <em>taille</em> pour prendre une <em>cartouche</em>\nInsérez-la dans le fusil à pompe, sous le canon"},
 		{key::guide_module_pump,u8"Maintenez la <em>prise</em> sur le <em>fusil à pompe</em>, sous le canon\nTirez-le vers vous, puis repoussez-le"},
 		{key::guide_module_fire,u8"Pour tirer avec l’<em>arme sous le canon</em>, maintenez la <em>prise</em> sur le <em>chargeur</em>\nPuis appuyez sur la <em>gâchette</em> de cette même main"},
+		{key::guide_module_shot,u8"Pour tirer avec le <em>fusil à pompe sous le canon</em>, maintenez la <em>prise</em> sur le <em>chargeur</em>\nPuis appuyez sur la <em>gâchette</em> de cette même main"},
 		{key::guide_gp25_fire,u8"Pour tirer avec le <em>lance-grenades</em>, maintenez la <em>prise</em> dessus\nPuis appuyez sur la <em>gâchette</em> de cette même main"},
 		{key::cinematic_skip,u8"Maintenez la <em>gâchette</em> ou <em>Entrée</em> pour passer"},
 		{key::signal_flare,u8"Sortez la fusée de l’<em>emplacement d’équipement</em> et retirez le <em>capuchon</em> pour l’allumer"},

@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"Halte den <em>Abzug</em> an der <em>Hüfte</em>, um eine <em>Patrone</em> zu nehmen\nSchiebe sie in die Schrotflinte unter dem Lauf"},
 		{key::guide_module_pump,u8"Halte die <em>Greiftaste</em> an der <em>Schrotflinte</em> unter dem Lauf\nZieh sie zurück und schiebe sie wieder vor"},
 		{key::guide_module_fire,u8"Um die <em>Waffe unter dem Lauf</em> abzufeuern, halte die <em>Greiftaste</em> am <em>Magazin</em>\nDrücke dann den <em>Abzug</em> mit derselben Hand"},
+		{key::guide_module_shot,u8"Um die <em>Schrotflinte unter dem Lauf</em> abzufeuern, halte die <em>Greiftaste</em> am <em>Magazin</em>\nDrücke dann den <em>Abzug</em> mit derselben Hand"},
 		{key::guide_gp25_fire,u8"Um den <em>Granatwerfer</em> abzufeuern, halte ihn mit der <em>Greiftaste</em>\nDrücke dann den <em>Abzug</em> mit derselben Hand"},
 		{key::cinematic_skip,u8"<em>Abzug</em> oder <em>Enter</em> zum Überspringen halten"},
 		{key::signal_flare,u8"Leuchtfackel vom <em>Ausrüstungsplatz</em> nehmen und zum Zünden die <em>Kappe</em> abziehen"},
