@@ -28,3 +28,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Granadas, cegadoras y humo](grenades.md)
 - [Cuchillo del pecho y cuerpo a cuerpo](knife.md)
 - [Visión nocturna](nightvision.md)
+- [Claymores y equipo abdominal](claymore.md)
