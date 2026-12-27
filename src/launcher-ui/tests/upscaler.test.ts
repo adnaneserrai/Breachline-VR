@@ -25,3 +25,10 @@ test("the render scale from before the upscaler comes back", () => {
   rememberScale(0.9);
   assert.equal(previousScale(), 0.9);
 });
+
+test("a scale at or below the upscaler's own is not remembered", () => {
+  rememberScale(0.95);
+  rememberScale(0.77);
+  rememberScale(0.5);
+  assert.equal(previousScale(), 0.95);
+});
