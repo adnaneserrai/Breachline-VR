@@ -109,3 +109,8 @@ Steam Link needs SteamVR. Connect the headset before starting the game. See
 
 Choose OpenVR in **VR Settings > Basics > VR backend**. It uses SteamVR. The choice
 applies the next time you click Singleplayer.
+
+### The game is locked at 36 fps on Quest Link
+
+Restart the game. Link turns Spacewarp back on each time it restarts, and the mod
+only turns it off when the game starts.
