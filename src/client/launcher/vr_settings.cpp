@@ -109,7 +109,23 @@ namespace launcher_vr_settings
 	{
 		try
 		{
-			update_profile([](const auto& profile) { return disable_post_aa(profile); });
+			std::string previous;
+			update_profile([&](const auto& profile)
+			{
+				previous = read_post_aa(profile);
+				return disable_post_aa(profile);
+			});
+			if (!valid_post_aa(previous)) previous.clear();
+			return json{{"ok", true}, {"previous", previous}}.dump();
+		}
+		catch (const std::exception& e) { return json{{"ok", false}, {"error", e.what()}}.dump(); }
+	}
+
+	std::string restore_antialiasing(const std::string& mode)
+	{
+		try
+		{
+			update_profile([&](const auto& profile) { return restore_post_aa(profile, mode); });
 			return json{{"ok", true}}.dump();
 		}
 		catch (const std::exception& e) { return json{{"ok", false}, {"error", e.what()}}.dump(); }

@@ -55,6 +55,11 @@ namespace launcher_bridge
 				if (!params.empty()) throw std::runtime_error("Invalid upscaler parameters.");
 				return json::parse(launcher_vr_settings::prepare_upscaler());
 			}
+			if (request.method == "settings.restoreAntialiasing")
+			{
+				if (params.size() != 1 || !params.contains("mode") || !params["mode"].is_string()) throw std::runtime_error("Invalid anti-aliasing parameters.");
+				return json::parse(launcher_vr_settings::restore_antialiasing(params["mode"].get<std::string>()));
+			}
 			if (request.method == "preferences.language")
 			{
 				if (params.size() != 1 || !params.contains("language") || !params["language"].is_string()) throw std::runtime_error("Invalid language parameters.");

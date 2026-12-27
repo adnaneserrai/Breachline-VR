@@ -53,6 +53,9 @@ export function UpscalerDialog({
             vendor,
           })}
         </p>
+        {status.oldDriver && (
+          <p className="status error">{t("upscaler.oldDriver")}</p>
+        )}
         <p className="hint">
           {t("upscaler.licence", { vendor })}{" "}
           <button className="text-link" type="button" onClick={onLicence}>

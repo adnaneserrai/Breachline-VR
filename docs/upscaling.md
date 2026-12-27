@@ -24,8 +24,8 @@ The files come straight from the vendor's official GitHub page: about 32 MB from
 by the vendor and under its own licence, which the launcher shows before the
 download. The launcher keeps a file only if it is identical to the one that was
 published. They go into `h2-mod\dlss` or `h2-mod\fsr`. To remove them, turn the option off and
-delete that folder. Turning it off also restores the render scale. The game's own
-anti-aliasing stays off until you turn it on again in the game's menu.
+delete that folder. Turning it off also restores the render scale and the
+game's own anti-aliasing.
 
 ## Settings
 
@@ -36,6 +36,8 @@ to 77% and switches off the game's own anti-aliasing. Only one of the two runs a
 - **FidelityFX CAS sharpening:** 50% makes a DLSS picture crisper. FSR has its own
   setting, `vr_fsr3Sharpness`.
 - Never change the game's anti-aliasing during a mission: it can crash the game.
+
+DLSS needs NVIDIA driver 512.15 or newer. The launcher tells you when yours is older.
 
 ## Is it running?
 

@@ -30,6 +30,7 @@ namespace launcher_upscaler
 		nlohmann::json report() const;
 
 		std::optional<std::string> supported_; // package id, or empty when none fits
+		bool old_driver_{};                    // the NVIDIA driver cannot run DLSS yet
 		std::shared_ptr<transfer> transfer_;
 		std::future<std::string> worker_;      // error key, empty after a success
 		std::string failure_;

@@ -385,6 +385,7 @@
   "upscaler.progress": "Téléchargement : {percent} %",
   "upscaler.ready": "{name} est installé et activé.",
   "upscaler.settingsHint": "Des bords plus lisses et un jeu plus fluide. Les fichiers viennent de {vendor}.",
+  "upscaler.oldDriver": "Votre pilote NVIDIA est trop ancien pour le DLSS. Installez la version 512.15 ou plus récente depuis nvidia.com, puis redémarrez le PC.",
   "error.upscalerDownload": "Le téléchargement a échoué. Vérifiez votre connexion internet et réessayez.",
   "error.upscalerSave": "Impossible d’enregistrer les fichiers. Fermez le jeu, vérifiez l’espace disque et réessayez.",
   "settings.sharpening": "Netteté FidelityFX CAS",

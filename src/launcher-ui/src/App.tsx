@@ -38,7 +38,9 @@ import {
   disablePatch,
   enablePatch,
   previousScale,
+  rememberAntialiasing,
   rememberScale,
+  takeAntialiasing,
   switchVisible,
   upscalerNames,
   upscalerSettings,
@@ -247,7 +249,8 @@ function Launcher({ data }: { data: Bootstrap }) {
         : null,
   );
   async function enableUpscaler(kind: UpscalerKind) {
-    await bridge!.request("settings.prepareUpscaler");
+    const { previous } = await bridge!.request<{ previous?: string }>("settings.prepareUpscaler");
+    rememberAntialiasing(previous);
     const scale = Number(controller.state.values.vr_renderScale);
     const saved = await controller.update(enablePatch(kind, scale));
     if (saved) {
@@ -265,10 +268,12 @@ function Launcher({ data }: { data: Bootstrap }) {
     const kind = upscalerSettings[key];
     setNotice(null);
     try {
-      if (!on)
-        await controller.update(disablePatch(
+      if (!on) {
+        const saved = await controller.update(disablePatch(
           key, Number(controller.state.values.vr_renderScale), previousScale()));
-      else if (upscaler.status?.ready.includes(kind)) await enableUpscaler(kind);
+        const mode = saved ? takeAntialiasing() : null;
+        if (mode !== null) await bridge!.request("settings.restoreAntialiasing", { mode });
+      } else if (upscaler.status?.ready.includes(kind)) await enableUpscaler(kind);
       else if (upscaler.status?.kind === kind) upscaler.show();
       else await controller.update({ [key]: true });
     } catch (error) {
@@ -931,6 +936,10 @@ function Launcher({ data }: { data: Bootstrap }) {
                             {t("upscaler.install")}
                           </button>
                         </SettingRow>
+                      )}
+                    {group === "settings.performance" &&
+                      upscaler.status?.oldDriver && (
+                        <p className="hint status error">{t("upscaler.oldDriver")}</p>
                       )}
                     {category === "calibration" &&
                       group === "settings.alignment" &&

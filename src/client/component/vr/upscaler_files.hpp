@@ -68,6 +68,17 @@ namespace vr::upscaler_files
 	inline constexpr package fsr{"fsr", L"fsr",
 		"https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/blob/v2.4.0/docs/license.md", fsr_files};
 
+	// Streamline 2.14 asks for this NVIDIA driver, 512.15, or a newer one.
+	inline constexpr std::uint32_t dlss_driver = 51215;
+	// Windows reports 512.15 as 30.0.15.1215: the last five digits are the driver.
+	[[nodiscard]] constexpr std::uint32_t nvidia_driver(const std::uint64_t version) noexcept
+	{
+		return static_cast<std::uint32_t>(version >> 16 & 0xFFFF) % 10 * 10000 +
+			static_cast<std::uint32_t>(version & 0xFFFF) % 10000;
+	}
+	static_assert(nvidia_driver(30ull << 48 | 15ull << 16 | 1215) == 51215);
+	static_assert(nvidia_driver(32ull << 48 | 15ull << 16 | 6094) == 56094);
+
 	// Empty when the program folder cannot be read.
 	inline std::filesystem::path folder(const package& item)
 	{
