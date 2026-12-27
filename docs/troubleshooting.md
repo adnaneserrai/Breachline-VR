@@ -36,3 +36,8 @@ Close the launcher, run `setup.bat` in the game folder, then start
 
 Restore the file named in the message from your own game installation. The mod
 does not include game files.
+
+### The OpenXR loader is missing
+
+Choose **Fix** in the launcher. It puts back `openxr_loader.dll`, which must stay
+beside `breachline.exe`.
