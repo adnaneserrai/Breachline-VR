@@ -1,0 +1,15 @@
+# Launcher settings
+
+Every setting of the launcher's VR page, in the order the launcher shows them.
+The name in the last column is the console variable, for use in `config.cfg`.
+
+This page is written by `tools/build_settings_guide.py` from the launcher's own
+texts. Run the tool again after changing a setting.
+
+## Basics
+
+### VR backend
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| VR backend | Choice | OpenXR is recommended; OpenVR is a backup. Saved immediately and used when you enter the game; no launcher restart needed. | `vr_runtimeBackend` |
