@@ -94,3 +94,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Loose Ends: DSM y minas](dsm.md)
 - [Brechas y combate a cámara lenta](breach.md)
 - [Team Player / Of Their Own Accord: armas montadas](turret.md)
+- [Of Their Own Accord: francotirador térmico fijo](thermal.md)
