@@ -34,6 +34,10 @@ return function()
 			"./src/client/loader/tls_bootstrap.cpp", "./src/common/utils/io.cpp"}
 		includedirs {"./src/client"}
 
+	test_executable("game-build-tests", "game-build")
+		files {"./tests/loader/game_build_tests.cpp"}
+		includedirs {"./src/client"}
+
 	test_executable("crash-evidence-tests", "crash-evidence")
 		files {"./tests/loader/crash_evidence_tests.cpp", "./src/common/exception/dump_evidence.cpp",
 			"./src/common/exception/minidump.cpp"}
