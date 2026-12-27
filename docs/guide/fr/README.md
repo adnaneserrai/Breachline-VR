@@ -29,3 +29,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Couteau de poitrine et mêlée](knife.md)
 - [Vision nocturne](nightvision.md)
 - [Claymores et équipement abdominal](claymore.md)
+- [Projectiles spéciaux](throwables.md)
