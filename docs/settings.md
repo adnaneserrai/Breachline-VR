@@ -33,3 +33,15 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Equipment positioning | Choice | Body estimation reduces chest and holster movement during small head turns and leans. Follow head moves equipment immediately with headset position and horizontal heading. Both keep equipment upright when looking up, down or tilting your head. | `vr_bodyPoseMode` |
+
+### Stabilization
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Desktop preview eye | Choice | Choose the left or right eye for the desktop preview. The default is the right eye. The headset view is unchanged. | `vr_desktopEye` |
+| Desktop spectator stabilization | On or off | Smooth turning, pitching and rolling in the desktop view. Reserves 15% of the tangent extent for stabilization. | `vr_desktopStabilization` |
+| Desktop spectator stabilization strength | Number |  | `vr_desktopStabilizationStrength` |
+| Headset micro-jitter filter | On or off | Light position and rotation filtering. May add tracking lag or discomfort; reduce strength or switch off if uncomfortable. | `vr_headStabilization` |
+| Headset micro-jitter filter strength | Number |  | `vr_headStabilizationStrength` |
+| Hand stabilization | On or off | Smooth hands, held weapons, aiming and interactions together. Fast movements reduce filtering. | `vr_handStabilization` |
+| Hand stabilization strength | Number |  | `vr_handStabilizationStrength` |
