@@ -9,9 +9,10 @@ Breachline VR is made for game version **1.1.2.1279292** and tuned for Meta Ques
 ## Features
 
 - **Full motion controls.** Aim, reload, throw grenades and climb with your hands.
-- **Help in the headset.** Short instructions appear when a gesture is needed, such as climbing with ice picks or reloading. You can turn them off.
+- **Help in the headset.** When a gesture is needed, animated hands show it in 3D and light up the button to press. You can walk around them, or turn them off.
 - **Smooth on Quest Link.** A frame pacer built for Meta's software removes the stalls that can drop the game to 6 frames per second.
 - **DLSS and FSR in one click.** They smooth the shimmering edges of fences, nets and cables. The launcher picks the right one for your graphics card and installs it.
+- **A clean picture on the PC.** The game window shows the same smooth DLSS or FSR picture as the headset, for friends or recordings.
 - **A launcher for every setting.** Turning, comfort, height, weapons and graphics, in nine languages.
 - **Quest Link at full rate.** The mod turns off Asynchronous Spacewarp when the game starts, because it can hold the game at half the headset's refresh rate.
 
@@ -32,6 +33,8 @@ You also need:
 3. Run `setup.bat` once. It checks your game version and downloads the base files that are not included here.
 4. Connect your headset and open its PC VR home.
 5. Run `breachline.exe`.
+
+To update from 1.0.0, close the game, back up your saves and extract the new ZIP over the old files.
 
 ## DLSS and FSR
 
