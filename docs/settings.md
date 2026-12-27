@@ -216,3 +216,9 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Subtitles | On or off | Show dialogue subtitles. Changes apply the next time you start the game. | `vr_subtitles` |
+
+### Gesture help
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Gesture help | On or off | Shows a short instruction in the headset when a gesture is needed, such as climbing with ice picks or reloading. | `vr_helpHints` |
