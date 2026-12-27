@@ -56,3 +56,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [TAR-21](tavor.md)
 - [F2000](fn2000.md)
 - [L86 LSW](l86.md)
+- [AUG HBAR](aug.md)
