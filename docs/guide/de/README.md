@@ -85,3 +85,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 
 - [Während Skriptsequenzen](story-basics.md)
 - [Cliffhanger: Eispickelklettern](climbing.md)
+- [Cliffhanger: Green-Beret-Eispickel](cliff-green-beret.md)
