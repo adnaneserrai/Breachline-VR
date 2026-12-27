@@ -51,3 +51,8 @@ file under 4 MiB.
 
 Check the folder permissions and the free disk space. The launcher must also be in
 a supported game folder.
+
+### The launcher warns about SSAA
+
+VR needs SSAA at 1×, which means off. Choose **Fix** in the launcher, or turn SSAA
+off in the graphics options and restart the game.
