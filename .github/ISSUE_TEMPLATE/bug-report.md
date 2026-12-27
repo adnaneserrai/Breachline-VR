@@ -11,7 +11,9 @@ assignees: ''
 
 - Mod version (shown in the launcher):
 - Exact size of `MW2CR.exe` in bytes (right-click, **Properties**):
-- Windows and SteamVR version:
+- Graphics card and driver version:
+- DLSS or FSR turned on:
+- Windows version, and SteamVR version if you use it:
 - Headset and controllers:
 - Mission / checkpoint:
 
