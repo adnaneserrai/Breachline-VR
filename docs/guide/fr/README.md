@@ -84,3 +84,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Missions et scènes scénarisées
 
 - [Pendant les séquences scénarisées](story-basics.md)
+- [Cliffhanger : escalade aux piolets](climbing.md)
