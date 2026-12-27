@@ -23,3 +23,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Mains et équipement
 
 - [Tenir, ranger et changer de main](carry.md)
+- [Bases du rechargement physique](reload.md)
