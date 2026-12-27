@@ -21,7 +21,8 @@ namespace vr::gameplay::weapons::native_weapon_fx
 		constexpr std::uintptr_t flash_query=0x1406A9440,brass_query=0x1406A95F0,last_brass_query=0x1406A9490;
 		constexpr std::uintptr_t play_oriented=0x140453F50;
 		constexpr std::uintptr_t surface_impact = 0x1404608C0, impact_row = 0x140460940,
-		                         direct_impact = 0x140460810, impact_table = game_build::data(0x141B94A38);
+		                         direct_impact = 0x140460810;
+		const std::uintptr_t impact_table = game_build::data(0x141B94A38);
 		utils::hook::detour surface_impact_hook;
 		std::atomic_bool ready{};
 		struct counters {std::uint64_t shots{},flashes{},shells{},no_flash{},no_brass{},extractions{};std::string flash,brass;};
