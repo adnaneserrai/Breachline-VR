@@ -473,7 +473,7 @@ invalidates current camera data without changing the origin; manual recenter,
 VR enable and a new runtime session/connection establish a new origin. Real head translation
 continues relative to that origin.
 
-Controller bindings use core Oculus Touch, Valve Index and HTC Vive profiles.
+Controller bindings use core Oculus Touch, Valve Index, HTC Vive and Windows Mixed Reality profiles.
 Native gameplay consumes the common copied input frame. Focus loss neutralizes
 buttons and hand tracking, fencing old edge history. Optional haptic delivery
 does not disable rendering. Session/reference changes invalidate publications.
