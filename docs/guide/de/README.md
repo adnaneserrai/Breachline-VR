@@ -41,3 +41,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [M93 Raffica](m93r.md)
 - [TMP / MP9](tmp.md)
 - [PP2000](pp2000.md)
+- [Mini Uzi](miniuzi.md)
