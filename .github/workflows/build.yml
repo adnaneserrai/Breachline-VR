@@ -83,6 +83,26 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  launcher:
+    name: Launcher tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/launcher-ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm --prefix src/launcher-ui ci
+
+      - name: Run launcher tests
+        run: npm --prefix src/launcher-ui test
+
   tests:
     name: Runtime tests
     runs-on: windows-2022
