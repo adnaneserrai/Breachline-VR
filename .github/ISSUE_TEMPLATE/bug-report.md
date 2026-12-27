@@ -9,7 +9,8 @@ assignees: ''
 
 ### Build and hardware
 
-- Build or commit:
+- Mod version (shown in the launcher):
+- Exact size of `MW2CR.exe` in bytes (right-click, **Properties**):
 - Windows and SteamVR version:
 - Headset and controllers:
 - Mission / checkpoint:
