@@ -86,3 +86,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Pendant les séquences scénarisées](story-basics.md)
 - [Cliffhanger : escalade aux piolets](climbing.md)
 - [Cliffhanger : piolets Green Beret](cliff-green-beret.md)
+- [Cliffhanger : pose et détonation du C4](cliff-c4.md)
