@@ -13,15 +13,17 @@ $work = Join-Path $env:TEMP ('breachline-setup-' + [guid]::NewGuid().ToString('N
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 try {
-    $exe = Join-Path $game 'MW2CR.exe'
-    if (-not (Test-Path -LiteralPath $exe)) {
+    # The game's executable has either name. The mod looks for them in this order.
+    $exe = 'MW2CR.exe', 'h2_sp64_bnet_ship.exe' | ForEach-Object { Join-Path $game $_ } |
+        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $exe) {
         throw 'MW2CR.exe is not here. Extract the ZIP into the game folder, then run setup.bat again.'
     }
     # The launcher checks the version itself. This only tells which one is here.
     switch ((Get-Item -LiteralPath $exe).Length) {
         14803528 { Write-Host 'Game version: April 2020 (OK)' }
         14803144 { Write-Host 'Game version: February 2021 (OK)' }
-        default { Write-Host "Game version: not known yet (MW2CR.exe is $_ bytes). It may still work." }
+        default { Write-Host "Game version: not known yet ($(Split-Path $exe -Leaf) is $_ bytes). It may still work." }
     }
 
     New-Item -ItemType Directory -Path $work | Out-Null
