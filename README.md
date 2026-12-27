@@ -4,7 +4,7 @@
 
 Play the **Call of Duty: Modern Warfare 2 Campaign Remastered** campaign in VR, with your own hands.
 
-Breachline VR is made for game version **1.1.2.1279292** and tuned for Meta Quest Link.
+Breachline VR runs on several versions of the game and is tuned for Meta Quest Link.
 
 ## Features
 
@@ -18,19 +18,28 @@ Breachline VR is made for game version **1.1.2.1279292** and tuned for Meta Ques
 
 ## Is my game compatible?
 
-Right-click `MW2CR.exe` in your game folder, open **Properties** and check its exact size. It must be **14,803,528 bytes**. Other versions, including newer ones, are not supported. If your file has another size, please open an [issue](https://github.com/adnaneserrai/Breachline-VR/issues) with that size and the store you bought the game from.
+The mod recognizes your game version by itself. You can see yours by right-clicking `MW2CR.exe` in the game folder and opening **Properties**.
+
+| Size of `MW2CR.exe` | Version | State |
+| --- | --- | --- |
+| 14,803,528 bytes | April 2020 | Played in a headset |
+| 14,803,144 bytes | February 2021 | Supported, not yet played by us |
+| Another size | Unknown | The mod checks the game's code. It starts if the code matches, and stops with a message if not. |
+
+If the mod refuses your version, please open an [issue](https://github.com/adnaneserrai/Breachline-VR/issues) with that size and the store you bought the game from.
 
 You also need:
 
 - Windows 10 or 11, 64-bit
 - A legally owned copy of the game
-- A PC VR headset with OpenXR or SteamVR. Only a Quest 3S over Link has been tested.
+- A PC VR headset with OpenXR or SteamVR, and motion controllers: Meta Touch, Valve Index, HTC Vive or Windows Mixed Reality. Only a Quest 3S over Link has been tested.
+- An NVIDIA, AMD or Intel graphics card with DirectX 11. Only an NVIDIA RTX card has been tested.
 
 ## Install
 
 1. Make a backup of your game folder.
 2. Download the ZIP from the [Releases](https://github.com/adnaneserrai/Breachline-VR/releases) page and extract it into the game folder.
-3. Run `setup.bat` once. It checks your game version and downloads the base files that are not included here.
+3. Run `setup.bat` once. It shows your game version and downloads the base files that are not included here.
 4. Connect your headset and open its PC VR home.
 5. Run `breachline.exe`.
 
