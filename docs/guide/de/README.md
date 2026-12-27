@@ -19,3 +19,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Zeigen, Aufheben und Benutzen](world-use.md)
 - [Munitionsdepots](resupply.md)
 - [Wenn ein Objekt nicht reagiert](world-trouble.md)
+
+## Hände und Ausrüstung
+
+- [Halten, Verstauen und Handwechsel](carry.md)
