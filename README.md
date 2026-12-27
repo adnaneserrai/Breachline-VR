@@ -58,6 +58,8 @@ FSR has not been tested on an AMD or Intel card yet. The [upscaling guide](docs/
 **Skip the depth pass** in the launcher settings is on by default. It gave the largest gain in the test scene, from 36 to 44 fps. To go further, try these one at a time:
 
 - Turn off ambient occlusion, depth of field and motion blur in the video options.
+- With DLSS on an RTX 20 or 30 card, turn on **Lighter DLSS**.
+- On a GeForce GTX 16 or RTX card, set **Lighter edges of the view** to Light.
 - Lower the headset resolution if your graphics card is the limit.
 
 Change anti-aliasing from the main menu, never during a mission: it can crash the game.
@@ -68,6 +70,7 @@ The [player guide](docs/guide/README.md) explains the controls, every weapon and
 
 ## Common problems
 
+- **The frame rate stops at 72:** the game cannot go above the refresh rate of the headset. Raise it in Virtual Desktop, Quest Link or SteamVR if your PC has power to spare.
 - **The game stays flat on the monitor:** open your headset's PC VR home before starting the game, or type `vr_reinit` in the console.
 - **It is locked at 36 fps on Quest Link:** restart the game. Link turns Spacewarp back on each time it restarts, and the mod only turns it off when the game starts. To leave your Link settings alone, delete `quest-link-asw-off.txt`.
 - **The ice climb in Cliffhanger starts over again and again:** hold the trigger while the pick hits the ice, and keep holding it. Then do the same with the other hand.
