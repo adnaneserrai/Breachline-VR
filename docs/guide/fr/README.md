@@ -58,3 +58,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [L86 LSW](l86.md)
 - [AUG HBAR](aug.md)
 - [M240](m240.md)
+- [MG4](mg4.md)
