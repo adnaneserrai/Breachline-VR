@@ -46,3 +46,8 @@ beside `breachline.exe`.
 
 Check that you can write to the game folder, and that the configuration is a text
 file under 4 MiB.
+
+### Settings are not saved
+
+Check the folder permissions and the free disk space. The launcher must also be in
+a supported game folder.
