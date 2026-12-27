@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -11,6 +12,7 @@
 namespace vr::gameplay::help_hints
 {
 	enum class hint { none, climb, leap, reload };
+	enum class scene { none, turret, crawl, draw_back, lock_on, count };
 
 	struct sample
 	{
@@ -80,6 +82,47 @@ namespace vr::gameplay::help_hints
 		unsigned latched_{};
 		int steps_{}, loaded_{};
 		std::uint64_t last_ms_{}, waited_{}, gap_waited_{}, weapon_{};
+	};
+
+	// Scenes with their own controls. Each is explained until the player has done
+	// it for a moment, and only a few times.
+	class scene_policy
+	{
+	public:
+		static constexpr std::uint64_t delay_ms = 1200, visible_ms = 14000, rest_ms = 6000, learned_ms = 2500;
+		static constexpr int shows = 3;
+
+		scene update(scene now, bool acting, std::uint64_t now_ms) noexcept
+		{
+			const auto step = now_ms > last_ms_ ? std::min(now_ms - last_ms_, policy::longest_step_ms) : 0;
+			last_ms_ = now_ms;
+			if (now != current_)
+			{
+				current_ = now;
+				waited_ = 0;
+				visible_ = false;
+			}
+			if (now == scene::none) return scene::none;
+			auto& entry = known_[std::size_t(now)];
+			if (acting) entry.done += step;
+			waited_ += step;
+			const bool wanted = entry.done < learned_ms && waited_ >= delay_ms &&
+				(waited_ - delay_ms) % (visible_ms + rest_ms) < visible_ms;
+			if (wanted && !visible_)
+			{
+				if (entry.shown >= shows) return scene::none;
+				++entry.shown;
+			}
+			visible_ = wanted;
+			return wanted ? now : scene::none;
+		}
+
+	private:
+		struct entry { std::uint64_t done{}; int shown{}; };
+		std::array<entry, std::size_t(scene::count)> known_{};
+		scene current_{};
+		bool visible_{};
+		std::uint64_t last_ms_{}, waited_{};
 	};
 
 	// In the training camp, a third of the magazine fired is reason enough to
