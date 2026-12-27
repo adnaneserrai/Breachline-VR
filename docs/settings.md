@@ -222,3 +222,10 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Gesture help | On or off | Shows a short instruction in the headset when a gesture is needed, such as climbing with ice picks or reloading. | `vr_helpHints` |
+
+### Live stream preview mode
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Live stream preview mode | On or off | Show the capture angle in both eyes with a white frame, dimmed surroundings and a hint below. The left eye approximates the right-eye capture. These guides stay outside the desktop capture. | `vr_recordingMode` |
+| Preview exterior dimming (%) | Number | 0 keeps exterior brightness; 100 makes it fully black. Default: 65. Applies while live stream preview is enabled. | `vr_recordingDim` |
