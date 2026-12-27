@@ -10,6 +10,8 @@
 #include "mounted_turret.hpp"
 #include "physical_reload_runtime.hpp"
 #include "tube_runtime.hpp"
+#include "tutorial_catalog.hpp"
+#include "tutorial_menu.hpp"
 #include "underbarrel_runtime.hpp"
 #include "weapon_guide.hpp"
 #include "weapon_hud_source.hpp"
@@ -33,6 +35,7 @@ namespace vr::gameplay::help_hints
 		policy state;
 		weapon_guide::policy guide;
 		scene_policy scenes;
+		tutorials::replay chosen;
 
 		sample observe()
 		{
@@ -195,10 +198,71 @@ namespace vr::gameplay::help_hints
 			}
 		}
 
+		float width_of(const std::string& text, game::Font_s* font)
+		{ return float(game::R_TextWidth(text.c_str(), int(text.size()), font)); }
+		// Fits the rows in the comfortable middle of the view.
+		void draw_rows(const std::vector<game_text::runs>& rows, game::Font_s* font, float width, float height)
+		{
+			float widest = 1;
+			for (const auto& row : rows)
+			{
+				std::string text;
+				for (const auto& run : row) text += run.value;
+				widest = std::max(widest, width_of(text, font));
+			}
+			const float scale = std::min(height / 1080.f, width * .55f / widest);
+			native_waypoints::draw_narrative_text([&]
+			{
+				float y = height * .66f;
+				for (const auto& row : rows)
+				{
+					draw_line(row, font, width * .5f, y, scale);
+					y += 36.f * scale;
+				}
+			});
+		}
+
+		// A tutorial chosen in the pause menu.
+		void draw_tutorial(const tutorials::replay::view& view)
+		{
+			const auto& step = view.current();
+			gesture_demo::replay_shown(step.demo);
+			const auto* placement = game::ScrPlace_GetViewPlacement();
+			auto* font = game::R_RegisterFont("fonts/defaultBold.otf", 27);
+			if (!placement || !font) return;
+			const float width = placement->realViewportSize[0], height = placement->realViewportSize[1];
+			if (!(width > 16) || !(height > 16)) return;
+
+			const auto language = game_text::current();
+			const auto* side = game::Dvar_FindVar(settings::handedness.name);
+			const hud_prompts::arguments hand{side && side->current.integer == 1 ? 0 : 1, true, {}};
+			const bool knuckles = hud_controller::knuckles(controller_input::latest().source.backend);
+			std::string title(game_text::text(view.source->title, language));
+			if (view.count > 1) title += "  " + std::to_string(view.index + 1) + "/" + std::to_string(view.count);
+			std::vector<game_text::runs> rows{{{std::move(title), true}}};
+			for (const auto id : {step.text, step.more})
+			{
+				if (id == game_text::key{}) continue;
+				auto message = hud_prompts::compose(id, language, hand, knuckles);
+				if (!message) message = hud_prompts::compose(id, game_text::locale::english, hand, knuckles);
+				if (!message) continue;
+				// At least the size of the other instructions of this view.
+				for (const auto& line : lines(message->parts))
+					for (auto& row : wrapped(line, width * .55f * 1080.f / height, [&](const std::string& text) { return width_of(text, font); }))
+						rows.push_back(std::move(row));
+			}
+			draw_rows(rows, font, width, height);
+		}
+
 		void draw()
 		{
-			if (!enabled || !enabled->current.enabled || !presentation_options::show_hud() ||
-				!game::CL_IsCgameInitialized() || !engine_stereo_bridge::is_active() || *game::keyCatchers) return;
+			const bool ready = game::CL_IsCgameInitialized() && engine_stereo_bridge::is_active();
+			if (const auto view = chosen.update(GetTickCount64(), ready, *game::keyCatchers != 0))
+			{
+				draw_tutorial(view);
+				return;
+			}
+			if (!enabled || !enabled->current.enabled || !presentation_options::show_hud() || !ready || *game::keyCatchers) return;
 			const auto now = observe();
 			const auto held = magazine_of(now.weapon);
 			gesture_demo::magazine_button(held == magazine::dropped);
@@ -236,27 +300,11 @@ namespace vr::gameplay::help_hints
 			if (!message || !placement || !font) return;
 			const float width = placement->realViewportSize[0], height = placement->realViewportSize[1];
 			if (!(width > 16) || !(height > 16)) return;
-			const auto rows = lines(message->parts);
-			// Fit the longest translation in the comfortable middle of the view.
-			float widest = 1;
-			for (const auto& row : rows)
-			{
-				std::string text;
-				for (const auto& run : row) text += run.value;
-				widest = std::max(widest, float(game::R_TextWidth(text.c_str(), int(text.size()), font)));
-			}
-			const float scale = std::min(height / 1080.f, width * .55f / widest);
-			native_waypoints::draw_narrative_text([&]
-			{
-				float y = height * .66f;
-				for (const auto& row : rows)
-				{
-					draw_line(row, font, width * .5f, y, scale);
-					y += 36.f * scale;
-				}
-			});
+			draw_rows(lines(message->parts), font, width, height);
 		}
 	}
+
+	void replay_tutorial(const tutorials::lesson* value) noexcept { chosen.choose(value); }
 
 	class component final : public component_interface
 	{
@@ -268,5 +316,37 @@ namespace vr::gameplay::help_hints
 			scheduler::loop(draw, scheduler::pipeline::lui);
 		}
 	};
+}
+namespace vr::gameplay::tutorials::menu
+{
+	namespace
+	{
+		std::string caption(game_text::key id) { return std::string(game_text::text(id, game_text::current())); }
+	}
+	bool available() noexcept
+	{
+		const auto* vr = game::Dvar_FindVar("vr_enable");
+		return vr && vr->current.enabled;
+	}
+	std::string title() { return caption(game_text::key::tutorials_title); }
+	std::vector<std::string> categories()
+	{
+		std::vector<std::string> out;
+		for (const auto& entry : tutorials::categories) out.push_back(caption(entry.title));
+		return out;
+	}
+	std::vector<std::string> lessons(std::size_t category)
+	{
+		std::vector<std::string> out;
+		if (category < tutorials::categories.size())
+			for (const auto& entry : tutorials::categories[category].lessons) out.push_back(caption(entry.title));
+		return out;
+	}
+	bool play(std::size_t category, std::size_t lesson) noexcept
+	{
+		const auto* value = find(category, lesson);
+		if (value) help_hints::replay_tutorial(value);
+		return value != nullptr;
+	}
 }
 REGISTER_COMPONENT(vr::gameplay::help_hints::component)
