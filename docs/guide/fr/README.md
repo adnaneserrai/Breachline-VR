@@ -91,3 +91,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Exodus : désignateur laser](designator.md)
 - [Wolverines! / Contingency : terminal de missiles](agm.md)
 - [Whiskey Hotel : fusée de signalisation](flare.md)
+- [Loose Ends : DSM et mines](dsm.md)
