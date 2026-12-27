@@ -32,3 +32,11 @@ test("a scale at or below the upscaler's own is not remembered", () => {
   rememberScale(0.5);
   assert.equal(previousScale(), 0.95);
 });
+
+test("a missing or unusable stored scale means 100%", () => {
+  assert.equal(previousScale(), 1);
+  for (const value of ["", "text", "0.5", "3"]) {
+    stored.set("breachline.upscaler.previousScale", value);
+    assert.equal(previousScale(), 1);
+  }
+});
