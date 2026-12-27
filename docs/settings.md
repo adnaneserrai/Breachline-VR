@@ -229,3 +229,9 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | Live stream preview mode | On or off | Show the capture angle in both eyes with a white frame, dimmed surroundings and a hint below. The left eye approximates the right-eye capture. These guides stay outside the desktop capture. | `vr_recordingMode` |
 | Preview exterior dimming (%) | Number | 0 keeps exterior brightness; 100 makes it fully black. Default: 65. Applies while live stream preview is enabled. | `vr_recordingDim` |
+
+### Hide all HUD
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Hide all HUD | On or off | Hide game HUD and 3D HUD. Menus remain visible. | `vr_hideHud` |
