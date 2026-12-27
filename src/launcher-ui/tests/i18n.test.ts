@@ -7,3 +7,10 @@ test("every language has the same texts as English", () => {
   for (const [language, catalog] of Object.entries(catalogs))
     assert.deepEqual(Object.keys(catalog).sort(), keys, language);
 });
+
+test("translations keep the placeholders of the English text", () => {
+  const names = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+  for (const [language, catalog] of Object.entries(catalogs))
+    for (const [key, text] of Object.entries(catalogs.en))
+      assert.deepEqual(names(catalog[key]), names(text), `${language}: ${key}`);
+});
