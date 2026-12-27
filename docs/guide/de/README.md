@@ -71,3 +71,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [W1200](w1200.md)
 - [Striker](striker.md)
 - [Ranger](ranger.md)
+- [Model 1887](model1887.md)
