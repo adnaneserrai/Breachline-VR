@@ -118,3 +118,13 @@ texts. Run the tool again after changing a setting.
 | Yaw | Number |  | `vr_rightHandAngleYaw` |
 | Roll | Number |  | `vr_standardRightHandAngleRoll` |
 | Roll | Number |  | `vr_rightHandAngleRoll` |
+
+## Gameplay
+
+### Aiming
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Near-eye sight attraction | On or off | Move compatible sights smoothly toward your eye when aiming with both hands. Turn off to keep the tracked weapon position. Automatic ADS and scope zoom remain available. On by default. | `vr_adsComfort` |
+| Allow sprint while aiming | On or off | Keep aiming down sights when starting or continuing a sprint. Stamina, stance and mission restrictions still apply. On by default. | `vr_adsSprint` |
+| Aim assist strength | Number |  | `vr_aimAssistStrength` |
