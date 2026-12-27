@@ -78,3 +78,8 @@ Choose **Fix** to turn the option off.
 
 Update it to version 512.15 or newer on [nvidia.com](https://www.nvidia.com),
 then restart the PC.
+
+### The DLSS or FSR download failed
+
+Check your internet connection, then try again. The game can be played without
+DLSS or FSR in the meantime.
