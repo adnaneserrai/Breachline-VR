@@ -80,6 +80,7 @@ These are registered standalone targets. Executable paths are relative to `build
 | Change area | Project target | Relative executable path |
 | --- | --- | --- |
 | Native game executable cache and loader | `game-loader-tests` | `game-loader/game-loader-tests.exe` |
+| Game version detection, moved data and signature comparison | `game-build-tests` | `game-build/game-build-tests.exe` |
 | Crash and focused watchdog dump evidence | `crash-evidence-tests` | `crash-evidence/crash-evidence-tests.exe` |
 | Texture creation and CPU-submit incident records | `d3d11-texture-diagnostics-tests` | `texture-diagnostics/d3d11-texture-diagnostics-tests.exe` |
 | Native query signatures and live read-only globals | `vr-native-binding-tests` | `native-bindings/vr-native-binding-tests.exe` |
@@ -158,7 +159,7 @@ Artifact checks are prerequisites for the
 with the exact staged Release binary loading a level and running the affected
 path; successful builds or checks alone leave it a candidate for retest.
 
-For native executable versions, see [the port to build 1279292](porting-1279292.md).
+For native executable versions, see [game builds](game-builds.md) and [the port to build 1279292](porting-1279292.md).
 These checks are offline and do not establish runtime or HMD compatibility.
 
 The config validation test compiles the production config namespace and public
