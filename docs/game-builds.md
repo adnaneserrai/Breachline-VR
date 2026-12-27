@@ -41,7 +41,7 @@ The February 2021 addresses and signatures match those of the project named in
 `NOTICE`, which targets that build. Signature comparison and detection have offline
 tests in `tests/loader/game_build_tests.cpp`. We have played the April
 2020 build in a headset. One player reported that the February 2021 build starts and
-played part of a mission on it.
+played part of a mission on it, with a Quest 3 over Virtual Desktop (VDXR).
 
 ## Adding a build
 
