@@ -66,6 +66,23 @@ réglages d'origine.""",
         related="Voir aussi :",
         back="Retour au guide du joueur",
     ),
+    "es": Language(
+        folder="es",
+        heading="Guía del jugador",
+        intro="""Cómo jugar cada parte de la campaña en VR. Las mismas instrucciones están en el
+launcher. Los botones son los de los mandos Quest Touch con la configuración
+predeterminada.""",
+        categories=(
+            "Movimiento y controles",
+            "Interacción con el entorno",
+            "Manos y equipo",
+            "Armas",
+            "Misiones y escenas de la historia",
+        ),
+        spoiler="Esta página describe un momento de la campaña.",
+        related="Ver también:",
+        back="Volver a la guía del jugador",
+    ),
 }
 MAINTENANCE = """These pages are written by `tools/build_player_guide.py`. To correct one, change
 `src/client/resources/launcher/help-content.json` and run the tool again."""
