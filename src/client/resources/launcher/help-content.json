@@ -947,7 +947,8 @@
             "短按并松开 X 打开暂停菜单，或返回上一层。长按 X 约一秒重新设置当前头显朝向和菜单位置。",
             "菜单默认使用右手射线：指向选项，再扣 Trigger 点击。用另一只手的新 Trigger 按下可切换指针手，先松开后再点击。",
             "也可以用左摇杆选择菜单项，再用指针手 Trigger 或确认键确认，用 B/Y 返回。",
-            "如果按键没有反应，先松开再按。自定义 SteamVR 绑定可能需要重新指定“暂停 / 返回”和“重定位”动作。"
+            "如果按键没有反应，先松开再按。自定义 SteamVR 绑定可能需要重新指定“暂停 / 返回”和“重定位”动作。",
+            "想再看一次教程：在任务中暂停，选择“VR 教程”，再选一个动作。菜单会关闭，动画手会演示该动作。打开菜单即可停止。"
           ]
         },
         "en": {
@@ -957,7 +958,8 @@
             "Tap and release X to pause or go back one menu level. Hold X for about one second to recenter the headset heading and menu anchor.",
             "Menus start with the right controller ray: point and press Trigger to click. A fresh Trigger press on the other hand transfers the pointer; release it before clicking.",
             "You can also use the left stick to select, then the pointer hand’s Trigger or Confirm button to confirm, and B/Y to go Back.",
-            "If a press is ignored, release and press again. Existing custom SteamVR bindings may need the Pause / Back and Recenter actions assigned."
+            "If a press is ignored, release and press again. Existing custom SteamVR bindings may need the Pause / Back and Recenter actions assigned.",
+            "To watch a tutorial again, pause during a mission and choose VR tutorials. Pick a gesture: the menu closes and the animated hands show it. Opening the menu stops it."
           ]
         },
         "zh-TW": {
@@ -967,7 +969,8 @@
             "短按并松開 X 打開暫停菜單，或返回上一層。長按 X 約一秒重新設置當前頭顯朝向和菜單位置。",
             "菜單默認使用右手射線：指向選項，再扣 Trigger 點擊。用另一只手的新 Trigger 按下可切換指針手，先松開后再點擊。",
             "也可以用左搖桿選擇菜單項，再用指針手 Trigger 或確認鍵確認，用 B/Y 返回。",
-            "如果按鍵沒有反應，先松開再按。自定義 SteamVR 綁定可能需要重新指定“暫停 / 返回”和“重定位”動作。"
+            "如果按鍵沒有反應，先松開再按。自定義 SteamVR 綁定可能需要重新指定“暫停 / 返回”和“重定位”動作。",
+            "想再看一次教學：在任務中暫停，選擇「VR 教學」，再選一個動作。選單會關閉，動畫手會示範該動作。打開選單即可停止。"
           ]
         },
         "fr": {
@@ -977,7 +980,8 @@
             "Pressez et relâchez X pour pause ou retour d’un niveau. Maintenez environ une seconde pour recentrer la direction du casque et l’ancrage du menu.",
             "Le pointeur commence à droite : visez et cliquez avec Trigger. Une nouvelle pression de l’autre main transfère le pointeur ; relâchez avant de cliquer.",
             "Vous pouvez aussi sélectionner au stick gauche, confirmer avec Trigger de la main du pointeur ou Confirmer, et revenir avec B/Y.",
-            "Si rien ne se passe, relâchez puis pressez de nouveau. Les anciennes configurations SteamVR peuvent nécessiter l’ajout de Pause / Retour et Recentrer."
+            "Si rien ne se passe, relâchez puis pressez de nouveau. Les anciennes configurations SteamVR peuvent nécessiter l’ajout de Pause / Retour et Recentrer.",
+            "Pour revoir un tutoriel, mettez une mission en pause et choisissez Tutoriels VR. Choisissez un geste : le menu se ferme et les mains animées le montrent. Ouvrir le menu l’arrête."
           ]
         },
         "de": {
@@ -987,7 +991,8 @@
             "X kurz drücken und lösen für Pause oder eine Menüebene zurück. Etwa eine Sekunde halten zentriert Headset-Richtung und Menüanker.",
             "Der Menüzeiger startet rechts: zeigen und mit Trigger klicken. Neuer Triggerdruck der anderen Hand übernimmt den Zeiger; vor dem Klick wieder lösen.",
             "Alternativ links auswählen, mit Trigger der Zeigerhand oder Bestätigen bestätigen und mit B/Y zurückgehen.",
-            "Bei ignoriertem Druck loslassen und erneut drücken. In älteren SteamVR-Belegungen müssen Pause/Zurück und Zentrieren eventuell zugewiesen werden."
+            "Bei ignoriertem Druck loslassen und erneut drücken. In älteren SteamVR-Belegungen müssen Pause/Zurück und Zentrieren eventuell zugewiesen werden.",
+            "Um eine Anleitung erneut anzusehen, in einer Mission pausieren und VR-Anleitungen wählen. Geste auswählen: Das Menü schließt sich und die animierten Hände zeigen sie. Das Öffnen des Menüs beendet sie."
           ]
         },
         "es": {
@@ -997,7 +1002,8 @@
             "Pulsa y suelta X para pausar o retroceder un nivel. Mantén un segundo para recentrar la orientación del visor y el anclaje del menú.",
             "El puntero empieza a la derecha: apunta y pulsa Trigger. Un nuevo Trigger de la otra mano transfiere el puntero; suelta antes de hacer clic.",
             "También puedes seleccionar con el stick izquierdo, confirmar con Trigger de la mano del puntero o Confirmar, y volver con B/Y.",
-            "Si no responde, suelta y pulsa otra vez. Las asignaciones antiguas de SteamVR pueden necesitar Pausa / Atrás y Recentrar."
+            "Si no responde, suelta y pulsa otra vez. Las asignaciones antiguas de SteamVR pueden necesitar Pausa / Atrás y Recentrar.",
+            "Para volver a ver un tutorial, pausa durante una misión y elige Tutoriales de RV. Escoge un gesto: el menú se cierra y las manos animadas lo muestran. Al abrir el menú se detiene."
           ]
         },
         "ru": {
@@ -1007,7 +1013,8 @@
             "Нажмите и отпустите X для паузы или возврата на уровень меню. Удерживайте около секунды для центрирования направления шлема и положения меню.",
             "Указатель меню начинается справа: наведите и нажмите Trigger. Новое нажатие другой рукой передаёт указатель; отпустите перед щелчком.",
             "Можно выбирать левым стиком, подтверждать Trigger руки с указателем или кнопкой подтверждения, возвращаться B/Y.",
-            "Если нажатие игнорируется, отпустите и повторите. В старых раскладках SteamVR может потребоваться назначить «Пауза / Назад» и «Центрирование»."
+            "Если нажатие игнорируется, отпустите и повторите. В старых раскладках SteamVR может потребоваться назначить «Пауза / Назад» и «Центрирование».",
+            "Чтобы посмотреть обучение ещё раз, поставьте задание на паузу и выберите «Обучение VR». Выберите жест: меню закроется, и анимированные руки его покажут. Открытие меню остановит показ."
           ]
         },
         "ja": {
@@ -1017,7 +1024,8 @@
             "X を押して離すとポーズまたはメニューを一段戻します。約 1 秒保持するとヘッドセットの正面とメニュー位置を合わせます。",
             "メニューのポインターは右手から始まります。向けて Trigger でクリック。反対の手で新たに Trigger を押すと移り、一度離してからクリックできます。",
             "左スティックで選択し、ポインター側の Trigger または決定ボタンで確定、B／Y で戻る操作もできます。",
-            "反応しない場合は離して再度押してください。以前の独自 SteamVR 設定では Pause／Back と Recenter の割り当てが必要な場合があります。"
+            "反応しない場合は離して再度押してください。以前の独自 SteamVR 設定では Pause／Back と Recenter の割り当てが必要な場合があります。",
+            "チュートリアルをもう一度見るには、ミッション中にポーズして「VRチュートリアル」を選びます。動作を選ぶとメニューが閉じ、アニメーションの手が実演します。メニューを開くと止まります。"
           ]
         },
         "ko": {
@@ -1027,7 +1035,8 @@
             "X를 눌렀다 놓으면 일시 정지하거나 메뉴를 한 단계 돌아갑니다. 약 1초 유지하면 헤드셋 방향과 메뉴 위치가 재정렬됩니다.",
             "메뉴 포인터는 오른손에서 시작합니다. 가리킨 뒤 Trigger로 클릭합니다. 다른 손에서 Trigger를 새로 누르면 포인터가 이동하므로 놓은 뒤 클릭하세요.",
             "왼쪽 스틱으로 선택하고 포인터 손의 Trigger나 확인 버튼으로 확정하며 B/Y로 돌아갈 수도 있습니다.",
-            "입력이 무시되면 놓았다 다시 누르세요. 기존 사용자 지정 SteamVR 배치에는 Pause / Back과 Recenter 지정이 필요할 수 있습니다."
+            "입력이 무시되면 놓았다 다시 누르세요. 기존 사용자 지정 SteamVR 배치에는 Pause / Back과 Recenter 지정이 필요할 수 있습니다.",
+            "튜토리얼을 다시 보려면 임무 중 일시 정지하고 VR 튜토리얼을 선택하세요. 동작을 고르면 메뉴가 닫히고 움직이는 손이 보여 줍니다. 메뉴를 열면 멈춥니다."
           ]
         }
       },
