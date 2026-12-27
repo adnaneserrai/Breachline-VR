@@ -62,3 +62,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [RPD](rpd.md)
 - [Intervention / M200](m200.md)
 - [M14 EBR / M21](m14.md)
+- [Barrett .50cal / M82A1](m82.md)
