@@ -114,3 +114,8 @@ applies the next time you click Singleplayer.
 
 Restart the game. Link turns Spacewarp back on each time it restarts, and the mod
 only turns it off when the game starts.
+
+### The hands look offset
+
+Redo the controller calibration in the VR settings. The settings are listed in
+[Launcher settings](settings.md#calibration).
