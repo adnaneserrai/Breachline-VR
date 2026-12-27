@@ -67,3 +67,11 @@ texts. Run the tool again after changing a setting.
 | OpenXR hidden area mesh | On or off | Masks invisible OpenXR lens corners in depth so edge pixels are skipped during rendering. Improves GPU performance; on by default. | `vr_hiddenAreaMesh` |
 | Skip the depth pass | On or off | Skips a preparation step that costs more than it saves in VR. Raises the frame rate; on by default. Turn it off if scenery flickers. | `vr_skipDepthPass` |
 | Scope PIP rendering | Choice | Controls whether magnified scopes render an extra 3D scene pass. Choosing Thermal only uses a lightweight same-eye zoom on regular scopes while keeping native thermal optics active, saving major CPU/GPU cost when aiming. | `vr_scopeRenderMode` |
+
+## Calibration
+
+### World scale
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| World size | Number | 100% is the default size. Higher values make the world look larger; lower values make it look smaller. Also affects tracked movement and interaction reach. Applies on the next game launch. | `vr_worldScale` |
