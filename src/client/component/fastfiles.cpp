@@ -398,8 +398,8 @@ namespace fastfiles
 
 			// replace indirect refs
 
-			const auto xmodel_unk_ptr = game_build::data(0x14417A980);
-			const auto replace_offset = [](const size_t ptr, const void* arr, const int64_t off = 0)
+			const auto xmodel_unk_ptr = static_cast<int64_t>(game_build::data(0x14417A980));
+			const auto replace_offset = [xmodel_unk_ptr](const size_t ptr, const void* arr, const int64_t off = 0)
 			{
 				const auto offset = reinterpret_cast<int64_t>(arr) - xmodel_unk_ptr + off;
 				utils::hook::set<int32_t>(ptr, static_cast<int32_t>(offset));
