@@ -38,7 +38,7 @@ namespace launcher_upscaler
 		}
 
 		// DLSS needs a GeForce RTX card. FSR runs on any recent card.
-		std::string detect()
+		std::string detect(bool& old_driver)
 		{
 			ComPtr<IDXGIFactory1> factory;
 			if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) return {};
@@ -49,7 +49,12 @@ namespace launcher_upscaler
 				DXGI_ADAPTER_DESC1 desc{};
 				if (FAILED(adapter->GetDesc1(&desc)) || desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) continue;
 				if (desc.VendorId == 0x10DE && std::wstring_view(desc.Description).find(L"RTX") != std::wstring_view::npos)
+				{
+					LARGE_INTEGER version{};
+					old_driver = SUCCEEDED(adapter->CheckInterfaceSupport(__uuidof(IDXGIDevice), &version)) &&
+						files::nvidia_driver(static_cast<std::uint64_t>(version.QuadPart)) < files::dlss_driver;
 					return std::string(files::dlss.id);
+				}
 				if (result.empty() && supports_d3d12(adapter.Get())) result = files::fsr.id;
 			}
 			return result;
@@ -144,7 +149,7 @@ namespace launcher_upscaler
 			std::string result;
 			try
 			{
-				if (game_data::is_game_directory_available() && !vulkan_renderer_selected()) result = detect();
+				if (game_data::is_game_directory_available() && !vulkan_renderer_selected()) result = detect(old_driver_);
 			}
 			catch (const std::exception&) {}
 			supported_ = std::move(result);
@@ -193,6 +198,6 @@ namespace launcher_upscaler
 		return {{"ok", true}, {"ready", std::move(ready)}, {"kind", package ? std::string(package->id) : std::string{}},
 			{"installed", package && files::installed(*package)}, {"busy", worker_.valid()},
 			{"received", transfer_ ? transfer_->received.load() : 0u},
-			{"total", package ? package->download_size() : 0u}, {"failure", failure_}};
+			{"total", package ? package->download_size() : 0u}, {"failure", failure_}, {"oldDriver", old_driver_}};
 	}
 }

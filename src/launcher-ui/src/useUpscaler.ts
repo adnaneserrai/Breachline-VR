@@ -13,6 +13,8 @@ export interface UpscalerStatus {
   received: number;
   total: number;
   failure: string;
+  // The NVIDIA driver is older than DLSS accepts.
+  oldDriver?: boolean;
 }
 export const upscalerNames = { dlss: "NVIDIA DLSS", fsr: "AMD FSR" };
 export const upscalerVendors = { dlss: "NVIDIA", fsr: "AMD" };
@@ -76,6 +78,25 @@ export function previousScale() {
     return scale > upscalerScale && scale <= 1.2 ? scale : 1;
   } catch {
     return 1;
+  }
+}
+// The game's own anti-aliasing, turned off while an upscaler runs.
+const antialiasingKey = "breachline.upscaler.antialiasing";
+export function rememberAntialiasing(mode: unknown) {
+  try {
+    if (typeof mode === "string" && mode !== "None")
+      localStorage.setItem(antialiasingKey, mode);
+  } catch {
+    /* It then stays off until the player turns it on in the game. */
+  }
+}
+export function takeAntialiasing() {
+  try {
+    const mode = localStorage.getItem(antialiasingKey);
+    localStorage.removeItem(antialiasingKey);
+    return mode;
+  } catch {
+    return null;
   }
 }
 function postponed(kind: string) {

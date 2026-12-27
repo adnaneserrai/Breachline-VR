@@ -385,6 +385,7 @@
   "upscaler.progress": "ダウンロード中: {percent}%",
   "upscaler.ready": "{name}をインストールし、有効にしました。",
   "upscaler.settingsHint": "輪郭がなめらかになり、フレームレートも向上します。ファイルは{vendor}から取得します。",
+  "upscaler.oldDriver": "NVIDIAドライバーが古いため、DLSSを使用できません。nvidia.comからバージョン512.15以降をインストールし、PCを再起動してください。",
   "error.upscalerDownload": "ダウンロードに失敗しました。インターネット接続を確認して、もう一度お試しください。",
   "error.upscalerSave": "ファイルを保存できませんでした。ゲームを終了し、ディスクの空き容量を確認して、もう一度お試しください。",
   "settings.sharpening": "FidelityFX CAS シャープ化",

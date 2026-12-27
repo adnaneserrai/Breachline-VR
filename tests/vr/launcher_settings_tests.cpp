@@ -766,6 +766,15 @@ int main(int argc, char** argv)
 		require(post_aa == "bind F \"+activate\"\nseta r_postAA \"None\"\r\n",
 			"Upscaler setup turns the game's edge smoothing off and keeps bindings");
 		require(disable_post_aa(post_aa) == post_aa, "Upscaler setup is idempotent");
+		require(read_post_aa("seta r_postAA \"FXAA\"\nseta r_postAA \"SMAA T2x\"") == "SMAA T2x" && read_post_aa(post_aa) == "None" &&
+			read_post_aa("bind F \"+activate\"").empty(), "The last edge smoothing mode wins");
+		require(restore_post_aa(post_aa, "SMAA T2x") == "bind F \"+activate\"\nseta r_postAA \"SMAA T2x\"\r\n",
+			"Turning the upscaler off gives the game's edge smoothing back");
+		require(restore_post_aa(post_aa, "") == "bind F \"+activate\"\n", "A profile without a mode returns to the game's default");
+		require(restore_post_aa("seta r_postAA \"FXAA\"", "SMAA T2x") == "seta r_postAA \"FXAA\"", "A mode picked since then is kept");
+		bool invalid_mode = false;
+		try { (void)restore_post_aa(post_aa, "FXAA\"\nbind F \"quit"); } catch (const std::exception&) { invalid_mode = true; }
+		require(invalid_mode, "A mode cannot add other settings");
 		require(disable_risk_settings("").find("seta r_ssaaSamples \"1\"") == 0,
 			"Offline repair also works before the first game start");
 		require(disable_risk_settings(long_bind).find(long_bind) == 0, "Offline repair preserves long unrelated lines");

@@ -385,6 +385,7 @@
   "upscaler.progress": "다운로드 중: {percent}%",
   "upscaler.ready": "{name}이(가) 설치되고 켜졌습니다.",
   "upscaler.settingsHint": "가장자리가 더 매끄러워지고 프레임 속도가 좋아집니다. 파일은 {vendor}에서 제공합니다.",
+  "upscaler.oldDriver": "NVIDIA 드라이버가 오래되어 DLSS를 사용할 수 없습니다. nvidia.com에서 512.15 이상 버전을 설치한 뒤 PC를 다시 시작하세요.",
   "error.upscalerDownload": "다운로드하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
   "error.upscalerSave": "파일을 저장하지 못했습니다. 게임을 종료하고 디스크 여유 공간을 확인한 뒤 다시 시도하세요.",
   "settings.sharpening": "FidelityFX CAS 선명화",

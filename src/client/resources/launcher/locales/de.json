@@ -385,6 +385,7 @@
   "upscaler.progress": "Download: {percent} %",
   "upscaler.ready": "{name} ist installiert und aktiviert.",
   "upscaler.settingsHint": "Glattere Kanten und eine bessere Bildrate. Die Dateien kommen von {vendor}.",
+  "upscaler.oldDriver": "Dein NVIDIA-Treiber ist zu alt für DLSS. Installiere Version 512.15 oder neuer von nvidia.com und starte den PC neu.",
   "error.upscalerDownload": "Der Download ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.",
   "error.upscalerSave": "Die Dateien konnten nicht gespeichert werden. Schließe das Spiel, prüfe den freien Speicherplatz und versuche es erneut.",
   "settings.sharpening": "FidelityFX-CAS-Schärfe",

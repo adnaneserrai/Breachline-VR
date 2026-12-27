@@ -83,4 +83,41 @@ namespace launcher_vr_settings
 		result += "seta r_postAA \"None\"\r\n";
 		return result;
 	}
+
+	// Empty when the profile does not choose a mode and the game uses its own default.
+	inline std::string read_post_aa(std::string_view config)
+	{
+		std::string result;
+		if (config.substr(0, 3) == "\xef\xbb\xbf") config.remove_prefix(3);
+		while (!config.empty())
+		{
+			const auto end = config.find('\n');
+			const auto parts = tokens(config.substr(0, end));
+			if (parts.size() == 3 && (same_name(parts[0], "set") || same_name(parts[0], "seta")) &&
+				native_name(parts[1], "r_postAA")) result = parts[2];
+			if (end == std::string_view::npos) break;
+			config.remove_prefix(end + 1);
+		}
+		return result;
+	}
+
+	inline bool valid_post_aa(std::string_view mode)
+	{
+		return mode.size() <= 32 && mode.find_first_not_of(
+			"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ") == std::string_view::npos;
+	}
+
+	// Undoes disable_post_aa. A mode the player picked since then is kept.
+	inline std::string restore_post_aa(std::string_view config, std::string_view mode)
+	{
+		if (!valid_post_aa(mode)) throw std::runtime_error("Invalid anti-aliasing mode.");
+		if (read_post_aa(config) != "None") return std::string(config);
+		auto result = remove_config_assignments(config, [](const auto& parts)
+		{
+			return parts.size() == 3 && (same_name(parts[0], "set") || same_name(parts[0], "seta")) &&
+				native_name(parts[1], "r_postAA");
+		});
+		if (!mode.empty()) result += "seta r_postAA \"" + std::string(mode) + "\"\r\n";
+		return result;
+	}
 }

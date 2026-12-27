@@ -8,7 +8,8 @@ namespace launcher_vr_settings
 	std::string save(const std::string& payload);
 	std::string disable_risk_settings();
 	// DLSS and FSR replace the game's own edge smoothing.
-	std::string prepare_upscaler();
+	std::string prepare_upscaler(); // Also returns the mode it replaced.
+	std::string restore_antialiasing(const std::string& mode);
 	std::string read_profile();
 	void repair_risk_settings(const std::string& group);
 	// Also used by direct -singleplayer starts that bypass the launcher UI.

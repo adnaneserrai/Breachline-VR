@@ -132,6 +132,12 @@ jobs:
       - name: Run desktop mirror tests
         run: build/bin/x64/Release/vr-tests/desktop-mirror/vr-desktop-mirror-tests.exe
 
+      - name: Build launcher settings tests
+        run: msbuild build/vr-launcher-settings-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run launcher settings tests
+        run: build/bin/x64/Release/vr-tests/launcher-settings/vr-launcher-settings-tests.exe
+
       - name: Build gesture help tests
         run: msbuild build/vr-help-hints-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
 

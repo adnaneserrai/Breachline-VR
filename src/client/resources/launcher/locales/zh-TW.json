@@ -385,6 +385,7 @@
   "upscaler.progress": "正在下載：{percent}%",
   "upscaler.ready": "{name} 已安裝並開啟。",
   "upscaler.settingsHint": "邊緣更平滑，影格率更高。檔案由 {vendor} 提供。",
+  "upscaler.oldDriver": "您的 NVIDIA 驅動程式過舊，無法使用 DLSS。請從 nvidia.com 安裝 512.15 或更新版本，然後重新啟動電腦。",
   "error.upscalerDownload": "下載失敗。請檢查網路連線後再試一次。",
   "error.upscalerSave": "無法儲存檔案。請關閉遊戲，檢查磁碟剩餘空間後再試一次。",
   "settings.sharpening": "FidelityFX CAS 銳化",

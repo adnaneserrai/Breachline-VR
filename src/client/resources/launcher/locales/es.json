@@ -385,6 +385,7 @@
   "upscaler.progress": "Descargando: {percent} %",
   "upscaler.ready": "{name} está instalado y activado.",
   "upscaler.settingsHint": "Bordes más suaves y mayor fluidez. Los archivos proceden de {vendor}.",
+  "upscaler.oldDriver": "Tu controlador de NVIDIA es demasiado antiguo para DLSS. Instala la versión 512.15 o posterior desde nvidia.com y reinicia el PC.",
   "error.upscalerDownload": "La descarga ha fallado. Comprueba tu conexión a internet e inténtalo de nuevo.",
   "error.upscalerSave": "No se pudieron guardar los archivos. Cierra el juego, comprueba el espacio libre e inténtalo de nuevo.",
   "settings.sharpening": "Nitidez FidelityFX CAS",
