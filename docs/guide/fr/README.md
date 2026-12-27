@@ -88,3 +88,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Cliffhanger : piolets Green Beret](cliff-green-beret.md)
 - [Cliffhanger : pose et détonation du C4](cliff-c4.md)
 - [Cliffhanger / Endgame : conduite](driving.md)
+- [Exodus : désignateur laser](designator.md)
