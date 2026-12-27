@@ -75,3 +75,9 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | World size | Number | 100% is the default size. Higher values make the world look larger; lower values make it look smaller. Also affects tracked movement and interaction reach. Applies on the next game launch. | `vr_worldScale` |
+
+### Hands and weapon size
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Hands and weapon size | Number | Sizes first-person hands, weapons, grips and reload parts together. 100% is the original size, 80% is 0.8x and 20% is 0.2x. Tracked wrist positions stay fixed. Applies on the next game launch. | `vr_firstPersonScale` |
