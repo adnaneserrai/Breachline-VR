@@ -37,6 +37,8 @@ You also need:
 
 ## Install
 
+https://github.com/user-attachments/assets/d251004f-ae3c-401e-8fb1-7fd57999d6b3
+
 1. Make a backup of your game folder.
 2. Download the ZIP from the [Releases](https://github.com/adnaneserrai/Breachline-VR/releases) page and extract it into the game folder.
 3. Run `setup.bat` once. It shows your game version and downloads the base files that are not included here.
