@@ -35,6 +35,14 @@ class PlayerGuide(unittest.TestCase):
         self.assertNotIn("(scar.md)", text)
         self.assertNotIn("Using the world", text)
 
+    def test_translated_pages_use_their_own_words(self) -> None:
+        story = article("climb", "story")
+        story["text"]["fr"] = {"title": "Escalade", "steps": ["Grimpez."]}
+        page = build_player_guide.page(story, {}, RECIPES, "fr")
+        self.assertTrue(page.startswith("# Escalade\n"))
+        self.assertIn(build_player_guide.LANGUAGES["fr"].spoiler, page)
+        self.assertIn("1. Grimpez.", page)
+
 
 class SettingsReference(unittest.TestCase):
     def test_groups_keep_the_launcher_order(self) -> None:
