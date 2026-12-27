@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import test, { beforeEach } from "node:test";
+import {
+  previousScale,
+  rememberAntialiasing,
+  rememberScale,
+  takeAntialiasing,
+} from "../src/useUpscaler";
+
+const stored = new Map<string, string>();
+const storage = {
+  getItem: (key: string) => stored.get(key) ?? null,
+  setItem: (key: string, value: string) => void stored.set(key, value),
+  removeItem: (key: string) => void stored.delete(key),
+};
+function useStorage(value: unknown) {
+  Object.defineProperty(globalThis, "localStorage", { value, configurable: true });
+}
+beforeEach(() => {
+  stored.clear();
+  useStorage(storage);
+});
+
+test("the render scale from before the upscaler comes back", () => {
+  rememberScale(0.9);
+  assert.equal(previousScale(), 0.9);
+});
