@@ -119,6 +119,9 @@ jobs:
       - name: Check documentation links
         run: python tests/docs_links_tests.py
 
+      - name: Test the guide tools
+        run: python tests/guide_tools_tests.py
+
       - name: Validate capture and deployment tools
         run: |
           python tests/vr/test_dual_deployment.py
