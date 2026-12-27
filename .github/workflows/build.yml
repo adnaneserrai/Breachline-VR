@@ -194,6 +194,12 @@ jobs:
       - name: Run frame pacing tests
         run: build/bin/x64/Release/vr-tests/frame-pacer/vr-openxr-frame-pacer-tests.exe
 
+      - name: Build detail map tests
+        run: msbuild build/vr-foveation-map-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run detail map tests
+        run: build/bin/x64/Release/vr-tests/foveation-map/vr-foveation-map-tests.exe
+
       - name: Build desktop mirror tests
         run: msbuild build/vr-desktop-mirror-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
 
