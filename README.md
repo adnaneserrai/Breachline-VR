@@ -64,7 +64,7 @@ Change anti-aliasing from the main menu, never during a mission: it can crash th
 
 ## How to play
 
-The [player guide](docs/guide/README.md) explains the controls, every weapon and the special moments of the campaign. The same help is in the launcher.
+The [player guide](docs/guide/README.md) explains the controls, every weapon and the special moments of the campaign. The same help is in the launcher. The guide is also available in [French](docs/guide/fr/README.md), [Spanish](docs/guide/es/README.md) and [German](docs/guide/de/README.md).
 
 ## Common problems
 
