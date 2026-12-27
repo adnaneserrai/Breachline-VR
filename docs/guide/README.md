@@ -49,3 +49,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [AK-47](ak47.md)
 - [M4A1](m4.md)
 - [M16A4](m16.md)
+- [SCAR-H](scar.md)
