@@ -19,3 +19,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Pointing, picking up and using](world-use.md)
 - [Ammunition caches](resupply.md)
 - [When an object does not respond](world-trouble.md)
+
+## Hands and equipment
+
+- [Holding, stowing and changing hands](carry.md)
