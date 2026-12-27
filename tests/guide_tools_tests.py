@@ -35,5 +35,11 @@ class PlayerGuide(unittest.TestCase):
         self.assertNotIn("Using the world", text)
 
 
+class SettingsReference(unittest.TestCase):
+    def test_groups_keep_the_launcher_order(self) -> None:
+        fields = [{"category": "basics", "group": name} for name in ("turning", "comfort", "turning")]
+        self.assertEqual(build_settings_guide.groups(fields), [("basics", "turning"), ("basics", "comfort")])
+
+
 if __name__ == "__main__":
     unittest.main()
