@@ -54,11 +54,14 @@ weapon transfer; controller leases do not. Failed native writes consume the
 gesture rather than retrying later. Tracking discontinuities release the hand,
 with the last committed mechanism state preserved.
 
-After headset feedback, cover/chain capture radii are 15/14 cm, with a bounded
+After headset feedback, cover/chain capture radii are 15/20 cm, with a bounded
 6/8 cm preference over nearby handle/box contacts. Direct handle or box grabs
 outside that preference remain available. Cover capture includes wrist proximity
 and relaxed contact rotation, so rolling the controller no longer loses a close
-grasp. Belt seating allows an 11 cm radius and wider wrist angle; a loose belt
+grasp. With a loose belt over the open tray, the belt also wins against the
+open cover unless the cover is more than 12 cm closer. The box mouth accepts
+10 cm around, before and behind it. Belt seating allows an 18 cm radius and most
+wrist angles, rejecting only a clearly backward hand; a loose belt
 already within the enlarged radius still needs a deliberate approach before it
 seats.
 

@@ -3,6 +3,9 @@
 
 namespace vr::gameplay::weapons::belt_feed
 {
+	// A belt box is large and is loaded while the weapon moves, so its mouth
+	// accepts a wider approach than a magazine well.
+	inline constexpr float box_mouth_radius_m = .10f, box_mouth_reach_m = .10f;
 	struct link_pose { std::string_view bone; hands::anchor loose,seated; };
 	struct bridge_profile
 	{
@@ -28,10 +31,13 @@ namespace vr::gameplay::weapons::belt_feed
 		hands::vec cover_axis{}; float cover_angle{};
 		part_grip_pose cover_grip,chain_grip;
 		std::span<const link_pose> links;
-		float cover_radius{.15f},chain_radius{.14f},lay_radius{.11f},lay_cosine{-.25f};
+		float cover_radius{.15f},chain_radius{.20f},lay_radius{.18f},lay_cosine{-.6f};
 		// Nearby feed parts get a small preference over the large box/handle
 		// volumes. A direct grasp well outside these parts still reaches the box.
 		float cover_preference{.06f},chain_preference{.08f};
+		// With a loose belt over an open tray, a grasp between the belt and the
+		// open cover almost always means the belt.
+		float chain_over_cover{.12f};
 		hands::vec cover_extend_low_m{},cover_extend_high_m{}; // Additional gun-axis reach around the moving cover, in metres.
 		const bridge_profile* bridge{};
 		std::span<const detail_pose> details;

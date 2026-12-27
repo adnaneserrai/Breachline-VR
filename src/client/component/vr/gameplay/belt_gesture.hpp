@@ -87,7 +87,7 @@ namespace vr::gameplay::weapons::belt_feed
 			}
 			const bool cover=cover_available(s,p.bridge!=nullptr) && c.bridge_settled && c.cover_distance<=p.cover_radius;
 			const bool rail=bridge_available(p,s,c);
-			if(chain && (!cover || c.chain_distance<=c.cover_distance) && (!rail || c.chain_distance<=c.bridge_distance))grip_={lease::chain,c.feed_distance,0,c.hand};
+			if(chain && (!cover || c.chain_distance<=c.cover_distance+p.chain_over_cover) && (!rail || c.chain_distance<=c.bridge_distance))grip_={lease::chain,c.feed_distance,0,c.hand};
 			else if(rail && (!cover || c.bridge_distance<c.cover_distance))grip_={lease::bridge,s.bridge,c.bridge_angle,c.hand};
 			else if(cover)grip_={lease::cover,s.cover,c.cover_angle,c.hand};
 			else if(chain)grip_={lease::chain,c.feed_distance,0,c.hand};
