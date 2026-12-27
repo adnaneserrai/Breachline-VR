@@ -8,6 +8,8 @@
 #include "../engine_stereo_owner_pass.hpp"
 #include "../engine_stereo_particle_buffer_probe.hpp"
 #include "../engine_stereo_view.hpp"
+#include "../foveation.hpp"
+#include "../gpu_load.hpp"
 
 #include <algorithm>
 #include <iomanip>
@@ -37,6 +39,8 @@ namespace vr::diagnostics::detail
 			<< sun.last_tex_width << '/' << sun.last_tex_height << '/'
 			<< sun.last_tex_format << "/0x" << std::hex << sun.last_tex_bind << std::dec
 			<< '/' << sun.last_tex_reason << '\n';
+		gpu_load::append_status(output);
+		foveation::append_status(output);
 		output << "  backend_owner_context_lock: acquires="
 			<< owner_pass_status.production_context_lock_acquires;
 		output << " failures=" << owner_pass_status.production_context_lock_failures;
