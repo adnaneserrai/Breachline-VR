@@ -79,3 +79,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Stinger](stinger.md)
 - [Javelin](javelin.md)
 - [Underbarrel M203, GP-25 and shotgun](underbarrel.md)
+- [Riot Shield](shield.md)
