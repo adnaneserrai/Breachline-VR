@@ -79,6 +79,10 @@ namespace vr::settings
 		.values = {"on", "thermal_only", "off"},
 		.default_index = 0,
 		.label_keys = {"choice.scopeRenderOn", "choice.scopeRenderThermalOnly", "choice.scopeRenderOff"}};
+	inline constexpr choice_setting foveation{
+		.name = "vr_foveation",
+		.values = {"off", "light", "strong"},
+		.label_keys = {"choice.disabled", "choice.foveationLight", "choice.foveationStrong"}};
 	inline constexpr choice_setting tracer_style{
 		.name = "vr_tracerStyle",
 		.values = {"native", "blaze", "cerulean", "royal", "anime", "independence_1776", "rainbow"},
@@ -90,6 +94,7 @@ namespace vr::settings
 	    desktop_eye,
 	    body_pose_mode,
 	    scope_render_mode,
+	    foveation,
 	    controller_pose_mode,
 	    weapon_grip_mode,
 	    melee_weapon,
