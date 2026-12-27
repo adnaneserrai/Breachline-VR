@@ -24,7 +24,7 @@ namespace vr::gameplay::weapons::tracers
 	{
 		constexpr std::uintptr_t bullet = 0x1404AAD60, temporary = 0x1405183E0, event = 0x140373630;
 		constexpr std::uintptr_t impact = 0x1403B6050, filter = 0x1403B5FB0, spawn = 0x1406E6BA0;
-		constexpr std::uintptr_t ordinary = 0x1406A8F80, signature = 0x1406A8B00, entities = 0x141C318F0;
+		const std::uintptr_t ordinary = 0x1406A8F80, signature = 0x1406A8B00, entities = game_build::data(0x141C318F0);
 		utils::hook::detour bullet_hook, temporary_hook, event_hook, impact_hook, filter_hook, spawn_hook, cadence_hook;
 		game::dvar_t* option{};
 		std::atomic_bool ready{}, alive{true};
@@ -187,7 +187,7 @@ namespace vr::gameplay::weapons::tracers
 				if (!start || !end || !std::isfinite(start[i]) || !std::isfinite(end[i])) { ++rejected; return; }
 			auto* original = definition(weapon, alternate, special != 0);
 			// Same resident default used by the native creator for missing definitions.
-			if (!original) original = *reinterpret_cast<game::TracerDef**>(0x141B7B5B8);
+			if (!original) original = *reinterpret_cast<game::TracerDef**>(game_build::data(0x141B7B5B8));
 			if (!original || !original->material || !std::isfinite(original->speed) || original->speed <= 0 ||
 				!std::isfinite(original->screwDist) || original->screwDist <= 0) { ++rejected; return; }
 			auto copy = *original;

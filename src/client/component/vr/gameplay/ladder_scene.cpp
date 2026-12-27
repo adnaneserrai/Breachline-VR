@@ -143,8 +143,8 @@ namespace vr::gameplay::ladders::scene
             else
             {
                 if(weapons::native_carry::entity_key(item.entity).generation!=item.generation)return false;
-                short idx{};if(!read(reinterpret_cast<const short*>(0x14B112080)+item.entity,idx) || idx<=0 || idx>=4096)return false;
-                const auto* obj=reinterpret_cast<const std::byte*>(0x14AE2CFF0)+idx*0x240;
+                short idx{};if(!read(reinterpret_cast<const short*>(game_build::data(0x14B112080))+item.entity,idx) || idx<=0 || idx>=4096)return false;
+                const auto* obj=reinterpret_cast<const std::byte*>(game_build::data(0x14AE2CFF0))+idx*0x240;
                 unsigned char count{};game::XModel** models{};game::XModel* model{};
                 if(!at(obj,15,count) || count!=1 || item.part>=count || !at(obj,216,models) || !read(models+item.part,model) || model!=item.model)return false;
                 const auto* ent=&game::g_entities[item.entity];vec angles{};
@@ -220,8 +220,8 @@ namespace vr::gameplay::ladders::scene
                 if(refresh_instance(instances[slot-1]))continue;
                 instances.erase(instances.begin()+(slot-1));rebuild_entity_index();
             }
-            short idx{};if(!read(reinterpret_cast<const short*>(0x14B112080)+ent,idx) || idx<=0 || idx>=4096)continue;
-            const auto* obj=reinterpret_cast<const std::byte*>(0x14AE2CFF0)+idx*0x240;
+            short idx{};if(!read(reinterpret_cast<const short*>(game_build::data(0x14B112080))+ent,idx) || idx<=0 || idx>=4096)continue;
+            const auto* obj=reinterpret_cast<const std::byte*>(game_build::data(0x14AE2CFF0))+idx*0x240;
             unsigned char nmodels{};game::XModel** models{};game::XModel* model{};
             if(!at(obj,15,nmodels) || nmodels!=1 || !at(obj,216,models) || !read(models,model) || !profile(model) || instances.size()>=max_instances)continue;
             instance item;item.id=1000000u+unsigned(ent);item.model=model;item.entity=ent;item.generation=weapons::native_carry::entity_key(ent).generation;

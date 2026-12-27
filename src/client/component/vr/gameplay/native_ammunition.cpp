@@ -24,8 +24,8 @@ namespace vr::gameplay::weapons::native_ammunition
 		bool verified{};
 		constexpr std::uintptr_t clip_key_address = 0x14069D250;
 		constexpr std::uintptr_t ammo_key_address = 0x14069D0B0;
-		constexpr std::uintptr_t predicted_ps = 0x141BB2C30;
-		constexpr std::uintptr_t weapon_definitions = 0x14CE00580;
+		const std::uintptr_t predicted_ps = game_build::data(0x141BB2C30);
+		const std::uintptr_t weapon_definitions = game_build::data(0x14CE00580);
 		bool carried_verified{}, reload_verified{};
 		bool has_ammunition(std::uint32_t weapon) noexcept
 		{

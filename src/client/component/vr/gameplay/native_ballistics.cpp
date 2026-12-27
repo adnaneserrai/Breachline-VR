@@ -21,7 +21,7 @@ namespace vr::gameplay::weapons::native_ballistics
 	{
 		bool verified{};
 		thread_local bool emitting{};
-		constexpr std::uintptr_t definitions = 0x14CE00580;
+		const std::uintptr_t definitions = game_build::data(0x14CE00580);
 		template <std::size_t N> bool verify(std::uintptr_t address, const std::uint8_t (&bytes)[N])
 		{
 			std::array<std::uint8_t,N> mask{}; mask.fill(0xff);
