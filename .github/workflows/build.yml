@@ -96,6 +96,9 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Check documentation links
+        run: python tests/docs_links_tests.py
+
       - name: Validate controller bindings
         run: python -m unittest discover -s tests/vr -p 'test_*binding.py'
 
