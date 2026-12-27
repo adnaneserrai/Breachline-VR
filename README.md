@@ -23,7 +23,7 @@ The mod recognizes your game version by itself. You can see yours by right-click
 | Size of `MW2CR.exe` | Version | State |
 | --- | --- | --- |
 | 14,803,528 bytes | April 2020 | Played in a headset |
-| 14,803,144 bytes | February 2021 | Supported, not yet played by us |
+| 14,803,144 bytes | February 2021 | Works for one player, in part of a mission |
 | Another size | Unknown | The mod checks the game's code. It starts if the code matches, and stops with a message if not. |
 
 If the mod refuses your version, please open an [issue](https://github.com/adnaneserrai/Breachline-VR/issues) with that size and the store you bought the game from.
