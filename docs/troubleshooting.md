@@ -66,3 +66,8 @@ off.
 
 Cached shadows can look wrong in VR. Choose **Fix** to turn off the sun and spot
 shadow caches.
+
+### The launcher warns about video memory
+
+Filling the remaining video memory slows down streaming and other VR software.
+Choose **Fix** to turn the option off.
