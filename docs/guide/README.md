@@ -52,3 +52,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [SCAR-H](scar.md)
 - [ACR](acr.md)
 - [FAMAS](famas.md)
+- [FAL](fal.md)
