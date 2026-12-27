@@ -19,6 +19,11 @@ class PlayerGuide(unittest.TestCase):
         page = build_player_guide.page(article("m4", recipe="magazine"), {}, RECIPES)
         self.assertIn("1. Remove the magazine.\n2. Fire.\n", page)
 
+    def test_related_pages_are_linked_by_title(self) -> None:
+        articles = {"reload": article("reload")}
+        page = build_player_guide.page(article("m4", related=["reload"]), articles, RECIPES)
+        self.assertIn("See also: [RELOAD](reload.md).", page)
+
 
 if __name__ == "__main__":
     unittest.main()
