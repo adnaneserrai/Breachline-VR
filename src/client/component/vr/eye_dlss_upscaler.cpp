@@ -4,6 +4,7 @@
 #include "eye_motion_vectors.hpp"
 #include "upscaled_text.hpp"
 #include "render_tuning.hpp"
+#include "settings.hpp"
 #include "upscaler_files.hpp"
 #include "component/command.hpp"
 #include "component/console.hpp"
@@ -37,6 +38,15 @@ namespace vr::eye_dlss_upscaler
 	{
 		game::dvar_t* enabled_dvar{};
 		game::dvar_t* preset_dvar{};
+		game::dvar_t* fast_dvar{};
+
+		// NVIDIA's default model looks best but takes about 2.7 times as long on an
+		// RTX 20 card. Preset E is the last of the earlier, lighter models.
+		int chosen_preset() noexcept
+		{
+			if (preset_dvar && preset_dvar->current.integer) return preset_dvar->current.integer;
+			return fast_dvar && fast_dvar->current.enabled ? static_cast<int>(sl::DLSSPreset::ePresetE) : 0;
+		}
 		std::atomic_bool alive{false};
 		std::atomic_bool broken{false};
 		std::atomic_uint64_t evaluations{0};
@@ -587,7 +597,7 @@ namespace vr::eye_dlss_upscaler
 			auto* context = graphics.context.Get();
 			const state_guard state(context);
 			auto& eye = dlss.eyes[index];
-			const int preset = preset_dvar ? preset_dvar->current.integer : 0;
+			const int preset = chosen_preset();
 			if (!dlss.ensure_eye(index, desc, format, width, height, preset)) return false;
 			const auto text = upscaled_text::take(source, index);
 			auto* const scene = text ? text->clean.Get() : source;
@@ -624,14 +634,16 @@ namespace vr::eye_dlss_upscaler
 			enabled_dvar = dvars::register_bool("vr_dlss", false, game::DVAR_FLAG_SAVED,
 				"NVIDIA DLSS (or DLAA at 100% render scale) for each eye; needs a GeForce RTX card and the files installed by the launcher");
 			preset_dvar = dvars::register_int("vr_dlssPreset", 0, 0, 15, game::DVAR_FLAG_SAVED,
-				"DLSS model preset (0 = NVIDIA default)");
+				"DLSS model preset (0 = NVIDIA default); overrides vr_dlssFast");
+			fast_dvar = dvars::register_bool(settings::dlss_fast.name, settings::dlss_fast.default_value,
+				game::DVAR_FLAG_SAVED, "Use the lighter DLSS model; saves the most time on RTX 20 and 30 cards");
 			alive.store(true, std::memory_order_release);
 			command::add("vr_dlss_status", []
 			{
 				console::info("[VR DLSS] installed=%d enabled=%d evaluations=%llu failures=%llu render=%ux%u display=%ux%u "
-					"result=0x%08X reason=%s\n", upscaler_files::installed(upscaler_files::dlss) ? 1 : 0, requested() ? 1 : 0,
+					"result=0x%08X preset=%d reason=%s\n", upscaler_files::installed(upscaler_files::dlss) ? 1 : 0, requested() ? 1 : 0,
 					static_cast<unsigned long long>(evaluations.load()), static_cast<unsigned long long>(failures.load()),
-					render_w.load(), render_h.load(), display_w.load(), display_h.load(), last_result.load(), reason.load());
+					render_w.load(), render_h.load(), display_w.load(), display_h.load(), last_result.load(), chosen_preset(), reason.load());
 			});
 		}
 
