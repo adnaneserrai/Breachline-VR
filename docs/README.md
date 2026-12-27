@@ -10,7 +10,7 @@ headset acceptance where those boundaries matter.
 | Task | Guide |
 | --- | --- |
 | Install a client overlay | [Client installation](client-installation.md) |
-| Play the campaign in VR | [Player guide](guide/README.md) |
+| Play the campaign in VR | [Player guide](guide/README.md), also in [French](guide/fr/README.md), [Spanish](guide/es/README.md) and [German](guide/de/README.md) |
 | Fix a problem | [Troubleshooting](troubleshooting.md) |
 | Look up a launcher setting | [Launcher settings](settings.md) |
 | Install DLSS or FSR | [DLSS and FSR](upscaling.md) |
