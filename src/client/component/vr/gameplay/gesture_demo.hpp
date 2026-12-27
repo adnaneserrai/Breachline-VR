@@ -323,8 +323,8 @@ namespace vr::gameplay::gesture_demo
 			if (pulled > .9f) out.add(place(.135f), place(.150f), .012f, .024f, paint::active, layer::object);
 			const input keeping{.grip = 1}, pulling{.grip = held, .shows_grip = true};
 			add_controller(out, source, {place(-.045f), pitch_up(-10), 1.3f}, true, keeping);
-			const float near = pulse(t, .02f, .24f, .94f, 1);
-			const anchor right{spatial_math::add(place(.140f + .11f * pulled), {-.03f * (1 - near), -.12f * (1 - near), 0}),
+			const float closing = pulse(t, .02f, .24f, .94f, 1);
+			const anchor right{spatial_math::add(place(.140f + .11f * pulled), {-.03f * (1 - closing), -.12f * (1 - closing), 0}),
 				pitch_up(-10), 1.3f};
 			add_controller(out, source, right, false, pulling);
 			add_cues(out, source, right, false, pulling);
