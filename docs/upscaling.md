@@ -35,6 +35,9 @@ to 77% and switches off the game's own anti-aliasing. Only one of the two runs a
 - **VR render scale:** 67% is lighter on the graphics card, 100% gives the best image.
 - **FidelityFX CAS sharpening:** 50% makes a DLSS picture crisper. FSR has its own
   setting, `vr_fsr3Sharpness`.
+- **Lighter DLSS:** uses an earlier and faster DLSS model. In NVIDIA's own figures it
+  takes 1.30 ms instead of 3.50 ms for a 4K picture on an RTX 2080 Ti. The picture is a
+  little less clean in motion. `vr_dlssPreset` overrides it.
 - Never change the game's anti-aliasing during a mission: it can crash the game.
 
 DLSS needs NVIDIA driver 512.15 or newer. The launcher tells you when yours is older.
