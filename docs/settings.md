@@ -135,3 +135,9 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | Enemy melee damage multiplier | Number | 0.1–2.0× · Default 0.5×. Includes dog bites. 1× restores original damage. | `vr_enemyMeleeDamageScale` |
 | Prevent dog knockdowns | On or off | On by default. Dogs still bite, but do not pin the player down. | `vr_disableDogPounce` |
+
+### Throwables
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Throw speed multiplier | Number |  | `vr_grenadeThrowSpeedScale` |
