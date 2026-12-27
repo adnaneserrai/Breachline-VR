@@ -6,6 +6,7 @@
 #include "../gesture_renderer.hpp"
 #include "../head_pose_bridge.hpp"
 #include "../settings.hpp"
+#include "component/console.hpp"
 #include "component/scheduler.hpp"
 #include "game/game.hpp"
 #include "loader/component_loader.hpp"
@@ -18,12 +19,18 @@ namespace vr::gameplay::gesture_demo
 	{
 		std::mutex mutex;
 		director stage_director;
-		std::atomic_bool alive{true}, allowed{}, training{}, left_handed{};
+		std::atomic_bool alive{true}, allowed{}, training{}, left_handed{}, draw_failed{};
 
 		// Dvars and the console state belong to the frontend; the eye callback
 		// runs on the render thread and only reads these copies.
 		void refresh()
 		{
+			static bool reported = false;
+			if (draw_failed && !reported)
+			{
+				reported = true;
+				console::error("Gesture help: a demonstration could not be drawn\n");
+			}
 			const auto* enabled = game::Dvar_FindVar(settings::help_hints.name);
 			const auto* hand = game::Dvar_FindVar(settings::handedness.name);
 			const auto* map = game::Dvar_FindVar("mapname");
@@ -114,6 +121,7 @@ namespace vr::gameplay::gesture_demo
 				(event.eye && !pair.left_drawn)) return;
 			const bool drawn = renderer.render(context, output, library, pair.shown, pair.placement[event.eye],
 				pair.view_projection[event.eye], event.width, event.height, pair.opacity);
+			if (!drawn) draw_failed = true;
 			if (!event.eye) pair.left_drawn = drawn;
 		}
 	}
@@ -126,10 +134,21 @@ namespace vr::gameplay::gesture_demo
 	class component final : public component_interface
 	{
 		eye_composition::consumer_registration registration;
+		bool loaded{};
+		void post_start() override
+		{
+			// The loader replaces the headers of this module with those of the game, so
+			// its resources can only be found before that.
+			const auto file = utils::nt::load_resource(GESTURE_MODELS);
+			loaded = models::load(std::as_bytes(std::span(file)), library);
+		}
 		void post_unpack() override
 		{
-			const auto file = utils::nt::load_resource(GESTURE_MODELS);
-			if (!models::load(std::as_bytes(std::span(file)), library)) return;
+			if (!loaded)
+			{
+				console::error("Gesture help: the models could not be loaded (resource %d)\n", GESTURE_MODELS);
+				return;
+			}
 			registration = eye_composition::register_consumer(present, eye_composition::layer::gesture_demo);
 			scheduler::loop(refresh, scheduler::pipeline::lui);
 		}
