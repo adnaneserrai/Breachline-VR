@@ -57,3 +57,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [F2000](fn2000.md)
 - [L86 LSW](l86.md)
 - [AUG HBAR](aug.md)
+- [M240](m240.md)
