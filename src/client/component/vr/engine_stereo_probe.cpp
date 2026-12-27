@@ -128,16 +128,26 @@ namespace vr::engine_stereo_probe
 
 	void configure_target(const target_descriptor& descriptor) noexcept
 	{
-		constexpr std::string_view expected_original_hash =
-			"B0B9909199051ECF1E24A56F6A6F93F47364549F32164F7698DB789D271D8C57";
-		constexpr std::string_view expected_loaded_hash =
-			"B0B9909199051ECF1E24A56F6A6F93F47364549F32164F7698DB789D271D8C57";
-		constexpr std::uint32_t expected_timestamp = 0x5EAB60CD;
-		constexpr std::uint32_t expected_image_size = 0x11E6B200;
-
-		const bool fingerprint_matches = hash_equals(descriptor.original_sha256, expected_original_hash) &&
-			hash_equals(descriptor.loaded_sha256, expected_loaded_hash) &&
-			descriptor.pe_timestamp == expected_timestamp && descriptor.image_size == expected_image_size;
+		struct known_target
+		{
+			std::string_view original_hash;
+			std::string_view loaded_hash;
+			std::uint32_t timestamp;
+			std::uint32_t image_size;
+		};
+		constexpr std::array known_targets{
+			known_target{"B0B9909199051ECF1E24A56F6A6F93F47364549F32164F7698DB789D271D8C57",
+				"B0B9909199051ECF1E24A56F6A6F93F47364549F32164F7698DB789D271D8C57", 0x5EAB60CD, 0x11E6B200},
+			known_target{"9D554376FBE78248A423F6B776634453142FAFA1218645CD64B2499967512AAE",
+				"58CB70D63E05DC239997420C3ED91F04D3D324AF0BDF8A9623F1012164E0ED9D", 0x6023ED08, 0x11E6BC00},
+		};
+		const bool fingerprint_matches = descriptor.code_verified ||
+			std::any_of(known_targets.begin(), known_targets.end(), [&](const known_target& known)
+			{
+				return hash_equals(descriptor.original_sha256, known.original_hash) &&
+					hash_equals(descriptor.loaded_sha256, known.loaded_hash) &&
+					descriptor.pe_timestamp == known.timestamp && descriptor.image_size == known.image_size;
+			});
 		if (!fingerprint_matches)
 		{
 			gate.store(target_gate::fingerprint_mismatch, std::memory_order_release);

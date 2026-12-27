@@ -765,6 +765,7 @@ namespace vr
 				identity.loaded_image_size,
 				static_cast<bool>(executable),
 				bridge_status.render_hook_installed,
+				identity.compatibility_probe_passed,
 			});
 			const auto requested = vr_engine_probe != nullptr
 				? static_cast<engine_stereo_probe::mode>(vr_engine_probe->current.integer)

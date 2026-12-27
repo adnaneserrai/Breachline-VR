@@ -43,6 +43,8 @@ namespace vr::engine_stereo_probe
 		std::uint32_t image_size{};
 		bool renderer_boundary_executable{};
 		bool scene_hook_installed{};
+		// The loader compared the unpacked code with the reference build.
+		bool code_verified{};
 	};
 
 	struct shared_camera_sample
