@@ -77,7 +77,7 @@ headset acceptance where those boundaries matter.
 | --- | --- |
 | Weapon UI | [Weapon HUD](vr-weapon-hud.md), [native narrative UI](vr-narrative-ui.md) |
 | Menus and displays | [Native menus](vr-native-menus.md), [launcher VR settings](vr-launcher-settings.md), [independent Javelin display](vr-javelin-screen.md), [native ADS](vr-native-ads.md), [optic rendering feasibility](vr-optic-rendering-feasibility.md) |
-| World effects | [Nightvision](vr-nightvision.md), [damage-screen integration](vr-damage-screen.md), [native flare sampling](vr-lens-flare-rendering.md), [thermal world isolation](vr-thermal-world-isolation-research.md) |
+| World effects | [Nightvision](vr-nightvision.md), [damage-screen integration](vr-damage-screen.md), [native flare sampling](vr-lens-flare-rendering.md), [thermal world isolation](vr-thermal-world-isolation-research.md), [sun-shadow reuse](vr-sun-shadow-reuse.md), [tracers](vr-tracer-customization.md) |
 
 ## Diagnostics and source audits
 
