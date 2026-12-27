@@ -41,3 +41,8 @@ does not include game files.
 
 Choose **Fix** in the launcher. It puts back `openxr_loader.dll`, which must stay
 beside `breachline.exe`.
+
+### The game configuration could not be read
+
+Check that you can write to the game folder, and that the configuration is a text
+file under 4 MiB.
