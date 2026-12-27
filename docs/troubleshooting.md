@@ -10,3 +10,8 @@ press **Ctrl+Shift+F8** in the game and attach the ZIP it creates to an
 
 The files were extracted to another folder. Extract the ZIP into the folder that
 contains `MW2CR.exe`, then run `setup.bat` again.
+
+### setup.bat says the download is damaged or has changed
+
+The downloaded file is not the expected one, so nothing from it was installed.
+Run `setup.bat` again later.
