@@ -83,3 +83,7 @@ then restart the PC.
 
 Check your internet connection, then try again. The game can be played without
 DLSS or FSR in the meantime.
+
+### The DLSS or FSR files could not be saved
+
+Close the game, check the free disk space, then try again.
