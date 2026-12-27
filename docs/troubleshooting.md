@@ -99,3 +99,8 @@ in [DLSS and FSR](upscaling.md).
 
 Open your headset's PC VR home before starting the game, or type `vr_reinit` in the
 console.
+
+### The headset is on Steam Link
+
+Steam Link needs SteamVR. Connect the headset before starting the game. See
+[Runtime selection](client-installation.md#runtime-selection).
