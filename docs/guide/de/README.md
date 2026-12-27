@@ -95,3 +95,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Sprengzugang und Zeitlupenkampf](breach.md)
 - [Team Player / Of Their Own Accord: stationäre Geschütze](turret.md)
 - [Of Their Own Accord: festes Wärmebild-Scharfschützengewehr](thermal.md)
+- [Endgame: Kriechen, Messerziehen und letzter Wurf](ending.md)
