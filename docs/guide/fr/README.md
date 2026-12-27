@@ -73,3 +73,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Ranger](ranger.md)
 - [Model 1887](model1887.md)
 - [.44 Magnum](magnum.md)
+- [M79 / Thumper](m79.md)
