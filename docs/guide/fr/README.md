@@ -95,3 +95,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Brèches et combat au ralenti](breach.md)
 - [Team Player / Of Their Own Accord : mitrailleuses fixes](turret.md)
 - [Of Their Own Accord : fusil thermique fixe](thermal.md)
+- [Endgame : ramper, retirer le couteau et lancer](ending.md)
