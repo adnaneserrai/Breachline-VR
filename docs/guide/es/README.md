@@ -84,3 +84,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Misiones y escenas de la historia
 
 - [Durante secuencias de historia](story-basics.md)
+- [Cliffhanger: escalada con piolets](climbing.md)
