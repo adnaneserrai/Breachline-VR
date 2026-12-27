@@ -65,3 +65,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Barrett .50cal / M82A1](m82.md)
 - [Dragunov / SVD](dragunov.md)
 - [WA2000](wa2000.md)
+- [AA-12](aa12.md)
