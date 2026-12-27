@@ -80,3 +80,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Javelin](javelin.md)
 - [M203, GP-25 et fusil sous canon](underbarrel.md)
 - [Bouclier antiémeute](shield.md)
+
+## Missions et scènes scénarisées
+
+- [Pendant les séquences scénarisées](story-basics.md)
