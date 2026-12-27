@@ -84,3 +84,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Missions and scripted scenes
 
 - [During scripted sequences](story-basics.md)
+- [Cliffhanger: ice-pick climbing](climbing.md)
