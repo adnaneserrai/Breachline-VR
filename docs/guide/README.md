@@ -11,3 +11,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 
 - [Know your controller](controls.md)
 - [Walking, sprinting and turning](move.md)
+- [Crouching, going prone and jumping](stance.md)
