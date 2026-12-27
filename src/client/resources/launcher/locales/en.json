@@ -371,6 +371,8 @@
   "settings.renderScaleHint": "Scales VR eye rendering resolution from 50% to 120% (default: 100%). Lower to 80%–90% to improve frame rate in heavy outdoor levels. Applies on game restart or with vr_reinit.",
   "settings.dlss": "NVIDIA DLSS",
   "settings.dlssHint": "For GeForce RTX cards, once DLSS is installed. Works best with VR render scale at 77%. Applies the next time you start the game.",
+  "settings.dlssFast": "Lighter DLSS",
+  "settings.dlssFastHint": "Uses a faster DLSS model. It saves the most on RTX 20 and 30 cards; the picture is a little less clean in motion. Applies the next time you start the game.",
   "settings.fsr3": "AMD FSR",
   "settings.fsr3Hint": "For other recent cards, once FSR is installed. Works best with VR render scale at 77%. DLSS is used instead when both are on. Applies the next time you start the game.",
   "upscaler.title": "Install {name}",

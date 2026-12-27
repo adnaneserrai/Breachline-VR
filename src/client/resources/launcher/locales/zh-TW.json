@@ -371,6 +371,8 @@
   "settings.renderScaleHint": "在 50% 至 120% 範圍內縮放 VR 渲染解析度（預設 100%）。在負載較高的戶外關卡中可降至 80%–90% 以提升幀率。重新啟動遊戲或執行 vr_reinit 後生效。",
   "settings.dlss": "NVIDIA DLSS",
   "settings.dlssHint": "適用於已安裝 DLSS 的 GeForce RTX 顯示卡。建議將 VR 算繪比例設為 77%。下次啟動遊戲時生效。",
+  "settings.dlssFast": "輕量 DLSS",
+  "settings.dlssFastHint": "使用更快的 DLSS 模型。在 RTX 20 和 30 系列顯示卡上節省最多；移動時畫面略欠清晰。下次啟動遊戲時生效。",
   "settings.fsr3": "AMD FSR",
   "settings.fsr3Hint": "適用於已安裝 FSR 的其他較新顯示卡。建議將 VR 算繪比例設為 77%。兩者同時開啟時使用 DLSS。下次啟動遊戲時生效。",
   "upscaler.title": "安裝 {name}",

@@ -175,6 +175,14 @@
     "description": "settings.dlssHint"
   },
   {
+    "name": "vr_dlssFast",
+    "category": "basics",
+    "group": "settings.performance",
+    "label": "settings.dlssFast",
+    "type": "toggle",
+    "description": "settings.dlssFastHint"
+  },
+  {
     "name": "vr_fsr3",
     "category": "basics",
     "group": "settings.performance",

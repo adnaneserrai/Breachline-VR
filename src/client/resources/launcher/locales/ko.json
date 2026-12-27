@@ -371,6 +371,8 @@
   "settings.renderScaleHint": "VR 렌더링 해상도를 50%~120% 범위로 조절합니다(기본값: 100%). 부하가 큰 야외 스테이지에서는 80%~90%로 낮추세요. 게임 재시작 또는 vr_reinit으로 적용됩니다.",
   "settings.dlss": "NVIDIA DLSS",
   "settings.dlssHint": "DLSS를 설치한 GeForce RTX 카드용입니다. VR 렌더 스케일 77%에서 가장 좋습니다. 다음에 게임을 시작할 때 적용됩니다.",
+  "settings.dlssFast": "가벼운 DLSS",
+  "settings.dlssFastHint": "더 빠른 DLSS 모델을 사용합니다. RTX 20 및 30 카드에서 효과가 가장 크며, 움직일 때 화면이 조금 덜 깨끗합니다. 다음 게임 시작 시 적용됩니다.",
   "settings.fsr3": "AMD FSR",
   "settings.fsr3Hint": "FSR을 설치한 다른 최신 카드용입니다. VR 렌더 스케일 77%에서 가장 좋습니다. 둘 다 켜면 DLSS가 사용됩니다. 다음에 게임을 시작할 때 적용됩니다.",
   "upscaler.title": "{name} 설치",

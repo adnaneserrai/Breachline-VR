@@ -371,6 +371,8 @@
   "settings.renderScaleHint": "Ajuste la résolution de rendu VR de 50 % à 120 % (par défaut : 100 %). Baissez à 80 %–90 % pour gagner en fluidité dans les grands niveaux en extérieur. S’applique au redémarrage du jeu ou avec vr_reinit.",
   "settings.dlss": "NVIDIA DLSS",
   "settings.dlssHint": "Pour les cartes GeForce RTX, une fois le DLSS installé. Fonctionne au mieux avec une échelle de rendu VR de 77 %. S’applique au prochain lancement du jeu.",
+  "settings.dlssFast": "DLSS léger",
+  "settings.dlssFastHint": "Utilise un modèle DLSS plus rapide. Le gain est le plus grand sur les cartes RTX 20 et 30 ; l’image est un peu moins nette en mouvement. S’applique au prochain démarrage du jeu.",
   "settings.fsr3": "AMD FSR",
   "settings.fsr3Hint": "Pour les autres cartes récentes, une fois le FSR installé. Fonctionne au mieux avec une échelle de rendu VR de 77 %. Si les deux sont activés, le DLSS est utilisé. S’applique au prochain lancement du jeu.",
   "upscaler.title": "Installer {name}",

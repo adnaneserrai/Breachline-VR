@@ -371,6 +371,8 @@
   "settings.renderScaleHint": "VR の描画解像度を 50%～120% の範囲で調整します（初期値：100%）。負荷の高い屋外ステージでは 80%～90% に下げると快適になります。ゲームの再起動または vr_reinit で適用されます。",
   "settings.dlss": "NVIDIA DLSS",
   "settings.dlssHint": "DLSSをインストールしたGeForce RTXカード向けです。VRレンダースケール77%での使用をおすすめします。次回のゲーム起動時に適用されます。",
+  "settings.dlssFast": "軽量 DLSS",
+  "settings.dlssFastHint": "より高速な DLSS モデルを使用します。RTX 20 / 30 シリーズで最も効果があります。動いているときの画質は少し下がります。次回のゲーム起動時に適用されます。",
   "settings.fsr3": "AMD FSR",
   "settings.fsr3Hint": "FSRをインストールしたその他の新しいカード向けです。VRレンダースケール77%での使用をおすすめします。両方がオンの場合はDLSSが使われます。次回のゲーム起動時に適用されます。",
   "upscaler.title": "{name}をインストール",
