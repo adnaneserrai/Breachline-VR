@@ -11,3 +11,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 
 - [Comprendre les contrôleurs](controls.md)
 - [Marche, sprint et rotation](move.md)
+- [S’accroupir, se coucher et sauter](stance.md)
