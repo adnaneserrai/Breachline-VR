@@ -40,3 +40,9 @@ test("a missing or unusable stored scale means 100%", () => {
     assert.equal(previousScale(), 1);
   }
 });
+
+test("the game's anti-aliasing is given back once", () => {
+  rememberAntialiasing("SMAA 1x");
+  assert.equal(takeAntialiasing(), "SMAA 1x");
+  assert.equal(takeAntialiasing(), null);
+});
