@@ -99,6 +99,14 @@ jobs:
       - name: Check documentation links
         run: python tests/docs_links_tests.py
 
+      - name: Validate capture and deployment tools
+        run: |
+          python tests/vr/test_dual_deployment.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/vr/test_pipeline_capture_analysis.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/vr/test_region_capture_analysis.py
+
       - name: Validate controller bindings
         run: python -m unittest discover -s tests/vr -p 'test_*binding.py'
 
