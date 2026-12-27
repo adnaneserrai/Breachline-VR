@@ -119,3 +119,8 @@ only turns it off when the game starts.
 
 Redo the controller calibration in the VR settings. The settings are listed in
 [Launcher settings](settings.md#calibration).
+
+### An object does not respond
+
+Release the buttons, move the hand closer and press again. More cases are in the
+[player guide](guide/world-trouble.md).
