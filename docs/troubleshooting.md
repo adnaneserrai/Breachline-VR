@@ -56,3 +56,8 @@ a supported game folder.
 
 VR needs SSAA at 1×, which means off. Choose **Fix** in the launcher, or turn SSAA
 off in the graphics options and restart the game.
+
+### The launcher warns about shader preloading
+
+Preloading shaders can crash the game while it loads. Choose **Fix** to turn it
+off.
