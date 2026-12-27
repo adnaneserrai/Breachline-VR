@@ -16,6 +16,9 @@ Base changes on main. Clone recursively and follow
   lifetime. UI changes must preserve English/Chinese text, high-DPI behavior and
   the existing light/dark presentation.
 
+Launcher changes: run `npm --prefix src/launcher-ui test`. Documentation changes:
+run `python tests/docs_links_tests.py`, and name new guides in `docs/README.md`.
+
 Run the smallest relevant existing checks. Build the affected configuration for
 native changes; include Debug and the optimized build when behavior could differ.
 Explain checks that could not run. Distinguish source inspection, offline tests,
