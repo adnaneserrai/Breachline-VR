@@ -398,8 +398,12 @@
   "settings.skipDepthPassHint": "略過在 VR 中得不償失的準備步驟，可提升幀率。預設開啟。如果場景閃爍，請關閉。",
   "settings.shoulderHolsterWidth": "肩部槍套間距",
   "settings.shoulderHolsterWidthHint": "從身體中心到左右肩部槍套的水平距離（0.10 至 0.40 公尺，預設：0.20 公尺）。可在左右兩肩各收納一把雙手武器。",
+  "settings.foveation": "簡化視野邊緣",
+  "settings.foveationHint": "在鏡片模糊的視野邊緣減少細節。可提升 GeForce GTX 16 和 RTX 顯示卡的幀率，對其他顯示卡無影響。預設關閉。",
   "settings.scopeRenderMode": "瞄準鏡 PIP 渲染",
   "settings.scopeRenderModeHint": "控制高倍瞄準鏡是否額外渲染第三視角 3D 場景。「僅熱成像」對一般光學瞄具使用輕量同眼放大並保留原生熱成像獨立畫面，在瞄準時大幅節省 CPU 與 GPU 效能。",
+  "choice.foveationLight": "輕度",
+  "choice.foveationStrong": "強",
   "choice.scopeRenderOn": "完整 PIP（全部瞄具）",
   "choice.scopeRenderThermalOnly": "僅熱成像（節省 CPU）",
   "choice.scopeRenderOff": "關閉（同眼放大）"

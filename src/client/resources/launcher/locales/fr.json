@@ -398,8 +398,12 @@
   "settings.skipDepthPassHint": "Saute une étape de préparation qui coûte plus qu’elle ne rapporte en VR. Augmente la fluidité ; activé par défaut. Désactivez-le si le décor clignote.",
   "settings.shoulderHolsterWidth": "Écartement des holsters d'épaule",
   "settings.shoulderHolsterWidthHint": "Distance horizontale du centre vers chaque holster d'épaule gauche/droite (0,10 à 0,40 m, défaut : 0,20 m). Permet de ranger une arme à deux mains sur chaque épaule.",
+  "settings.foveation": "Bords de la vue allégés",
+  "settings.foveationHint": "Dessine les bords de la vue avec moins de détails, là où les lentilles sont floues. Augmente la fluidité sur les cartes GeForce GTX 16 et RTX ; aucun effet sur les autres. Désactivé par défaut.",
   "settings.scopeRenderMode": "Rendu PIP des lunettes",
   "settings.scopeRenderModeHint": "Contrôle le rendu d'une troisième vue 3D pour les lunettes. Le mode Thermique uniquement utilise un zoom léger sur l'œil principal pour les lunettes optiques tout en gardant le rendu thermique natif, économisant fortement CPU et GPU à la visée.",
+  "choice.foveationLight": "Léger",
+  "choice.foveationStrong": "Fort",
   "choice.scopeRenderOn": "PIP complet (toutes lunettes)",
   "choice.scopeRenderThermalOnly": "Thermique uniquement (économie CPU)",
   "choice.scopeRenderOff": "Désactivé (zoom même œil)"

@@ -216,6 +216,14 @@
     "description": "settings.skipDepthPassHint"
   },
   {
+    "name": "vr_foveation",
+    "category": "basics",
+    "group": "settings.performance",
+    "label": "settings.foveation",
+    "type": "choice",
+    "description": "settings.foveationHint"
+  },
+  {
     "name": "vr_scopeRenderMode",
     "category": "basics",
     "group": "settings.performance",

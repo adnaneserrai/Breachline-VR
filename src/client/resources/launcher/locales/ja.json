@@ -398,8 +398,12 @@
   "settings.skipDepthPassHint": "VR では効果より負荷が大きい準備処理を省略します。フレームレートが向上します。初期状態は有効です。背景がちらつく場合は無効にしてください。",
   "settings.shoulderHolsterWidth": "ショルダーホルスター間隔",
   "settings.shoulderHolsterWidthHint": "体の中心から左右それぞれの肩ホルスターまでの水平距離（0.10〜0.40 m、初期値: 0.20 m）。両肩に両手武器を1丁ずつ収納できます。",
+  "settings.foveation": "視界の端を軽量化",
+  "settings.foveationHint": "レンズがぼやける視界の端を、少ない細かさで描画します。GeForce GTX 16 / RTX カードでフレームレートが向上します。他のカードには影響しません。初期状態は無効です。",
   "settings.scopeRenderMode": "スコープ PIP 描画",
   "settings.scopeRenderModeHint": "倍率スコープ用に 3 つ目の 3D シーンを描画するかを制御します。「サーマルのみ」にすると通常スコープは低負荷な同一目ズームとなり、サーマル照準のみ独立描画して照準時の CPU/GPU 負荷を大幅に削減します。",
+  "choice.foveationLight": "弱",
+  "choice.foveationStrong": "強",
   "choice.scopeRenderOn": "フル PIP（全スコープ）",
   "choice.scopeRenderThermalOnly": "サーマルのみ（CPU 節約）",
   "choice.scopeRenderOff": "オフ（同一目ズーム）"

@@ -398,8 +398,12 @@
   "settings.skipDepthPassHint": "Omite un paso previo que en VR cuesta más de lo que ahorra. Aumenta la fluidez; activado por defecto. Desactívalo si el escenario parpadea.",
   "settings.shoulderHolsterWidth": "Separación de fundas de hombro",
   "settings.shoulderHolsterWidthHint": "Distancia horizontal desde el centro hasta cada funda de hombro izquierda/derecha (0,10 a 0,40 m, por defecto: 0,20 m). Permite guardar un arma a dos manos en cada hombro.",
+  "settings.foveation": "Bordes de la vista aligerados",
+  "settings.foveationHint": "Dibuja los bordes de la vista con menos detalle, donde las lentes se ven borrosas. Aumenta la fluidez en tarjetas GeForce GTX 16 y RTX; no afecta a las demás. Desactivado por defecto.",
   "settings.scopeRenderMode": "Renderizado PIP de miras",
   "settings.scopeRenderModeHint": "Controla si las miras con aumento renderizan una tercera vista 3D. «Solo térmicas» usa un zoom ligero en el mismo ojo para miras ópticas y conserva la vista térmica nativa, ahorrando mucha CPU y GPU al apuntar.",
+  "choice.foveationLight": "Ligero",
+  "choice.foveationStrong": "Fuerte",
   "choice.scopeRenderOn": "PIP completo (todas las miras)",
   "choice.scopeRenderThermalOnly": "Solo térmicas (ahorra CPU)",
   "choice.scopeRenderOff": "Desactivado (zoom mismo ojo)"

@@ -398,8 +398,12 @@
   "settings.skipDepthPassHint": "VR에서 절약보다 비용이 더 큰 준비 단계를 건너뜁니다. 프레임 속도가 향상되며 기본적으로 켜져 있습니다. 배경이 깜박이면 끄세요.",
   "settings.shoulderHolsterWidth": "어깨 홀스터 간격",
   "settings.shoulderHolsterWidthHint": "몸 중앙에서 좌우 어깨 홀스터까지의 수평 거리(0.10~0.40 m, 기본값: 0.20 m)입니다. 양쪽 어깨에 각각 양손 무기를 1정씩 보관할 수 있습니다.",
+  "settings.foveation": "시야 가장자리 간소화",
+  "settings.foveationHint": "렌즈가 흐릿한 시야 가장자리를 더 낮은 세밀도로 그립니다. GeForce GTX 16 및 RTX 카드에서 프레임 속도가 향상되며 다른 카드에는 영향이 없습니다. 기본적으로 꺼져 있습니다.",
   "settings.scopeRenderMode": "조준경 PIP 렌더링",
   "settings.scopeRenderModeHint": "배율 조준경에 3번째 3D 장면을 추가 렌더링할지 제어합니다. '열화상 전용'은 일반 조준경에 가벼운 단안 줌을 사용하고 열화상 조준경만 독립 렌더링하여 조준 시 CPU/GPU 부하를 크게 줄입니다.",
+  "choice.foveationLight": "약하게",
+  "choice.foveationStrong": "강하게",
   "choice.scopeRenderOn": "전체 PIP (모든 조준경)",
   "choice.scopeRenderThermalOnly": "열화상 전용 (CPU 절약)",
   "choice.scopeRenderOff": "끄기 (단안 확대)"

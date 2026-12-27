@@ -478,7 +478,7 @@ test("performance render scale, CAS sharpening, and hidden area mesh sit at the 
   const performance = basics.filter((field) => field.group === "settings.performance");
   assert.deepEqual(
     performance.map((field) => field.name),
-    ["vr_renderScale", "vr_dlss", "vr_dlssFast", "vr_fsr3", "vr_sharpening", "vr_hiddenAreaMesh", "vr_skipDepthPass", "vr_scopeRenderMode"],
+    ["vr_renderScale", "vr_dlss", "vr_dlssFast", "vr_fsr3", "vr_sharpening", "vr_hiddenAreaMesh", "vr_skipDepthPass", "vr_foveation", "vr_scopeRenderMode"],
   );
   assert.equal(performance[0].type, "number");
   assert.equal(performance[0].unit, "unit.percent");
@@ -490,6 +490,7 @@ test("performance render scale, CAS sharpening, and hidden area mesh sit at the 
   assert.equal(performance[5].type, "toggle");
   assert.equal(performance[6].type, "toggle");
   assert.equal(performance[7].type, "choice");
+  assert.equal(performance[8].type, "choice");
   for (const catalog of Object.values(catalogs)) {
     for (const key of [
       "settings.performance",
@@ -507,6 +508,10 @@ test("performance render scale, CAS sharpening, and hidden area mesh sit at the 
       "settings.hiddenAreaMeshHint",
       "settings.skipDepthPass",
       "settings.skipDepthPassHint",
+      "settings.foveation",
+      "settings.foveationHint",
+      "choice.foveationLight",
+      "choice.foveationStrong",
     ]) {
       assert.ok(catalog[key]?.length, key);
     }
