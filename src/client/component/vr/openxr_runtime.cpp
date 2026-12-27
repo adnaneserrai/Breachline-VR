@@ -28,6 +28,7 @@
 #include "eye_dlss_upscaler.hpp"
 #include "eye_fsr3_upscaler.hpp"
 #include "foveation.hpp"
+#include "gpu_load.hpp"
 #include "hidden_area_mask.hpp"
 
 #include <d3d11_4.h>
@@ -2009,6 +2010,7 @@ namespace vr::openxr
 		                 const std::uint8_t eye_mask = 0x3u)
 		{
 			bool any_newly_drawn{};
+			gpu_load::mark(graphics_.context.Get(), gpu_load::point::submit_begin);
 			for (unsigned eye = 0; eye < 2; ++eye)
 			{
 				if ((eye_mask & (1u << eye)) == 0)
@@ -2041,6 +2043,7 @@ namespace vr::openxr
 			if (any_newly_drawn)
 			{
 				const auto queue = d3d11::acquire_gpu_queue_interop();
+				gpu_load::mark(graphics_.context.Get(), gpu_load::point::submit_end);
 				graphics_.context->Flush();
 			}
 			for (unsigned eye = 0; eye < 2; ++eye)
