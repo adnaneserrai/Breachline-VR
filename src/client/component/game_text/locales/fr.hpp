@@ -29,7 +29,7 @@ namespace game_text::locales
 		{key::weapon_quick_loading,u8"Rechargement rapide"},
 		{key::ending_knife_pull,u8"Maintenez le <em>bouton de prise</em>, saisissez le <em>couteau dans votre poitrine</em> et retirez-le"},
 		{key::help_climb,u8"Gardez la <em>gâchette</em> appuyée et plantez un piolet dans la glace\nNe relâchez pas, puis faites pareil avec <em>l’autre main</em>"},
-		{key::help_reload,u8"Retirez le <em>chargeur vide</em>\nPrenez-en un à la <em>taille</em> avec le <em>bouton de prise</em>, puis insérez-le"},
+		{key::help_reload,u8"Retirez le <em>chargeur</em>\nPrenez-en un à la <em>taille</em> avec le <em>bouton de prise</em>, puis insérez-le"},
 		{key::cinematic_skip,u8"Maintenez la <em>gâchette</em> ou <em>Entrée</em> pour passer"},
 		{key::signal_flare,u8"Sortez la fusée de l’<em>emplacement d’équipement</em> et retirez le <em>capuchon</em> pour l’allumer"},
 		{key::c4_draw,u8"Maintenez le <em>bouton de prise</em> à l’<em>emplacement abdominal</em> pour sortir le détonateur C4"},

@@ -29,7 +29,7 @@ namespace game_text::locales
 		{key::weapon_quick_loading,u8"Recarga rápida"},
 		{key::ending_knife_pull,u8"Mantén <em>agarre</em>, sujeta el <em>cuchillo en tu pecho</em> y sácalo"},
 		{key::help_climb,u8"Mantén el <em>gatillo</em> y clava un piolet en el hielo\nNo lo sueltes y haz lo mismo con la <em>otra mano</em>"},
-		{key::help_reload,u8"Saca el <em>cargador vacío</em>\nToma otro de la <em>cintura</em> con <em>agarre</em> e introdúcelo"},
+		{key::help_reload,u8"Saca el <em>cargador</em>\nToma otro de la <em>cintura</em> con <em>agarre</em> e introdúcelo"},
 		{key::cinematic_skip,u8"Mantén <em>gatillo</em> o <em>Intro</em> para saltar"},
 		{key::signal_flare,u8"Saca la bengala del <em>espacio de equipo</em> y quita la <em>tapa</em> para encenderla"},
 		{key::c4_draw,u8"Mantén <em>agarre</em> en el <em>espacio del abdomen</em> para sacar el detonador de C4"},

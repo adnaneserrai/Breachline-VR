@@ -17,17 +17,19 @@ namespace vr::gameplay::help_hints
 		std::uint64_t now_ms{};
 		bool climbing{}; // Ice climb, including the scripted swing before it.
 		unsigned latched{}; // Bit per hand whose pick holds the ice.
-		bool empty{}; // Held weapon has no round left, but the reserve has some.
+		bool empty{}; // Held weapon needs a reload, and the reserve has rounds.
 		std::uint64_t weapon{}; // The empty weapon, otherwise a loaded one.
 		bool gap{}; // Waiting for the running jump after the first ice wall.
+		bool lesson{}; // Training camp: teach the reload instead of waiting for trouble.
 	};
 
 	class policy
 	{
 	public:
 		// Enough correct gestures to show that the instruction is understood.
-		static constexpr int climb_steps = 4, reloads = 3;
+		static constexpr int climb_steps = 4, reloads = 3, lesson_reloads = 2;
 		static constexpr std::uint64_t reload_delay_ms = 3000, reload_visible_ms = 12000;
+		static constexpr std::uint64_t lesson_delay_ms = 300, lesson_visible_ms = 30000, lesson_rest_ms = 15000;
 		// Long enough to read, then a rest: the player also walks and talks here.
 		static constexpr std::uint64_t gap_delay_ms = 2000, gap_visible_ms = 12000, gap_rest_ms = 8000;
 		// A pause or a menu stops the updates, and must not use up the time.
@@ -64,6 +66,11 @@ namespace vr::gameplay::help_hints
 			waited_ = value.empty && empty_ && value.weapon == weapon_ ? waited_ + step : 0;
 			empty_ = value.empty;
 			weapon_ = value.weapon;
+			// The lesson returns until the weapon is loaded, but leaves room for the
+			// other instructions of the camp.
+			if (value.lesson)
+				return empty_ && loaded_ < lesson_reloads && waited_ >= lesson_delay_ms &&
+					(waited_ - lesson_delay_ms) % (lesson_visible_ms + lesson_rest_ms) < lesson_visible_ms ? hint::reload : hint::none;
 			return empty_ && loaded_ < reloads && waited_ >= reload_delay_ms &&
 				waited_ < reload_delay_ms + reload_visible_ms ? hint::reload : hint::none;
 		}
@@ -75,6 +82,12 @@ namespace vr::gameplay::help_hints
 		std::uint64_t last_ms_{}, waited_{}, gap_waited_{}, weapon_{};
 	};
 
+	// In the training camp, a third of the magazine fired is reason enough to
+	// practise. The player rarely empties one there.
+	constexpr bool needs_reload(int loaded, int capacity, int reserve, bool lesson) noexcept
+	{
+		return reserve > 0 && (loaded == 0 || (lesson && loaded > 0 && capacity >= 6 && loaded * 3 <= capacity * 2));
+	}
 	// Two complete instructions, one under the other.
 	inline game_text::runs stacked(game_text::runs first, const game_text::runs& second)
 	{

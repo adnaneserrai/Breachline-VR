@@ -29,7 +29,7 @@ namespace game_text::locales
 		{key::weapon_quick_loading,u8"Szybkie ładowanie"},
 		{key::ending_knife_pull,u8"Przytrzymaj <em>chwyt</em>, złap <em>nóż w piersi</em> i wyciągnij go"},
 		{key::help_climb,u8"Przytrzymaj <em>spust</em> i wbij czekan w lód\nNie puszczaj i zrób to samo <em>drugą ręką</em>"},
-		{key::help_reload,u8"Wyjmij <em>pusty magazynek</em>\nWeź nowy przy <em>pasie</em>, trzymając <em>chwyt</em>, i włóż go"},
+		{key::help_reload,u8"Wyjmij <em>magazynek</em>\nWeź nowy przy <em>pasie</em>, trzymając <em>chwyt</em>, i włóż go"},
 		{key::cinematic_skip,u8"Przytrzymaj <em>spust</em> lub <em>Enter</em>, aby pominąć"},
 		{key::signal_flare,u8"Wyjmij flarę ze <em>slotu wyposażenia</em> i zdejmij <em>nasadkę</em>, aby ją zapalić"},
 		{key::c4_draw,u8"Przytrzymaj <em>chwyt</em> przy <em>slocie na brzuchu</em>, aby wyjąć detonator C4"},

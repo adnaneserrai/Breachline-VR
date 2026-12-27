@@ -50,12 +50,12 @@ namespace vr::gameplay::gesture_demo
 			training = map && map->current.string && std::string_view(map->current.string) == "trainer";
 			allowed = enabled && enabled->current.enabled && game::CL_IsCgameInitialized() && !*game::keyCatchers;
 		}
-		void request(gesture value, bool from_mission) noexcept
+		void request(gesture value, bool from_mission, bool first = false) noexcept
 		{
 			if (value != gesture::none) asked |= 1u << unsigned(value);
 			if (!alive || !allowed || value == gesture::none || !engine_stereo_bridge::is_active()) return;
 			const std::lock_guard lock(mutex);
-			stage_director.request(value, from_mission && !training, GetTickCount64());
+			stage_director.request(value, from_mission && !training, GetTickCount64(), first);
 		}
 
 		struct eye_pair
@@ -144,6 +144,7 @@ namespace vr::gameplay::gesture_demo
 		request(demonstration(message), from_mission);
 	}
 	void leap_shown() noexcept { request(gesture::leap, false); }
+	void reload_shown(bool first) noexcept { request(gesture::reload, false, first); }
 
 	class component final : public component_interface
 	{

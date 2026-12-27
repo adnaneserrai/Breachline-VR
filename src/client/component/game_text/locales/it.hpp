@@ -29,7 +29,7 @@ namespace game_text::locales
 		{key::weapon_quick_loading,u8"Ricarica rapida in corso"},
 		{key::ending_knife_pull,u8"Tieni premuta la <em>presa</em>, afferra il <em>coltello nel petto</em> ed estrailo"},
 		{key::help_climb,u8"Tieni premuto il <em>grilletto</em> e pianta una piccozza nel ghiaccio\nNon rilasciarlo, poi fai lo stesso con l’<em>altra mano</em>"},
-		{key::help_reload,u8"Estrai il <em>caricatore vuoto</em>\nPrendine uno alla <em>vita</em> con la <em>presa</em>, poi inseriscilo"},
+		{key::help_reload,u8"Estrai il <em>caricatore</em>\nPrendine uno alla <em>vita</em> con la <em>presa</em>, poi inseriscilo"},
 		{key::cinematic_skip,u8"Tieni premuto il <em>grilletto</em> o <em>Invio</em> per saltare"},
 		{key::signal_flare,u8"Prendi il bengala dallo <em>slot equipaggiamento</em> e rimuovi il <em>tappo</em> per accenderlo"},
 		{key::c4_draw,u8"Tieni premuta la <em>presa</em> presso lo <em>slot addominale</em> per estrarre il detonatore C4"},

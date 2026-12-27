@@ -8,4 +8,6 @@ namespace vr::gameplay::gesture_demo
 	void instruction_shown(game_text::key message, bool from_mission) noexcept;
 	// The Cliffhanger gap needs two gestures in a row, so it has its own scene.
 	void leap_shown() noexcept;
+	// In the training camp the reload comes `first`, before other gestures.
+	void reload_shown(bool first) noexcept;
 }

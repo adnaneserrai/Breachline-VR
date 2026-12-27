@@ -53,6 +53,27 @@ int main()
 	}
 	check(play(4000, true, 1) == hint::none, "an experienced player is left alone");
 
+	policy lesson;
+	now = 100;
+	const auto teach = [&](std::uint64_t time, bool empty)
+	{
+		auto shown = hint::none;
+		for (const auto end = now + time; now < end;)
+			shown = lesson.update({.now_ms = now += 100, .empty = empty, .weapon = 1, .lesson = true});
+		return shown;
+	};
+	check(teach(2000, false) == hint::none, "the training camp waits for the first shots");
+	check(teach(1000, true) == hint::reload, "the training camp teaches the reload at once");
+	check(teach(35000, true) == hint::none, "the lesson leaves room for other instructions");
+	check(teach(12000, true) == hint::reload, "the lesson returns until the weapon is loaded");
+	check(teach(1000, false) == hint::none, "the lesson leaves with the reload");
+	check(teach(1000, true) == hint::reload, "the lesson is repeated once");
+	teach(1000, false);
+	check(teach(5000, true) == hint::none, "a player who has learned it is left alone");
+	check(needs_reload(20, 30, 90, true) && !needs_reload(21, 30, 90, true) && !needs_reload(20, 30, 90, false) &&
+		needs_reload(0, 30, 90, false) && !needs_reload(0, 30, 0, true) && !needs_reload(-1, 30, 90, true),
+		"only the training camp teaches the reload before the magazine is empty");
+
 	policy gap;
 	now = 100;
 	const auto wait = [&](std::uint64_t time, bool waiting)
@@ -152,6 +173,17 @@ int main()
 	check(shown.value == gesture::none, "a mission does not repeat the hands forever");
 	watch(1000, gesture::grab, false);
 	check(shown.value == gesture::grab, "the training camp always shows the hands");
+
+	for (int i = 0; i < 200; ++i)
+	{
+		now += 10;
+		director.request(gesture::fire, false, now);
+		director.request(gesture::reload, false, now, true);
+		shown = director.update(now);
+	}
+	check(shown.value == gesture::reload && shown.opacity == 1, "the reload lesson takes the place of another gesture");
+	watch(2000, gesture::fire, false);
+	check(shown.value == gesture::fire, "the other gesture comes back after the lesson");
 
 	{
 		demo::placement place;

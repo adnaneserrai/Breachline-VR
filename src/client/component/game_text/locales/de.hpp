@@ -29,7 +29,7 @@ namespace game_text::locales
 		{key::weapon_quick_loading,u8"Schnellladen"},
 		{key::ending_knife_pull,u8"<em>Greiftaste</em> halten, das <em>Messer in der Brust</em> greifen und herausziehen"},
 		{key::help_climb,u8"Halten Sie den <em>Abzug</em> und schlagen Sie einen Eispickel ins Eis\nWeiter halten, dann dasselbe mit der <em>anderen Hand</em>"},
-		{key::help_reload,u8"Ziehen Sie das <em>leere Magazin</em> heraus\nNehmen Sie ein neues an der <em>Hüfte</em> mit der <em>Greiftaste</em> und setzen Sie es ein"},
+		{key::help_reload,u8"Ziehen Sie das <em>Magazin</em> heraus\nNehmen Sie ein neues an der <em>Hüfte</em> mit der <em>Greiftaste</em> und setzen Sie es ein"},
 		{key::cinematic_skip,u8"<em>Abzug</em> oder <em>Enter</em> zum Überspringen halten"},
 		{key::signal_flare,u8"Leuchtfackel vom <em>Ausrüstungsplatz</em> nehmen und zum Zünden die <em>Kappe</em> abziehen"},
 		{key::c4_draw,u8"Am <em>Bauchausrüstungsplatz</em> die <em>Greiftaste</em> halten, um den C4-Zünder zu ziehen"},

@@ -54,17 +54,22 @@ namespace vr::gameplay::gesture_demo
 		// gesture for a while, then leave the player with the text.
 		static constexpr std::uint64_t mission_budget_ms = 20000;
 
-		void request(gesture value, bool limited, std::uint64_t now) noexcept
+		// A gesture asked for with `first` takes the stage from the others.
+		void request(gesture value, bool limited, std::uint64_t now, bool first = false) noexcept
 		{
 			if (value == gesture::none || std::size_t(value) >= gesture_count) return;
 			auto& entry = asked_[std::size_t(value)];
-			entry = {now, true, limited};
+			entry = {now, true, limited, first};
 		}
 		playback update(std::uint64_t now) noexcept
 		{
 			const auto step = now > last_ ? std::min<std::uint64_t>(now - last_, 100) : 0;
 			last_ = now;
-			if (!wanted(current_, now))
+			bool first = false;
+			for (std::size_t i = 1; i < gesture_count; ++i) first |= asked_[i].first && wanted(gesture(i), now);
+			const auto allowed = [&](gesture value)
+			{ return wanted(value, now) && (!first || asked_[std::size_t(value)].first); };
+			if (!allowed(current_))
 			{
 				// Finish the fade before another gesture takes the stage.
 				opacity_ = std::max(0.f, opacity_ - float(step) / fade_ms);
@@ -72,7 +77,7 @@ namespace vr::gameplay::gesture_demo
 				{
 					current_ = gesture::none;
 					for (std::size_t i = 1; i < gesture_count; ++i)
-						if (wanted(gesture(i), now) && (current_ == gesture::none ||
+						if (allowed(gesture(i)) && (current_ == gesture::none ||
 							asked_[i].at > asked_[std::size_t(current_)].at)) current_ = gesture(i);
 					elapsed_ = 0;
 				}
@@ -87,7 +92,7 @@ namespace vr::gameplay::gesture_demo
 			return {current_, double(elapsed_) * .001, current_ == gesture::none ? 0.f : opacity_};
 		}
 	private:
-		struct entry { std::uint64_t at{}; bool ever{}, limited{}; };
+		struct entry { std::uint64_t at{}; bool ever{}, limited{}, first{}; };
 		bool wanted(gesture value, std::uint64_t now) const noexcept
 		{
 			const auto& e = asked_[std::size_t(value)];

@@ -29,7 +29,7 @@ namespace game_text::locales
 		{key::weapon_quick_loading,u8"クイックリロード中"},
 		{key::ending_knife_pull,u8"<em>グリップ</em>を押し続けて<em>胸のナイフ</em>をつかみ、引き抜く"},
 		{key::help_climb,u8"<em>トリガー</em>を押したまま、ピッケルを氷に打ち込む\n離さずに、<em>反対の手</em>でも同じ操作をする"},
-		{key::help_reload,u8"<em>空のマガジン</em>を抜く\n<em>腰</em>で<em>グリップ</em>を押して新しいマガジンを取り、差し込む"},
+		{key::help_reload,u8"<em>マガジン</em>を抜く\n<em>腰</em>で<em>グリップ</em>を押して新しいマガジンを取り、差し込む"},
 		{key::cinematic_skip,u8"<em>トリガー</em>または <em>Enter</em> を長押ししてスキップ"},
 		{key::signal_flare,u8"<em>装備スロット</em>から発炎筒を取り、<em>キャップ</em>を外して点火"},
 		{key::c4_draw,u8"<em>腹部の装備スロット</em>で<em>グリップ</em>を押し続け、C4 起爆装置を取り出す"},

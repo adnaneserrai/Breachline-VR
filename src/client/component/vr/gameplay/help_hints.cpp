@@ -31,11 +31,13 @@ namespace vr::gameplay::help_hints
 			out.climbing = climb.stage == phase::authored_entry || climb.stage == phase::climbing;
 			if (climb.stage == phase::climbing) out.latched = climb.latched;
 			out.gap = equipment::special::cliffhanger::latest().gap;
+			const auto* map = game::Dvar_FindVar("mapname");
+			out.lesson = map && map->current.string && std::string_view(map->current.string) == "trainer";
 			for (const auto& source : weapon_hud::source_owners())
 				if (source.owner.weapon && source.definition && source.channel == weapon_hud::feed::primary &&
 					!source.disposable && !source.quick_loading)
 				{
-					const bool empty = source.loaded == 0 && source.reserve > 0;
+					const bool empty = needs_reload(source.loaded, source.capacity, source.reserve, out.lesson);
 					if (!empty && (out.empty || source.loaded <= 0)) continue;
 					out.empty = empty;
 					out.weapon = source.owner.weapon;
@@ -43,10 +45,10 @@ namespace vr::gameplay::help_hints
 			return out;
 		}
 
-		bool magazine_reload()
+		bool magazine_reload(std::uint64_t weapon)
 		{
 			for (const auto& source : weapon_hud::source_owners())
-				if (source.owner.weapon && source.loaded == 0 && source.channel == weapon_hud::feed::primary)
+				if (source.owner.weapon && source.owner.weapon == weapon && source.channel == weapon_hud::feed::primary)
 				{
 					const auto reload = weapons::physical_reload::current(source.owner.id());
 					if (reload.active && !reload.fault && reload.definition && !reload.definition->ammunition.belt_fed)
@@ -93,7 +95,8 @@ namespace vr::gameplay::help_hints
 		{
 			if (!enabled || !enabled->current.enabled || !presentation_options::show_hud() ||
 				!game::CL_IsCgameInitialized() || !engine_stereo_bridge::is_active() || *game::keyCatchers) return;
-			const auto current = state.update(observe());
+			const auto now = observe();
+			const auto current = state.update(now);
 			if (current == hint::none) return;
 			const auto id = current == hint::climb ? game_text::key::help_climb :
 				current == hint::leap ? game_text::key::trainer_sprint : game_text::key::help_reload;
@@ -105,7 +108,8 @@ namespace vr::gameplay::help_hints
 				gesture_demo::leap_shown();
 			}
 			// The hands change a magazine, so a shell or a belt keeps the text only.
-			else if (current == hint::climb || magazine_reload()) gesture_demo::instruction_shown(id, false);
+			else if (current == hint::climb) gesture_demo::instruction_shown(id, false);
+			else if (magazine_reload(now.weapon)) gesture_demo::reload_shown(now.lesson);
 			const auto* placement = game::ScrPlace_GetViewPlacement();
 			auto* font = game::R_RegisterFont("fonts/defaultBold.otf", 27);
 			if (!message || !placement || !font) return;

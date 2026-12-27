@@ -29,7 +29,7 @@ namespace game_text::locales
 		{key::weapon_quick_loading,u8"빠른 장전 중"},
 		{key::ending_knife_pull,u8"<em>그립</em>을 누른 채 <em>가슴의 칼</em>을 잡고 뽑기"},
 		{key::help_climb,u8"<em>트리거</em>를 누른 채 피켈로 얼음을 찍으세요\n놓지 말고 <em>다른 손</em>으로도 똑같이 하세요"},
-		{key::help_reload,u8"<em>빈 탄창</em>을 빼세요\n<em>허리</em>에서 <em>그립</em>으로 새 탄창을 잡아 끼우세요"},
+		{key::help_reload,u8"<em>탄창</em>을 빼세요\n<em>허리</em>에서 <em>그립</em>으로 새 탄창을 잡아 끼우세요"},
 		{key::cinematic_skip,u8"<em>트리거</em> 또는 <em>Enter</em>를 길게 눌러 건너뛰기"},
 		{key::signal_flare,u8"<em>장비 슬롯</em>에서 신호탄을 꺼내 <em>뚜껑</em>을 벗겨 점화"},
 		{key::c4_draw,u8"<em>복부 장비 슬롯</em>에서 <em>그립</em>을 길게 눌러 C4 기폭 장치 꺼내기"},
