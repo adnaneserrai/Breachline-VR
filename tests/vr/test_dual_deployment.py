@@ -16,7 +16,8 @@ class DeploymentTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        # Windows can return a short 8.3 path here; the tool works with full paths.
+        self.root = Path(self.temp.name).resolve()
         self.build, self.game, self.backup = [self.root / name for name in ('build', 'game', 'backup')]
         self.game.mkdir()
         self.old, self.new = {}, {}
