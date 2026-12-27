@@ -8,6 +8,7 @@
 - Animated hands show the gesture beside its instruction: ice picks, the running jump in Cliffhanger, reloading, grenades, knife, ropes, goggles and thumb sticks. They hold your controllers, and the button to press lights up. They stay in place, so you can look at them from every side. They play in the training camp and at the first need in a mission. The gesture help switch turns them off.
 - The game window on the PC shows the smooth DLSS or FSR picture too.
 - FSR has a switch in the launcher, and keeps subtitles and on-screen text sharp like DLSS does.
+- The launcher has a "Support the mod" button for optional tips. They unlock nothing.
 
 ## 1.0.0
 

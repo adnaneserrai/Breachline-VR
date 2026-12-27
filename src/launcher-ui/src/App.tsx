@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Heart } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -674,6 +674,22 @@ function Launcher({ data }: { data: Bootstrap }) {
             </button>
           ))}
         </nav>
+      )}
+      {!guide && (
+        <button
+          type="button"
+          className="rail-support"
+          onClick={() =>
+            void bridge!
+              .request("links.open", { id: "support" })
+              .catch((error) =>
+                setNotice({ key: errorKey(error), error: true }),
+              )
+          }
+        >
+          <Heart size={16} />
+          {t("about.support")}
+        </button>
       )}
       </Rail>
       <div className="stage">

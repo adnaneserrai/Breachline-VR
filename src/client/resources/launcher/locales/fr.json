@@ -172,6 +172,7 @@
   "about.stage": "Version {version}",
   "about.github": "Breachline VR sur GitHub",
   "about.notices": "Licence et mentions",
+  "about.support": "Soutenir le mod",
   "about.legal": "Breachline VR est un logiciel libre sous licence GNU GPL 3.0, fourni sans aucune garantie. Le fichier NOTICE contient les mentions de droit d’auteur.",
   "about.developers": "Développeurs",
   "about.upstream": "Contributeurs du projet d'origine",

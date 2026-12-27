@@ -65,6 +65,10 @@ Experimental. Only part of the campaign has been played on this version. Back up
 
 The [technical notes](docs/porting-1279292.md) explain the game version, the frame pacer and how to port a newer release.
 
+## Support the mod
+
+Breachline VR is free. If you enjoy it, you can [leave a tip](https://ko-fi.com/breachline_vr). It is optional and unlocks nothing: everyone gets the same mod.
+
 ## License
 
 Made by [Adnane Serrai](https://github.com/adnaneserrai) and released under the [GPL-3.0](LICENSE). See [NOTICE](NOTICE) and the [third-party notices](THIRD_PARTY_NOTICES.md).
