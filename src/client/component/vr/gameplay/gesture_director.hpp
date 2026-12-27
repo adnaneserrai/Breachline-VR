@@ -6,7 +6,7 @@
 // they are drawn; nothing here reads the engine.
 namespace vr::gameplay::gesture_demo
 {
-	inline constexpr std::size_t gesture_count = std::size_t(gesture::reload_button) + 1;
+	inline constexpr std::size_t gesture_count = std::size_t(gesture::count);
 
 	// Instructions without a clear hand movement keep their text only.
 	constexpr gesture demonstration(game_text::key message) noexcept
@@ -36,6 +36,19 @@ namespace vr::gameplay::gesture_demo
 		case mine_prone: return gesture::prone;
 		case trainer_fire:
 		case trainer_hip_fire: return gesture::fire;
+		case designator_target:
+		case c4_detonate: return gesture::fire;
+		case designator_draw:
+		case c4_draw:
+		case claymore_place: return gesture::belly;
+		case breach_place:
+		case dsm_connect:
+		case dsm_recover:
+		case briefcase_pickup:
+		case notebook_pickup: return gesture::use;
+		case signal_flare: return gesture::flare;
+		case trainer_sidearm:
+		case trainer_primary: return gesture::stow;
 		default: return gesture::none;
 		}
 	}

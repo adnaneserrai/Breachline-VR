@@ -1,243 +1,10 @@
 #pragma once
-#include "gesture_models.hpp"
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <cstddef>
-#include <cstdint>
-#include <span>
+#include "gesture_figure.hpp"
+#include "weapon_demo.hpp"
 
-// Hands holding the player's controllers, to show a gesture beside its written
-// instruction. This file knows nothing about the engine: it turns a gesture and
-// a time into models and capsules, in meters, in a frame with x forward, y left
-// and z up.
+// The scenes of the gesture help, and where they stand in front of the player.
 namespace vr::gameplay::gesture_demo
 {
-	enum class gesture
-	{
-		none, climb, leap, reload, grenade, knife, grab, squeeze,
-		goggles_down, goggles_up, sprint, jump, crouch, stand, prone, fire,
-		reload_button
-	};
-	enum class paint : std::uint8_t { body, hand, object, controller, active };
-	// Layers are drawn in order, each over the previous one. A hand shares the
-	// depth of its controller, so the fingers wrap around it.
-	enum class layer : std::uint8_t { body, object, controller, hand, count };
-	struct capsule
-	{
-		vec a{}, b{};
-		float start_radius{}, end_radius{};
-		paint color{};
-		layer stage{};
-	};
-	struct model
-	{
-		mesh shape{};
-		paint color{};
-		layer stage{};
-		float glow{}; // 1 is a pressed button.
-		std::uint16_t first_bone{}, bones{};
-	};
-	struct figure
-	{
-		static constexpr std::size_t capsule_capacity = 32, model_capacity = 48, bone_capacity = 160;
-		std::array<capsule, capsule_capacity> capsules{};
-		std::array<model, model_capacity> models{};
-		std::array<affine, bone_capacity> bones{};
-		std::size_t capsule_count{}, model_count{}, bone_count{};
-		void add(vec a, vec b, float start_radius, float end_radius, paint color, layer stage) noexcept
-		{
-			if (capsule_count < capsule_capacity) capsules[capsule_count++] = {a, b, start_radius, end_radius, color, stage};
-		}
-		void add(mesh shape, paint color, layer stage, float glow, std::span<const affine> transforms) noexcept
-		{
-			if (model_count == model_capacity || bone_count + transforms.size() > bone_capacity) return;
-			models[model_count++] = {shape, color, stage, glow, std::uint16_t(bone_count), std::uint16_t(transforms.size())};
-			std::copy(transforms.begin(), transforms.end(), bones.begin() + bone_count);
-			bone_count += transforms.size();
-		}
-		void add(mesh shape, paint color, layer stage, float glow, const anchor& at) noexcept
-		{
-			const auto transform = to_affine(at);
-			add(shape, color, stage, glow, {&transform, 1});
-		}
-	};
-
-	inline constexpr float degree = .01745329252f;
-	inline quat pitch_up(float degrees) noexcept
-	{ return {0, -std::sin(degrees * degree * .5f), 0, std::cos(degrees * degree * .5f)}; }
-	inline quat yaw_left(float degrees) noexcept
-	{ return {0, 0, std::sin(degrees * degree * .5f), std::cos(degrees * degree * .5f)}; }
-	inline quat roll_right(float degrees) noexcept
-	{ return {std::sin(degrees * degree * .5f), 0, 0, std::cos(degrees * degree * .5f)}; }
-
-	inline float ease(float t) noexcept
-	{
-		t = std::clamp(t, 0.f, 1.f);
-		return t * t * (3 - 2 * t);
-	}
-	inline float ramp(float t, float from, float to) noexcept { return ease((t - from) / (to - from)); }
-	inline vec mix(vec a, vec b, float t) noexcept
-	{ return spatial_math::add(spatial_math::scale(a, 1 - t), spatial_math::scale(b, t)); }
-
-	// A pose at a moment of the loop. Angles are degrees.
-	struct key
-	{
-		float at{};
-		vec position{};
-		float pitch{}, yaw{}, roll{};
-	};
-	inline anchor sample(std::span<const key> keys, float t) noexcept
-	{
-		const auto pose = [](const key& a, const key& b, float x)
-		{
-			const auto between = [x](float from, float to) { return from + (to - from) * x; };
-			return anchor{mix(a.position, b.position, x),
-				spatial_math::multiply(spatial_math::multiply(yaw_left(between(a.yaw, b.yaw)),
-					pitch_up(between(a.pitch, b.pitch))), roll_right(between(a.roll, b.roll)))};
-		};
-		if (keys.empty()) return {};
-		for (std::size_t i = 1; i < keys.size(); ++i)
-			if (t < keys[i].at) return pose(keys[i - 1], keys[i], ramp(t, keys[i - 1].at, keys[i].at));
-		return pose(keys.back(), keys.back(), 0);
-	}
-
-	inline quat blend(const quat& a, const quat& b, float t) noexcept
-	{
-		const float sign = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -t : t;
-		quat out;
-		for (int i = 0; i < 4; ++i) out[i] = a[i] * (1 - t) + b[i] * sign;
-		return spatial_math::normalize(out);
-	}
-	inline vec mirrored(vec v, bool left) noexcept
-	{
-		if (left) v[1] = -v[1];
-		return v;
-	}
-
-	// What one hand does with its controller. Every value goes from 0 to 1,
-	// except the stick, which goes from -1 (toward the player) to 1.
-	struct input
-	{
-		float trigger{}, grip{}, stick{}, click{}, button{}; // The button is B, or Y on the left.
-		// Marks the control before it is pressed, so the eye finds it.
-		bool shows_trigger{}, shows_grip{}, shows_stick{}, shows_button{};
-	};
-	// Controller models use the WebXR grip space: -y forward, -x left, -z up.
-	inline constexpr affine from_grip_space{{{{0, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, -1, 0}}}};
-	inline constexpr affine across_x{{{{-1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}}}};
-
-	// The skinned right hand, posed on a right controller, in grip space.
-	inline std::array<affine, joint_count> hand_bones(const models& source, const input& state) noexcept
-	{
-		const auto pose = [&](grasp value) -> const models::pose& { return source.poses[std::size_t(value)]; };
-		const auto& hold = pose(grasp::hold);
-		const float amount = state.button > 0 ? state.button : state.click > 0 ? state.click : std::abs(state.stick);
-		const auto& thumb = pose(state.button > 0 ? grasp::button : state.click > 0 ? grasp::click : state.stick < 0 ? grasp::pull : grasp::push);
-		std::array<affine, joint_count> out;
-		for (std::size_t i = 0; i < joint_count; ++i)
-		{
-			auto turn = hold.rotations[i];
-			if (i >= 1 && i < 5) turn = blend(turn, thumb.rotations[i], std::min(1.f, amount));
-			else if (i >= 5 && i < 10) turn = blend(turn, pose(grasp::trigger).rotations[i], state.trigger);
-			else if (i >= 10) turn = blend(pose(grasp::loose).rotations[i], turn, state.grip);
-			const auto local = to_affine({i ? source.joint_offsets[i] : hold.wrist, turn});
-			out[i] = i ? multiply(out[source.parents[i]], local) : local;
-		}
-		for (std::size_t i = 0; i < joint_count; ++i) out[i] = multiply(out[i], source.inverse_bind[i]);
-		return out;
-	}
-	inline void add_controller(figure& out, const models& source, const anchor& grip, bool left, const input& state) noexcept
-	{
-		const auto base = multiply(to_affine(grip), from_grip_space);
-		const auto part = [&](mesh right, const affine& motion, float pressed, bool shown)
-		{
-			const auto shape = left ? mesh(int(right) + int(mesh::left_shell)) : right;
-			const auto transform = multiply(base, motion);
-			out.add(shape, paint::controller, layer::controller, shown ? std::max(.35f, pressed) : 0.f, {&transform, 1});
-		};
-		const auto pressed = [&](mesh right, float amount)
-		{
-			const auto& full = source.meshes[int(right) + (left ? int(mesh::left_shell) : 0)].pressed;
-			return to_affine({spatial_math::scale(full.position, amount), blend({0, 0, 0, 1}, full.rotation, amount)});
-		};
-		part(mesh::right_shell, {}, 0, false);
-		part(mesh::right_lower, {}, 0, false);
-		part(mesh::right_upper, pressed(mesh::right_upper, state.button), state.button, state.shows_button);
-		part(mesh::right_trigger, pressed(mesh::right_trigger, state.trigger), state.trigger, state.shows_trigger);
-		part(mesh::right_grip, pressed(mesh::right_grip, state.grip), state.grip, state.shows_grip);
-		const auto& stick = source.sticks[left];
-		const float tilt = -state.stick * 20 * degree * .5f;
-		const auto motion = spatial_math::compose(spatial_math::compose(stick,
-			{{0, -.002f * state.click, 0}, {std::sin(tilt), 0, 0, std::cos(tilt)}}), spatial_math::inverse(stick));
-		part(mesh::right_stick, to_affine(motion), std::max(std::abs(state.stick), state.click), state.shows_stick);
-
-		auto bones = hand_bones(source, state);
-		const auto space = left ? multiply(base, across_x) : base;
-		for (auto& bone : bones) bone = multiply(space, bone);
-		out.add(mesh::hand, paint::hand, layer::hand, 0, bones);
-	}
-	inline vec wrist_of(const models& source, const anchor& grip, bool left) noexcept
-	{
-		return spatial_math::transform_point(grip, mirrored(transform(from_grip_space, source.poses[0].wrist), left));
-	}
-	// An arrow that points at a control and moves with the press.
-	inline void add_arrow(figure& out, const anchor& grip, vec from, vec to, float size = 1) noexcept
-	{
-		const auto place = [&](vec v) { return spatial_math::transform_point(grip, v); };
-		const auto line = spatial_math::unit(spatial_math::sub(to, from));
-		const auto side = spatial_math::unit(spatial_math::cross(line, std::abs(line[1]) > .8f ? vec{1, 0, 0} : vec{0, 1, 0}));
-		const float radius = .0022f * size * grip.scale;
-		out.add(place(from), place(to), radius, radius, paint::active, layer::controller);
-		for (const float s : {-1.f, 1.f})
-			out.add(place(spatial_math::add(to, spatial_math::add(spatial_math::scale(line, -.010f * size),
-				spatial_math::scale(side, s * .009f * size)))), place(to), radius, radius, paint::active, layer::controller);
-	}
-	// A ring around a control on the face of the controller, in the stick's frame.
-	inline void add_ring(figure& out, const models& source, const anchor& grip, bool left, vec center, float radius,
-		float width) noexcept
-	{
-		constexpr int sides = 12;
-		const auto point = [&](int n)
-		{
-			const float angle = float(n) * 360 / sides * degree;
-			const auto around = spatial_math::add(center, {std::cos(angle) * radius, 0, std::sin(angle) * radius});
-			return spatial_math::transform_point(grip,
-				transform(from_grip_space, spatial_math::transform_point(source.sticks[left], around)));
-		};
-		for (int n = 0; n < sides; ++n) out.add(point(n), point(n + 1), width, width, paint::active, layer::controller);
-	}
-	inline void add_cues(figure& out, const models& source, const anchor& grip, bool left, const input& state) noexcept
-	{
-		if (state.shows_button && state.button > .3f)
-		{
-			// The middle of the button, from its own model.
-			const auto& part = source.meshes[int(left ? mesh::left_upper : mesh::right_upper)];
-			vec middle{};
-			for (std::uint32_t i = 0; i < part.vertices; ++i)
-				middle = spatial_math::add(middle, source.vertices[part.first_vertex + i].position);
-			middle = spatial_math::transform_point(spatial_math::inverse(source.sticks[left]),
-				spatial_math::scale(middle, 1.f / float(part.vertices)));
-			middle[1] += .004f;
-			add_ring(out, source, grip, left, middle, .010f, .0018f * grip.scale);
-		}
-		if (state.shows_trigger)
-		{
-			const float gap = .022f - .010f * state.trigger;
-			add_arrow(out, grip, mirrored({.075f + gap, .012f, .010f}, left), mirrored({.045f + gap, .012f, .018f}, left));
-		}
-		if (state.shows_grip)
-		{
-			const float gap = .024f - .010f * state.grip;
-			add_arrow(out, grip, mirrored({-.001f, .050f + gap, -.016f}, left), mirrored({-.001f, .020f + gap, -.016f}, left));
-		}
-	}
-
-	inline float phase(double seconds, double period) noexcept
-	{
-		if (!std::isfinite(seconds) || seconds < 0) return 0;
-		return float(std::fmod(seconds, period) / period);
-	}
 	inline double period(gesture value) noexcept
 	{
 		switch (value)
@@ -246,26 +13,91 @@ namespace vr::gameplay::gesture_demo
 		case gesture::leap: return 3.6;
 		case gesture::reload:
 		case gesture::reload_button: return 5.0;
-		case gesture::grenade: return 5.0;
+		case gesture::grenade:
+		case gesture::box_insert:
+		case gesture::shell_load:
+		case gesture::break_load:
+		case gesture::cylinder_load:
+		case gesture::rocket_load:
+		case gesture::launcher_load:
+		case gesture::gp25_load:
+		case gesture::module_shell:
+		case gesture::flare:
+		case gesture::stow:
+		case gesture::belly: return 5.0;
 		case gesture::prone: return 3.2;
+		case gesture::cover_open:
+		case gesture::box_remove:
+		case gesture::belt_lay:
+		case gesture::cover_close:
+		case gesture::handle_pull:
+		case gesture::charge:
+		case gesture::launcher_open:
+		case gesture::launcher_close: return 3.6;
+		case gesture::bolt_cycle:
+		case gesture::module_fire:
+		case gesture::gp25_fire: return 4.6;
+		case gesture::pump:
+		case gesture::module_pump:
+		case gesture::lever:
+		case gesture::break_close:
+		case gesture::cylinder_empty:
+		case gesture::cylinder_close: return 3.2;
 		default: return 2.6;
 		}
 	}
-	// Gestures that reach a pocket need the body for scale; the others are shown
-	// in front of the player at life size, ready to copy.
-	inline bool uses_mannequin(gesture value) noexcept
+	// What a scene shows, and from where.
+	enum class scene
 	{
-		return value == gesture::reload || value == gesture::reload_button || value == gesture::grenade || value == gesture::knife ||
-			value == gesture::goggles_down || value == gesture::goggles_up;
+		front, // Controllers in front of the player at life size, ready to copy.
+		mannequin, // Reaches a pocket, so it needs the body for scale.
+		loading, // The same from the other side, where the loading hand is.
+		weapon, // A weapon on its own.
+		weapon_right // The same from the other side.
+	};
+	inline scene scene_of(gesture value) noexcept
+	{
+		switch (value)
+		{
+		case gesture::reload:
+		case gesture::reload_button:
+		case gesture::grenade:
+		case gesture::knife:
+		case gesture::goggles_down:
+		case gesture::goggles_up:
+		case gesture::belly:
+		case gesture::stow: return scene::mannequin;
+		case gesture::box_insert:
+		case gesture::shell_load:
+		case gesture::break_load:
+		case gesture::cylinder_load:
+		case gesture::rocket_load:
+		case gesture::launcher_load:
+		case gesture::gp25_load:
+		case gesture::module_shell: return scene::loading;
+		case gesture::cover_open:
+		case gesture::box_remove:
+		case gesture::belt_lay:
+		case gesture::cover_close:
+		case gesture::handle_pull:
+		case gesture::charge:
+		case gesture::pump:
+		case gesture::lever:
+		case gesture::break_close:
+		case gesture::cylinder_empty:
+		case gesture::cylinder_close:
+		case gesture::module_fire:
+		case gesture::gp25_fire:
+		case gesture::module_pump:
+		case gesture::launcher_open:
+		case gesture::launcher_close: return scene::weapon;
+		case gesture::bolt_cycle: return scene::weapon_right;
+		default: return scene::front;
+		}
 	}
 
 	namespace detail
 	{
-		inline constexpr vec old_grip{.078f, .030f, 0}; // From the wrist of a keyed pose to its fist.
-		inline float pulse(float t, float from, float full, float release, float end) noexcept
-		{
-			return ramp(t, from, full) * (1 - ramp(t, release, end));
-		}
 		inline void climb(figure& out, const models& source, float t) noexcept
 		{
 			// The picks hide the trigger from behind, so a large controller shows it.
@@ -321,57 +153,6 @@ namespace vr::gameplay::gesture_demo
 			stick(out, source, true, {.stick = pulse(t, .04f, .16f, .90f, .98f), .click = pulse(t, .22f, .27f, .36f, .41f),
 				.shows_stick = true}, 2.f, {.60f, .17f, 0});
 			stick(out, source, false, {.click = pulse(t, .58f, .63f, .74f, .79f), .shows_stick = true}, 2.f, {.60f, -.17f, 0});
-		}
-
-		inline void arm(figure& out, vec shoulder, vec wrist, bool left) noexcept
-		{
-			constexpr float upper = .29f, lower = .27f;
-			auto line = spatial_math::sub(wrist, shoulder);
-			const float distance = std::clamp(spatial_math::length(line), .06f, upper + lower - .005f);
-			line = spatial_math::unit(line);
-			const float along = (upper * upper - lower * lower + distance * distance) / (2 * distance);
-			const float bend = std::sqrt(std::max(0.f, upper * upper - along * along));
-			vec pole{-.25f, left ? .45f : -.45f, -1};
-			pole = spatial_math::unit(spatial_math::sub(pole, spatial_math::scale(line, spatial_math::dot(pole, line))));
-			const auto elbow = spatial_math::add(shoulder, spatial_math::add(spatial_math::scale(line, along),
-				spatial_math::scale(pole, bend)));
-			out.add(shoulder, elbow, .050f, .040f, paint::body, layer::body);
-			out.add(elbow, wrist, .040f, .027f, paint::body, layer::body);
-		}
-		inline constexpr vec left_shoulder{-.02f, .19f, -.22f}, right_shoulder{-.02f, -.19f, -.22f};
-		// Turns a keyed wrist into the controller it holds, with a straight forearm.
-		inline anchor held_controller(const anchor& wrist, bool left) noexcept
-		{
-			return {spatial_math::transform_point(wrist, mirrored(old_grip, left)),
-				spatial_math::multiply(wrist.rotation, pitch_up(-28)), 1};
-		}
-		inline void mannequin(figure& out, const models& source, const anchor& right, const input& right_state,
-			const anchor& left, const input& left_state, float pouch = 0, float chest = 0) noexcept
-		{
-			constexpr anchor origin{};
-			out.add(mesh::torso, paint::body, layer::body, 0, origin);
-			out.add(mesh::vest, paint::body, layer::body, chest, origin);
-			out.add(mesh::pouch, paint::body, layer::body, pouch, origin);
-			const auto right_grip = held_controller(right, false), left_grip = held_controller(left, true);
-			arm(out, right_shoulder, wrist_of(source, right_grip, false), false);
-			arm(out, left_shoulder, wrist_of(source, left_grip, true), true);
-			add_controller(out, source, right_grip, false, right_state);
-			add_controller(out, source, left_grip, true, left_state);
-		}
-		// The same controller again, large and beside the mannequin, turned so its
-		// trigger and grip face the player.
-		inline anchor close_up(bool left, float shift = 0) noexcept
-		{
-			return {{.66f + shift, 0, -.56f}, yaw_left(62 + (left ? -72.f : 72.f)), 2.7f};
-		}
-		inline void add_close_up(figure& out, const models& source, bool left, const input& state, float shift = 0) noexcept
-		{
-			auto at = close_up(left, shift);
-			// A button is on the face, so show it the way the player sees the controller.
-			if (state.shows_button)
-				at.rotation = spatial_math::multiply(yaw_left(62 + (left ? -12.f : 12.f)), pitch_up(34));
-			add_controller(out, source, at, left, state);
-			add_cues(out, source, at, left, state);
 		}
 
 		// Some weapons drop the magazine at the press of a button. From the others
@@ -486,7 +267,67 @@ namespace vr::gameplay::gesture_demo
 		{
 			return {{.60f, -.10f - .10f * (1 - reach), 0}, spatial_math::multiply(yaw_left(turn), pitch_up(-10)), 2.2f};
 		}
-		inline void grab(figure& out, const models& source, float t, bool trigger) noexcept
+		// B on the right controller, Y on the left one.
+		inline void press_button(figure& out, const models& source, float t) noexcept
+		{
+			const input state{.grip = 1, .button = pulse(t, .26f, .36f, .58f, .68f), .shows_button = true};
+			const anchor at{{.60f, 0, 0}, spatial_math::multiply(yaw_left(12), pitch_up(28)), 2.2f};
+			add_controller(out, source, at, false, state);
+			add_cues(out, source, at, false, state);
+		}
+		inline void belly(figure& out, const models& source, float t) noexcept
+		{
+			// Take the device from the belt, bring it up, use its trigger.
+			const vec pocket{.055f, -.020f, -.62f};
+			const std::array right_keys{key{0, {.24f, -.16f, -.46f}, 0, 10}, key{.16f, pocket, 0, 30},
+				key{.24f, pocket, 0, 30}, key{.50f, {.26f, -.10f, -.30f}, 8, 6}, key{.88f, {.26f, -.10f, -.30f}, 8, 6},
+				key{1, {.24f, -.16f, -.46f}, 0, 10}};
+			const auto right = sample(right_keys, t);
+			const input state{.trigger = pulse(t, .60f, .66f, .74f, .80f), .grip = pulse(t, .16f, .22f, .88f, .93f),
+				.shows_trigger = t > .54f && t < .84f, .shows_grip = t <= .54f || t >= .84f};
+			const anchor kept{spatial_math::add(pocket, {.080f, .030f, .020f}), {0, 0, 0, 1}, .55f};
+			auto item = kept;
+			if (t > .20f && t < .90f)
+				item = {spatial_math::transform_point(right, {.110f, .030f, .030f}), right.rotation, .55f};
+			out.add(mesh::ammo_box, paint::object, layer::object, .5f, item);
+			mannequin(out, source, right, state, {{.20f, .18f, -.46f}, yaw_left(-10)}, {});
+			add_close_up(out, source, false, state);
+		}
+		inline void stow(figure& out, const models& source, float t) noexcept
+		{
+			// Over the shoulder, then open the hand.
+			const std::array right_keys{key{0, {.26f, -.12f, -.30f}, 4}, key{.12f, {.26f, -.12f, -.30f}, 4},
+				key{.34f, {.16f, -.27f, -.02f}, 70}, key{.52f, {-.08f, -.23f, -.02f}, 118}, key{.72f, {-.08f, -.23f, -.02f}, 118},
+				key{.90f, {.24f, -.18f, -.38f}, 6}, key{1, {.26f, -.12f, -.30f}, 4}};
+			const input state{.grip = 1 - pulse(t, .58f, .64f, .97f, 1), .shows_grip = true};
+			const auto held = [&](float at)
+			{
+				const auto wrist = sample(right_keys, at);
+				return anchor{spatial_math::transform_point(wrist, old_grip), wrist.rotation};
+			};
+			out.add(mesh::rifle, paint::object, layer::object, .25f, held(std::min(t, .60f)));
+			mannequin(out, source, sample(right_keys, t), state, {{.20f, .18f, -.46f}, yaw_left(-10)}, {});
+			add_close_up(out, source, false, state);
+		}
+		inline void flare(figure& out, const models& source, float t) noexcept
+		{
+			// One hand keeps the tube, the other pulls off the cap.
+			const float pulled = ramp(t, .44f, .62f), held = pulse(t, .26f, .34f, .86f, .92f);
+			const vec tube{.62f, .045f, 0};
+			const quat across = yaw_left(-90);
+			const auto place = [&](float x) { return spatial_math::add(tube, spatial_math::rotate(across, {x, 0, 0})); };
+			out.add(mesh::flare, paint::object, layer::object, 0, {tube, across, 1.3f});
+			out.add(mesh::flare_cap, paint::object, layer::object, .35f + .65f * held, {place(.128f + .11f * pulled), across, 1.3f});
+			if (pulled > .9f) out.add(place(.135f), place(.150f), .012f, .024f, paint::active, layer::object);
+			const input keeping{.grip = 1}, pulling{.grip = held, .shows_grip = true};
+			add_controller(out, source, {place(-.045f), pitch_up(-10), 1.3f}, true, keeping);
+			const float near = pulse(t, .02f, .24f, .94f, 1);
+			const anchor right{spatial_math::add(place(.140f + .11f * pulled), {-.03f * (1 - near), -.12f * (1 - near), 0}),
+				pitch_up(-10), 1.3f};
+			add_controller(out, source, right, false, pulling);
+			add_cues(out, source, right, false, pulling);
+		}
+		inline void grab(figure& out, const models& source, float t, bool trigger, bool with_rope = true) noexcept
 		{
 			const float closed = pulse(t, trigger ? .20f : .34f, trigger ? .32f : .46f, .84f, .94f);
 			const auto at = trigger ? turned(1, 105) : turned(pulse(t, .02f, .30f, .92f, 1));
@@ -495,7 +336,7 @@ namespace vr::gameplay::gesture_demo
 			if (trigger) state.grip = 1;
 			auto rope = turned(1);
 			rope.rotation = {0, 0, 0, 1};
-			out.add(mesh::rope, paint::object, layer::object, trigger ? 0.f : .3f * closed, rope);
+			if (with_rope) out.add(mesh::rope, paint::object, layer::object, trigger ? 0.f : .3f * closed, rope);
 			add_controller(out, source, at, false, state);
 			add_cues(out, source, at, false, state);
 		}
@@ -508,7 +349,7 @@ namespace vr::gameplay::gesture_demo
 		}
 	}
 
-	inline figure pose(const models& source, gesture value, double seconds) noexcept
+	inline figure pose(const models& source, gesture value, double seconds, bool left_handed = false) noexcept
 	{
 		figure out;
 		const float t = phase(seconds, period(value));
@@ -535,14 +376,80 @@ namespace vr::gameplay::gesture_demo
 		case gesture::stand: stick(false, tap, 0); break;
 		case gesture::prone: stick(false, -hold, 0); break;
 		case gesture::fire: detail::fire(out, source, t); break;
+		case gesture::press_button: detail::press_button(out, source, t); break;
+		case gesture::cover_open: weapon_demo::cover(out, source, t, true); break;
+		case gesture::box_remove: weapon_demo::remove_box(out, source, t); break;
+		case gesture::box_insert:
+			weapon_demo::load(out, source, t, {mesh::ammo_box, {{.050f, .052f, .008f}}, {0, .13f, -.04f}, {0, .050f, -.030f}},
+				[&](const anchor& gun) { weapon_demo::add_machinegun(out, gun, {.cover = 1, .has_box = false}); });
+			break;
+		case gesture::belt_lay: weapon_demo::lay_belt(out, source, t); break;
+		case gesture::cover_close: weapon_demo::cover(out, source, t, false); break;
+		case gesture::handle_pull: weapon_demo::pull_handle(out, source, t, false); break;
+		case gesture::charge: weapon_demo::pull_handle(out, source, t, true); break;
+		case gesture::bolt_cycle: weapon_demo::cycle_bolt(out, source, t); break;
+		case gesture::shell_load:
+			weapon_demo::load(out, source, t, {mesh::shell, {{.085f, 0, .022f}}, {0, .02f, -.10f}, {-.030f, .012f, -.045f}},
+				[&](const anchor& gun) { weapon_demo::add_shotgun(out, gun, 0, 0); });
+			break;
+		case gesture::pump: weapon_demo::slide(out, source, t, true, true); break;
+		case gesture::lever: weapon_demo::cycle_lever(out, source, t); break;
+		case gesture::break_load:
+		{
+			const auto barrel = weapon_demo::barrel_pose(1);
+			const auto seat = spatial_math::compose(barrel, {{.030f, 0, .036f}});
+			weapon_demo::load(out, source, t, {mesh::shell, {seat.position, seat.rotation, 1.3f},
+				spatial_math::rotate(seat.rotation, {-.11f, .03f, .02f}), {-.040f, .030f, .020f}},
+				[&](const anchor& gun) { weapon_demo::add_break_action(out, gun, 1, 0); });
+			break;
+		}
+		case gesture::break_close: weapon_demo::close_break_action(out, source, t); break;
+		case gesture::cylinder_empty: weapon_demo::empty_cylinder(out, source, t); break;
+		case gesture::cylinder_load:
+			weapon_demo::load(out, source, t, {mesh::speedloader, {spatial_math::add(weapon_demo::cylinder_place(1), {-.038f, 0, 0})},
+				{-.070f, .05f, 0}, {-.050f, .040f, -.015f}},
+				[&](const anchor& gun) { weapon_demo::add_revolver(out, gun, 1, 0); });
+			break;
+		case gesture::cylinder_close: weapon_demo::close_cylinder(out, source, t, left_handed); break;
+		case gesture::rocket_load:
+			weapon_demo::load(out, source, t, {mesh::rocket, {{.118f, 0, .075f}}, {.20f, .02f, 0}, {-.020f, .040f, -.050f},
+				{.10f, -.12f, -.24f}},
+				[&](const anchor& gun) { out.add(mesh::rpg, paint::object, layer::object, 0, gun); });
+			break;
+		case gesture::module_fire: weapon_demo::fire_module(out, source, t, true); break;
+		case gesture::gp25_fire: weapon_demo::fire_module(out, source, t, false); break;
+		case gesture::launcher_open: weapon_demo::slide(out, source, t, false, true); break;
+		case gesture::launcher_load:
+			weapon_demo::load(out, source, t, {mesh::launcher_round,
+				{spatial_math::add(weapon_demo::tube_rest, {weapon_demo::tube_stroke + .030f, 0, 0})}, {-.075f, .06f, -.05f},
+				{-.050f, .030f, -.030f}},
+				[&](const anchor& gun) { weapon_demo::add_launcher_rifle(out, gun, 1, 0); });
+			break;
+		case gesture::gp25_load:
+			weapon_demo::load(out, source, t, {mesh::launcher_round, {spatial_math::add(weapon_demo::tube_rest, {.135f, 0, 0})},
+				{.11f, .02f, 0}, {.010f, .030f, -.040f}},
+				[&](const anchor& gun) { weapon_demo::add_launcher_rifle(out, gun, 0, 0); });
+			break;
+		case gesture::module_shell:
+			weapon_demo::load(out, source, t, {mesh::shell, {{.175f, 0, .004f}}, {0, .03f, -.09f}, {-.030f, .012f, -.045f}},
+				[&](const anchor& gun) { weapon_demo::add_module_shotgun(out, gun, 0, 0); });
+			break;
+		case gesture::module_pump: weapon_demo::pump_module(out, source, t); break;
+		case gesture::launcher_close: weapon_demo::slide(out, source, t, false, false); break;
+		case gesture::belly: detail::belly(out, source, t); break;
+		case gesture::use: detail::grab(out, source, t, false, false); break;
+		case gesture::flare: detail::flare(out, source, t); break;
+		case gesture::stow: detail::stow(out, source, t); break;
+		case gesture::count: break;
 		}
 		return out;
 	}
 
-	// Sticks keep their own hand; a reload, a throw and a shot follow the player's.
+	// Sticks keep their own hand; everything that holds a weapon follows the player's.
 	inline bool follows_handedness(gesture value) noexcept
 	{
-		return uses_mannequin(value) || value == gesture::grab || value == gesture::squeeze || value == gesture::fire;
+		return scene_of(value) != scene::front || value == gesture::grab || value == gesture::squeeze ||
+			value == gesture::fire || value == gesture::press_button || value == gesture::use;
 	}
 	// Where the demonstration stands when it appears, relative to the eyes. It
 	// then stays there, so the player can walk around it.
@@ -550,27 +457,29 @@ namespace vr::gameplay::gesture_demo
 	{
 		if (value == gesture::climb) return {{.30f, 0, -.10f}};
 		if (value == gesture::leap) return {{.15f, 0, -.22f}};
-		if (uses_mannequin(value))
-		{
-			// Side view: the pocket, the weapon and both hands stay visible.
-			const float side = left_handed ? -1.f : 1.f;
-			return {{1.15f, .50f * side, .04f}, yaw_left(-62 * side), .9f};
-		}
-		return {{.18f, .16f, -.16f}, yaw_left(8)};
+		const auto view = scene_of(value);
+		if (view == scene::front) return {{.18f, .16f, -.16f}, yaw_left(8)};
+		// Seen from the side, so the pocket, the weapon and both hands stay visible.
+		const float side = (view == scene::loading || view == scene::weapon) != left_handed ? -1.f : 1.f;
+		const quat turn = yaw_left(detail::right_side * side);
+		if (view == scene::mannequin || view == scene::loading) return {{1.15f, .50f * side, .04f}, turn, .9f};
+		return {{.86f, .14f * side, -.12f}, turn};
 	}
 	// The middle of what is shown, relative to the eyes when it appears.
 	inline vec focus(gesture value, bool left_handed) noexcept
 	{
-		return spatial_math::transform_point(stage(value, left_handed && uses_mannequin(value)),
-			uses_mannequin(value) ? vec{.35f, 0, -.35f} : vec{.55f, 0, 0});
+		const auto view = scene_of(value);
+		return spatial_math::transform_point(stage(value, left_handed),
+			view == scene::front ? vec{.55f, 0, 0} :
+			view == scene::mannequin || view == scene::loading ? vec{.35f, 0, -.35f} : vec{.12f, 0, -.10f});
 	}
 	// Moves the figure to its stage. A left-handed player sees it mirrored, but
 	// with the real left controller, so its buttons keep their letters.
 	inline figure staged(const models& source, gesture value, double seconds, bool left_handed) noexcept
 	{
-		auto out = pose(source, value, seconds);
 		const bool flip = left_handed && follows_handedness(value);
-		const auto at = stage(value, flip && uses_mannequin(value));
+		auto out = pose(source, value, seconds, flip);
+		const auto at = stage(value, flip);
 		const auto placed = to_affine(at);
 		for (std::size_t i = 0; i < out.capsule_count; ++i)
 		{

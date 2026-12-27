@@ -21,16 +21,17 @@ namespace vr::gameplay::gesture_demo
 		director stage_director;
 		std::atomic_bool alive{true}, allowed{}, training{}, left_handed{}, draw_failed{}, button_drops{};
 		// One bit for each gesture, for the log only.
-		std::atomic_uint32_t asked{}, drawn_once{};
-		static_assert(gesture_count <= 32);
+		std::atomic_uint64_t asked{}, drawn_once{};
+		static_assert(gesture_count <= 64);
+		std::atomic_uint64_t launcher_text_at{};
 
 		// Dvars and the console state belong to the frontend; the eye callback
 		// runs on the render thread and only reads these copies.
 		void refresh()
 		{
 			static bool reported = false;
-			static std::uint32_t asked_logged = 0, drawn_logged = 0;
-			const auto log_new = [](const char* what, std::uint32_t now, std::uint32_t& logged)
+			static std::uint64_t asked_logged = 0, drawn_logged = 0;
+			const auto log_new = [](const char* what, std::uint64_t now, std::uint64_t& logged)
 			{
 				for (std::size_t i = 0; i < gesture_count; ++i)
 					if ((now & ~logged) >> i & 1) console::info("Gesture help: gesture %d %s\n", int(i), what);
@@ -53,7 +54,7 @@ namespace vr::gameplay::gesture_demo
 		void request(gesture value, bool from_mission, bool first = false) noexcept
 		{
 			if (value == gesture::reload && button_drops) value = gesture::reload_button;
-			if (value != gesture::none) asked |= 1u << unsigned(value);
+			if (value != gesture::none) asked |= std::uint64_t{1} << unsigned(value);
 			if (!alive || !allowed || value == gesture::none || !engine_stereo_bridge::is_active()) return;
 			const std::lock_guard lock(mutex);
 			stage_director.request(value, from_mission && !training, GetTickCount64(), first);
@@ -136,16 +137,19 @@ namespace vr::gameplay::gesture_demo
 			const bool drawn = renderer.render(context, output, library, pair.shown, pair.placement[event.eye],
 				pair.view_projection[event.eye], event.width, event.height, pair.opacity);
 			if (!drawn) draw_failed = true;
-			else if (pair.opacity > 0) drawn_once |= 1u << unsigned(previous);
+			else if (pair.opacity > 0) drawn_once |= std::uint64_t{1} << unsigned(previous);
 			if (!event.eye) pair.left_drawn = drawn;
 		}
 	}
 	void instruction_shown(game_text::key message, bool from_mission) noexcept
 	{
+		if (message == game_text::key::m203_reload) launcher_text_at = GetTickCount64();
 		request(demonstration(message), from_mission);
 	}
 	void leap_shown() noexcept { request(gesture::leap, false); }
 	void reload_shown(bool first) noexcept { request(gesture::reload, false, first); }
+	void guide_shown(gesture value) noexcept { request(value, false); }
+	bool launcher_explained() noexcept { return GetTickCount64() - launcher_text_at < director::keep_ms; }
 	void magazine_button(bool drops) noexcept { button_drops = drops; }
 
 	class component final : public component_interface

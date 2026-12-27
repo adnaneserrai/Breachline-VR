@@ -1,4 +1,5 @@
 #pragma once
+#include "gesture_figure.hpp"
 #include "component/game_text.hpp"
 
 namespace vr::gameplay::gesture_demo
@@ -8,6 +9,10 @@ namespace vr::gameplay::gesture_demo
 	void instruction_shown(game_text::key message, bool from_mission) noexcept;
 	// The Cliffhanger gap needs two gestures in a row, so it has its own scene.
 	void leap_shown() noexcept;
+	// One step of the weapon guide.
+	void guide_shown(gesture value) noexcept;
+	// The mission itself shows the text for the grenade launcher right now.
+	bool launcher_explained() noexcept;
 	// In the training camp the reload comes `first`, before other gestures.
 	void reload_shown(bool first) noexcept;
 	// Whether the held weapon drops its magazine with a button. Call it before the

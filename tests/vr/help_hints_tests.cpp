@@ -1,5 +1,7 @@
 #include "component/vr/gameplay/gesture_director.hpp"
 #include "component/vr/gameplay/help_hints.hpp"
+#include "component/vr/gameplay/weapon_guide.hpp"
+#include "component/vr/hud_prompts.hpp"
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -218,6 +220,158 @@ int main()
 		float lowest = 1;
 		for (int i = 0; i < 500; ++i) step(0, {.15f, 0, 0}, 1), lowest = std::min(lowest, at.opacity);
 		check(lowest == 1, "it travels with a moving vehicle without flashing");
+	}
+
+	{
+		namespace guide = vr::gameplay::weapon_guide;
+		namespace weapons = vr::gameplay::weapons;
+		using guide::step;
+		using weapons::action_state;
+
+		// The machine gun of the airport mission, from empty to ready.
+		const weapons::mechanics::rules belt{.magazine_capacity = 100, .release = weapons::mechanics::magazine_release::physical_pull,
+			.feed = weapons::mechanics::feed_type::open_bolt, .belt_fed = true};
+		weapons::mechanics::state gun{.weapon = 1, .instance_generation = 1, .revision = 1, .magazine_inserted = true, .reserve_rounds = 100};
+		check(guide::next(belt, gun) == step::cover_open, "an empty machine gun is opened first");
+		gun.belt.cover = 1;
+		check(guide::next(belt, gun) == step::box_remove, "then the empty box is removed");
+		gun.magazine_inserted = false;
+		check(guide::next(belt, gun) == step::box_insert, "then a new box is inserted");
+		gun.magazine_inserted = true;
+		gun.magazine_rounds = 100;
+		check(guide::next(belt, gun) == step::belt_lay, "then the belt is laid");
+		gun.belt.laid = true;
+		check(guide::next(belt, gun) == step::cover_close, "then the cover is closed");
+		gun.belt.cover = 0;
+		check(guide::next(belt, gun) == step::handle, "then the handle is pulled");
+		gun.action = action_state::cocked_open;
+		check(guide::next(belt, gun) == step::none, "a ready machine gun needs nothing");
+		auto spent = gun;
+		spent.belt.laid = false;
+		spent.magazine_rounds = spent.reserve_rounds = 0;
+		check(guide::next(belt, spent) == step::none, "without ammunition there is nothing to explain");
+		auto bridged = belt;
+		bridged.belt_bridge = true;
+		weapons::mechanics::state rpd{.weapon = 1, .instance_generation = 1, .revision = 1, .magazine_inserted = true, .reserve_rounds = 100};
+		check(guide::next(bridged, rpd) == step::bridge_open, "a sight over the cover is opened first");
+		rpd.belt.bridge = 1;
+		check(guide::next(bridged, rpd) == step::cover_open, "the cover follows the sight");
+
+		weapons::mechanics::rules rifle{.magazine_capacity = 30, .last_round_lock = true, .release_control = true, .plus_one = true};
+		weapons::mechanics::state m4{.weapon = 1, .instance_generation = 1, .revision = 1, .magazine_inserted = true, .magazine_rounds = 30,
+			.action = action_state::locked_open};
+		check(guide::next(rifle, m4) == step::bolt_release, "a locked rifle is closed with the button");
+		m4.action = action_state::closed;
+		check(guide::next(rifle, m4) == step::charge, "a closed rifle needs its handle");
+		m4.chamber_loaded = true;
+		check(guide::next(rifle, m4) == step::none, "a loaded rifle needs nothing");
+
+		const weapons::tube::rules pump{.capacity = 7, .drive = weapons::tube::action_drive::pump};
+		weapons::tube::state shotgun{.weapon = 1, .instance_generation = 1, .revision = 1, .reserve = 10};
+		check(guide::next(pump, shotgun) == step::shell, "an empty shotgun needs a shell");
+		shotgun.stored = 1;
+		check(guide::next(pump, shotgun) == step::pump, "a shell in the tube needs the pump");
+		shotgun.stored = 0;
+		shotgun.chamber = true;
+		check(guide::next(pump, shotgun) == step::none, "a chambered shotgun is ready");
+
+		const weapons::break_action::rules thumper{.capacity = 1};
+		weapons::break_action::state m79{.weapon = 1, .instance_generation = 1, .revision = 1, .spent = 1, .reserve = 5};
+		check(guide::next(thumper, m79) == step::break_open, "a fired barrel is opened");
+		m79.phase = weapons::break_action::action::open;
+		m79.hinge = 1;
+		m79.spent = 0;
+		check(guide::next(thumper, m79) == step::break_load, "an open barrel is loaded");
+		m79.live = 1;
+		check(guide::next(thumper, m79) == step::break_close, "a loaded barrel is closed");
+
+		const weapons::cylinder::rules six{.capacity = 6};
+		weapons::cylinder::state magnum{.weapon = 1, .instance_generation = 1, .revision = 1, .spent = 6, .reserve = 12};
+		check(guide::next(six, magnum) == step::break_open, "a fired revolver is opened");
+		magnum.phase = weapons::cylinder::action::open;
+		check(guide::next(six, magnum) == step::cylinder_empty, "the cases fall out first");
+		magnum.spent = 0;
+		check(guide::next(six, magnum) == step::cylinder_load, "an empty cylinder is loaded");
+		magnum.live = 6;
+		check(guide::next(six, magnum) == step::cylinder_close, "a loaded cylinder is closed");
+
+		using weapons::underbarrel::kind;
+		weapons::underbarrel::state tube;
+		tube.id = {{1, 1}, 2, kind::m203};
+		tube.reserve = 5;
+		check(guide::next(tube) == step::launcher_open, "a fired launcher is opened");
+		tube.open = true;
+		check(guide::next(tube) == step::launcher_load, "an open launcher is loaded");
+		tube.loaded = 1;
+		tube.chamber = true;
+		check(guide::next(tube) == step::launcher_close, "a loaded launcher is closed");
+		tube.open = false;
+		check(guide::next(tube) == step::module_fire, "a ready launcher is explained");
+		tube.id.type = kind::gp25;
+		check(guide::next(tube) == step::gp25_fire, "the other launcher is fired another way");
+
+		guide::policy teacher;
+		now = 1000;
+		guide::sample need{.weapon = 1};
+		const auto wait_for = [&](std::uint64_t time)
+		{
+			auto out = step::none;
+			for (const auto end = now + time; now < end;)
+			{
+				need.now_ms = now += 100;
+				out = teacher.update(need);
+			}
+			return out;
+		};
+		wait_for(500);
+		need.primary = step::cover_open;
+		check(wait_for(1000) == step::none, "a player who knows the weapon is not interrupted");
+		check(wait_for(500) == step::cover_open, "a player who waits gets the first step");
+		need.primary = step::box_remove;
+		check(wait_for(200) == step::box_remove, "the next step follows at once");
+		check(wait_for(32000) == step::none, "a step does not stay forever");
+		need.primary = step::none;
+		check(wait_for(500) == step::none, "the guide leaves with the need");
+		for (int i = 0; i < 3; ++i)
+		{
+			need.primary = step::pump;
+			wait_for(500);
+			need.primary = step::none;
+			wait_for(500);
+		}
+		need.primary = step::pump;
+		check(wait_for(5000) == step::none, "a learned step is not explained again");
+		check(wait_for(6000) == step::pump, "a player who is stuck gets it again");
+		need.paused = true;
+		check(wait_for(500) == step::none, "another instruction has priority");
+		need = {.module = step::module_fire, .weapon = 1, .module_loaded = 1};
+		check(wait_for(3000) == step::none && wait_for(2000) == step::module_fire, "a second weapon is introduced");
+		need.module_loaded = 0;
+		need.module = step::launcher_open;
+		check(wait_for(2000) == step::launcher_open, "the fired launcher is explained next");
+		need.module_loaded = 1;
+		need.module = step::module_fire;
+		check(wait_for(20000) == step::none, "a player who fired it is left alone");
+
+		for (int i = 1; i < int(step::count); ++i)
+		{
+			const auto entry = guide::describe(step(i));
+			check(entry.text != game_text::key{}, "every step has a text");
+			for (int language = 0; language < int(game_text::locale::count); ++language)
+			{
+				const auto selected = game_text::locale(language);
+				if (selected == game_text::locale::czech || selected == game_text::locale::turkish) continue;
+				for (const int side : {0, 1})
+				{
+					const auto message = vr::hud_prompts::compose(entry.text, selected, {side, false, {}});
+					check(message && !message->parts.empty() && lines(message->parts).size() <= 2, "every language explains every step");
+				}
+			}
+		}
+		const auto spoken = [](int side, bool knuckles)
+		{ return vr::hud_prompts::text(*vr::hud_prompts::compose(game_text::key::guide_break_open, game_text::locale::english, {side, false, {}}, knuckles)); };
+		check(spoken(1, false) == "Press B to open the weapon" && spoken(0, false) == "Press Y to open the weapon" &&
+			spoken(0, true) == "Press B to open the weapon", "the button matches the hand on the weapon");
 	}
 
 	const auto rows = lines({{"Hold ", false}, {"Trigger", true}, {" now\nthen", false}, {" Grip", true}});

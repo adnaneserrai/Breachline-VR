@@ -2,10 +2,17 @@
 #include "help_hints.hpp"
 #include "campaign/cliffhanger/physical.hpp"
 #include "campaign/cliffhanger/runtime.hpp"
+#include "break_action_runtime.hpp"
+#include "cylinder_runtime.hpp"
 #include "gesture_demo_presenter.hpp"
+#include "launcher_runtime.hpp"
 #include "physical_reload_runtime.hpp"
+#include "tube_runtime.hpp"
+#include "underbarrel_runtime.hpp"
+#include "weapon_guide.hpp"
 #include "weapon_hud_source.hpp"
 #include "../engine_stereo_bridge.hpp"
+#include "../hud_controller.hpp"
 #include "../hud_prompts.hpp"
 #include "../native_waypoints.hpp"
 #include "../presentation_options.hpp"
@@ -20,7 +27,9 @@ namespace vr::gameplay::help_hints
 	namespace
 	{
 		game::dvar_t* enabled{};
-		policy state; // Used only by the LUI pipeline.
+		// Used only by the LUI pipeline.
+		policy state;
+		weapon_guide::policy guide;
 
 		sample observe()
 		{
@@ -57,6 +66,66 @@ namespace vr::gameplay::help_hints
 							magazine::dropped : magazine::pulled;
 				}
 			return magazine::none;
+		}
+
+		struct held_weapon
+		{
+			weapon_guide::sample need{};
+			int hand{1}; // The hand on the grip decides between B and Y.
+		};
+		held_weapon examine(std::uint64_t now_ms, bool paused)
+		{
+			using weapon_guide::step;
+			held_weapon out;
+			out.need.now_ms = now_ms;
+			out.need.paused = paused;
+			for (const auto& source : weapon_hud::source_owners())
+			{
+				const auto id = source.owner.id();
+				if (!source.owner.weapon || source.disposable || source.quick_loading) continue;
+				step primary{}, module{};
+				int loaded{};
+				const auto usable = [&](const auto& view)
+				{ return view.active && !view.fault && view.definition && view.owner.id() == id; };
+				if (source.channel == weapon_hud::feed::primary)
+				{
+					if (const auto magazine = weapons::physical_reload::current(id); usable(magazine))
+						primary = weapon_guide::next(magazine.definition->ammunition, magazine.ammo);
+					else if (const auto tube = weapons::tube::current(id); usable(tube))
+						primary = weapon_guide::next(tube.definition->ammunition, tube.ammo);
+					else if (const auto hinge = weapons::break_action::current(id); usable(hinge))
+						primary = weapon_guide::next(hinge.definition->ammunition, hinge.ammo);
+					else if (const auto cylinder = weapons::cylinder::current(id); usable(cylinder))
+						primary = weapon_guide::next(cylinder.definition->ammunition, cylinder.ammo);
+					else if (const auto launcher = weapons::launcher::current(id); usable(launcher))
+						primary = launcher.definition->manual_loading() && launcher.loaded <= 0 && source.reserve > 0 ?
+							step::rocket : step::none;
+				}
+				else if (const auto view = weapons::underbarrel::current(id); view.active && !view.fault && view.owner.id() == id)
+				{
+					module = weapon_guide::next(view.ammo);
+					loaded = view.ammo.loaded;
+				}
+				// Two weapons may be held; the first one in need is explained. The
+				// second weapon under a barrel never comes before its own rifle.
+				const auto weapon = id.generation << 16 | id.weapon;
+				const bool same = out.need.weapon == weapon;
+				if (out.need.weapon && !same && (out.need.primary != step::none ||
+					(primary == step::none && (module == step::none || out.need.module != step::none)))) continue;
+				if (!same)
+				{
+					const auto now = out.need.now_ms;
+					out.need = {.now_ms = now, .weapon = weapon, .paused = paused};
+					out.hand = int(source.owner.holding_hand());
+				}
+				if (source.channel == weapon_hud::feed::primary) out.need.primary = primary;
+				else
+				{
+					out.need.module = module;
+					out.need.module_loaded = loaded;
+				}
+			}
+			return out;
 		}
 
 		void draw_line(const game_text::runs& line, game::Font_s* font, float center, float y, float scale)
@@ -100,13 +169,24 @@ namespace vr::gameplay::help_hints
 			const auto now = observe();
 			const auto held = magazine_of(now.weapon);
 			gesture_demo::magazine_button(held == magazine::dropped);
-			const auto current = state.update(now);
-			if (current == hint::none) return;
-			const auto id = current == hint::climb ? game_text::key::help_climb :
+			auto current = state.update(now);
+			// This text is about a magazine. The guide explains every other weapon.
+			if (current == hint::reload && held == magazine::none) current = hint::none;
+			const auto weapon = examine(now.now_ms, current != hint::none);
+			const auto advice = weapon_guide::describe(guide.update(weapon.need));
+			if (current == hint::none && advice.text == game_text::key{}) return;
+			const auto id = current == hint::none ? advice.text : current == hint::climb ? game_text::key::help_climb :
 				current == hint::leap ? game_text::key::trainer_sprint :
 				held == magazine::dropped ? game_text::key::help_reload_button : game_text::key::help_reload;
-			auto message = hud_prompts::compose(id, game_text::current());
-			if (current == hint::leap)
+			auto message = hud_prompts::compose(id, game_text::current(), {weapon.hand, false, {}},
+				hud_controller::knuckles(controller_input::latest().source.backend));
+			if (current == hint::none)
+			{
+				gesture_demo::guide_shown(advice.demo);
+				// The mission shows its own text for the grenade launcher.
+				if (gesture_demo::launcher_explained() && weapon.need.primary == weapon_guide::step::none) return;
+			}
+			else if (current == hint::leap)
 			{
 				const auto jump = hud_prompts::compose(game_text::key::trainer_jump, game_text::current());
 				if (message && jump) message->parts = stacked(std::move(message->parts), jump->parts);

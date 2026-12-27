@@ -6,6 +6,8 @@
 - On AMD, Intel and older NVIDIA cards it offers AMD FSR instead.
 - Both are downloaded from the vendor's official page and checked before use.
 - Animated hands show the gesture beside its instruction: ice picks, the running jump in Cliffhanger, reloading, grenades, knife, ropes, goggles and thumb sticks. They hold your controllers, and the button to press lights up. They stay in place, so you can look at them from every side. They play in the training camp and at the first need in a mission. The gesture help switch turns them off. The training camp teaches the reload after the first shots.
+- A weapon guide shows the next step when you are stuck, one step at a time: belt-fed machine guns such as the M240 in No Russian, grenade launchers and shotguns under the barrel (firing and loading), pump shotguns, bolt-action rifles, the revolver, break-open weapons and the rocket launcher. It leaves you alone once you have done a step twice.
+- Fixed the reload help from 1.0.0, which named the wrong button. You take a magazine at your waist with Trigger, and many weapons drop the old one with B or Y.
 - The game window on the PC shows the smooth DLSS or FSR picture too.
 - Turning DLSS or FSR off gives the game's own anti-aliasing back, and the launcher says when an NVIDIA driver is too old for DLSS.
 - FSR has a switch in the launcher, and keeps subtitles and on-screen text sharp like DLSS does.

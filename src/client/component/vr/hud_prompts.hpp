@@ -9,7 +9,7 @@ namespace vr::hud_prompts
 {
 	using game_text::key;
 	enum class source { script_hud, lui, world };
-	enum class control { none, trigger, right_stick_down, grip, menu_recenter };
+	enum class control { none, trigger, right_stick_down, grip, menu_recenter, release };
 	enum class feature : unsigned
 	{
 		none=0, signal_flare=1, carry=2, world=4, special=8,
@@ -24,6 +24,35 @@ namespace vr::hud_prompts
 		definition{key::help_climb,control::none},
 		definition{key::help_reload,control::none},
 		definition{key::help_reload_button,control::none},
+		definition{key::guide_bridge_open,control::release},
+		definition{key::guide_cover_open,control::none},
+		definition{key::guide_box_remove,control::none},
+		definition{key::guide_box_insert,control::none},
+		definition{key::guide_belt_lay,control::none},
+		definition{key::guide_cover_close,control::none},
+		definition{key::guide_bridge_close,control::none},
+		definition{key::guide_handle,control::none},
+		definition{key::guide_slap,control::none},
+		definition{key::guide_bolt_release,control::release},
+		definition{key::guide_bolt,control::none},
+		definition{key::guide_shell,control::none},
+		definition{key::guide_pump,control::none},
+		definition{key::guide_lever,control::none},
+		definition{key::guide_break_open,control::release},
+		definition{key::guide_break_load,control::none},
+		definition{key::guide_break_close,control::none},
+		definition{key::guide_cylinder_empty,control::none},
+		definition{key::guide_cylinder_load,control::none},
+		definition{key::guide_cylinder_close,control::none},
+		definition{key::guide_rocket,control::none},
+		definition{key::guide_launcher_open,control::none},
+		definition{key::guide_launcher_load,control::none},
+		definition{key::guide_launcher_close,control::none},
+		definition{key::guide_gp25_load,control::none},
+		definition{key::guide_module_shell,control::none},
+		definition{key::guide_module_pump,control::none},
+		definition{key::guide_module_fire,control::none},
+		definition{key::guide_gp25_fire,control::none},
 		definition{key::interaction_use,control::grip},
 		definition{key::interaction_pickup,control::grip},
 		definition{key::interaction_resupply,control::grip},
@@ -285,6 +314,9 @@ namespace vr::hud_prompts
 		case control::right_stick_down:button=key::right_stick_down;break;
 		case control::menu_recenter:
 			button=knuckles?key::knuckles_button_menu_recenter:key::button_menu_recenter;break;
+		// The Index controller has B on both sides.
+		case control::release:
+			button=args.hand==0 && !knuckles?key::button_release_left:key::button_release_right;break;
 		case control::grip:
 			if(!args.shared && args.hand!=0 && args.hand!=1)return {};
 			button=game_text::grip_key(args.hand,args.shared);break;

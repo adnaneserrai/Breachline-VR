@@ -19,6 +19,8 @@ return function()
 
 	test_executable("vr-help-hints-tests", "help-hints")
 		files {"./tests/vr/help_hints_tests.cpp", "./src/client/component/vr/gameplay/help_hints.hpp",
+			"./src/client/component/vr/gameplay/weapon_guide.hpp", "./src/client/component/vr/gameplay/weapon_demo.hpp",
+			"./src/client/component/vr/gameplay/gesture_figure.hpp",
 			"./src/client/component/vr/gameplay/gesture_demo.hpp",
 			"./src/client/component/vr/gameplay/gesture_models.hpp", "./src/client/component/vr/gameplay/gesture_director.hpp"}
 		includedirs {"./src/client"}
