@@ -45,3 +45,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [MP5K](mp5.md)
 - [UMP45](ump.md)
 - [P90](p90.md)
+- [KRISS Vector](vector.md)
