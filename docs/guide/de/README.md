@@ -84,3 +84,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Missionen und Skriptszenen
 
 - [Während Skriptsequenzen](story-basics.md)
+- [Cliffhanger: Eispickelklettern](climbing.md)
