@@ -104,3 +104,8 @@ console.
 
 Steam Link needs SteamVR. Connect the headset before starting the game. See
 [Runtime selection](client-installation.md#runtime-selection).
+
+### OpenXR does not work with my headset
+
+Choose OpenVR in **VR Settings > Basics > VR backend**. It uses SteamVR. The choice
+applies the next time you click Singleplayer.
