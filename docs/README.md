@@ -34,7 +34,7 @@ headset acceptance where those boundaries matter.
 
 | Topic | Guides |
 | --- | --- |
-| Hands and body | [Hand interaction redesign](vr-hand-interaction-redesign.md), [hand interaction runtime](vr-hand-interaction-runtime.md), [scripted body arm control](vr-scripted-arms.md), [empty-hand poses](vr-empty-hands.md), [marine sniper hands](vr-marine-sniper-hands.md), [forearm twist](vr-arm-twist-investigation.md) |
+| Hands and body | [Hand interaction redesign](vr-hand-interaction-redesign.md), [hand interaction runtime](vr-hand-interaction-runtime.md), [scripted body arm control](vr-scripted-arms.md), [empty-hand poses](vr-empty-hands.md), [marine sniper hands](vr-marine-sniper-hands.md), [forearm twist](vr-arm-twist-investigation.md), [hand alignment](vr-hand-alignment.md), [first-person size](vr-first-person-size.md) |
 | Comfort and controls | [Interaction comfort](vr-interaction-comfort.md), [posture controls](vr-stance-controls.md), [trigger discipline](vr-trigger-discipline.md), [presentation options](vr-presentation-options.md) |
 | Carry and use | [Weapon carry and holsters](vr-weapon-carry.md), [pickup and switch presentation](vr-equip-presentation.md), [empty-hand world interaction](vr-world-interaction.md), [body-mounted equipment](vr-body-equipment.md), [ladders](vr-ladders.md) |
 | Close combat | [Physical melee](vr-melee.md), [melee customization](vr-melee-customization.md), [enemy combat](vr-enemy-combat.md), [special inventory knives](vr-special-knives.md), [riot shield](vr-riot-shield.md), [player death](vr-player-death.md) |
