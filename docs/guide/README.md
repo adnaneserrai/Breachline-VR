@@ -24,3 +24,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 
 - [Holding, stowing and changing hands](carry.md)
 - [Physical reload basics](reload.md)
+- [Waist quick loading](quick-load.md)
