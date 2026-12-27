@@ -1,0 +1,12 @@
+# Spielerhandbuch
+
+So spielst du jeden Teil der Kampagne in VR. Dieselben Anleitungen stehen im
+Launcher. Die Tasten gelten für Quest-Touch-Controller mit der
+Standardbelegung.
+
+These pages are written by `tools/build_player_guide.py`. To correct one, change
+`src/client/resources/launcher/help-content.json` and run the tool again.
+
+## Bewegung und Steuerung
+
+- [Controller kennenlernen](controls.md)
