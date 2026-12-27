@@ -47,3 +47,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [P90](p90.md)
 - [KRISS Vector](vector.md)
 - [AK-47](ak47.md)
+- [M4A1](m4.md)
