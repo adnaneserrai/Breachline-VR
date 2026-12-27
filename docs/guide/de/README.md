@@ -29,3 +29,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Brustmesser und Nahkampf](knife.md)
 - [Nachtsicht](nightvision.md)
 - [Claymores und Bauchausrüstung](claymore.md)
+- [Besondere Wurfobjekte](throwables.md)
