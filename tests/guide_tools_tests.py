@@ -47,6 +47,12 @@ class PlayerGuide(unittest.TestCase):
         page = build_player_guide.page(article("m4", recipe="magazine"), {}, RECIPES, "fr")
         self.assertIn("1. Remove the magazine.\n2. Fire.\n", page)
 
+    def test_every_language_names_every_category(self) -> None:
+        for language, words in build_player_guide.LANGUAGES.items():
+            with self.subTest(language=language):
+                self.assertEqual(len(words.categories), len(build_player_guide.CATEGORIES))
+                self.assertTrue(all(words.categories))
+
 
 class SettingsReference(unittest.TestCase):
     def test_groups_keep_the_launcher_order(self) -> None:
