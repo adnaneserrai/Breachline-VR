@@ -46,3 +46,9 @@ test("the game's anti-aliasing is given back once", () => {
   assert.equal(takeAntialiasing(), "SMAA 1x");
   assert.equal(takeAntialiasing(), null);
 });
+
+test("anti-aliasing that was already off is not remembered", () => {
+  rememberAntialiasing("None");
+  rememberAntialiasing(undefined);
+  assert.equal(takeAntialiasing(), null);
+});
