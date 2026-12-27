@@ -39,7 +39,7 @@ headset acceptance where those boundaries matter.
 | Carry and use | [Weapon carry and holsters](vr-weapon-carry.md), [pickup and switch presentation](vr-equip-presentation.md), [empty-hand world interaction](vr-world-interaction.md), [body-mounted equipment](vr-body-equipment.md), [ladders](vr-ladders.md) |
 | Close combat | [Physical melee](vr-melee.md), [melee customization](vr-melee-customization.md), [enemy combat](vr-enemy-combat.md), [special inventory knives](vr-special-knives.md), [riot shield](vr-riot-shield.md), [player death](vr-player-death.md) |
 | Vehicles and mounted weapons | [Driver weapons and vehicle interaction](vr-vehicles.md), [mounted turrets](vr-mounted-turret.md), [Wolverines sentry](vr-sentry.md) |
-| Mission actions | [Scripted control](vr-scripted-control.md), [scripted sequences](vr-scripted-sequences.md), [scripted free look](vr-scripted-free-look.md), [shared breach control](vr-breach-control.md), [special equipment](vr-special-equipment.md), [physical grenades](vr-grenades.md), [signal flare](vr-signal-flare.md), [official campaign cheats](vr-official-cheats.md), [cheat throwables](vr-cheat-throwables.md) |
+| Mission actions | [Scripted control](vr-scripted-control.md), [scripted sequences](vr-scripted-sequences.md), [scripted free look](vr-scripted-free-look.md), [shared breach control](vr-breach-control.md), [special equipment](vr-special-equipment.md), [physical grenades](vr-grenades.md), [signal flare](vr-signal-flare.md), [official campaign cheats](vr-official-cheats.md), [cheat throwables](vr-cheat-throwables.md), [HEI rounds](vr-hei-round.md) |
 
 ## Shared weapon mechanics
 
