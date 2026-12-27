@@ -202,3 +202,11 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | EXO Punch | On or off | Boost your physical melee damage and launch enemies on lethal hits. Bullets and explosions are unaffected. Requires ragdolls in Advanced Graphics. | `vr_exoPunch` |
 | High-explosive ammo | On or off | Adds a small explosion to ordinary bullet impacts. Shotguns, M200, WA2000 and Barrett fire underbarrel grenades instead, using the original ammunition and reload mechanics. | `vr_heiRound` |
+
+## Other
+
+### Weapon feedback
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Hit / kill audio | Choice | Choose hit and kill sounds. MW2019 is the default. Combat audio and music briefly lower during feedback; dialogue is preserved. | `vr_killfeedStyle` |
