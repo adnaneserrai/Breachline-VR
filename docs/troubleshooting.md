@@ -124,3 +124,8 @@ Redo the controller calibration in the VR settings. The settings are listed in
 
 Release the buttons, move the hand closer and press again. More cases are in the
 [player guide](guide/world-trouble.md).
+
+### The ice climb starts over again and again
+
+Hold the trigger while the pick hits the ice, and keep holding it. Then do the same
+with the other hand. See [ice-pick climbing](guide/climbing.md).
