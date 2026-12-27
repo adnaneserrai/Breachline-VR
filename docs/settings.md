@@ -235,3 +235,17 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Hide all HUD | On or off | Hide game HUD and 3D HUD. Menus remain visible. | `vr_hideHud` |
+
+## Debug
+
+### Diagnostic probes
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Detailed view diagnostics | On or off |  | `vr_debugViewProbes` |
+| Automatic diagnostic reports | On or off |  | `vr_debugAutoSnapshots` |
+| CPU performance capture | On or off |  | `vr_debugPerfCapture` |
+| CPU wait timing | On or off | Measure key lock waits, lock hold times and VR/desktop frame waits. Included in vr_status and diagnostic packages. Applies on the next game start. | `vr_debugWaitTiming` |
+| Audio output diagnostics | On or off | Record the game output device, volume and mute state to investigate missing audio. Requires a game restart. | `vr_debugAudioOutput` |
+| Sun-shadow capture | On or off | Include sun-shadow evidence when collecting diagnostics with Ctrl+Shift+F8. Collection takes about 29 seconds. Applies on the next game start. | `vr_debugSunShadowCapture` |
+| Scene surface diagnostics | On or off |  | `vr_debugSceneModels` |
