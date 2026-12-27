@@ -81,3 +81,9 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Hands and weapon size | Number | Sizes first-person hands, weapons, grips and reload parts together. 100% is the original size, 80% is 0.8x and 20% is 0.2x. Tracked wrist positions stay fixed. Applies on the next game launch. | `vr_firstPersonScale` |
+
+### Controller compatibility
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Controller pose pipeline | Choice | Standard uses OpenXR grip and aim coordinates. Legacy restores the previous implementation. Each keeps separate hand calibration. Changing the pipeline takes effect on the next game launch. | `vr_controllerPoseMode` |
