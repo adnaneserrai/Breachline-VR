@@ -49,6 +49,23 @@ controllers with the default bindings.""",
         related="See also:",
         back="Back to the player guide",
     ),
+    "fr": Language(
+        folder="fr",
+        heading="Guide du joueur",
+        intro="""Comment jouer chaque partie de la campagne en VR. Les mêmes explications sont
+dans le launcher. Les boutons sont ceux des manettes Quest Touch, avec les
+réglages d'origine.""",
+        categories=(
+            "Déplacements et contrôles",
+            "Interactions avec le monde",
+            "Mains et équipement",
+            "Armes",
+            "Missions et scènes scénarisées",
+        ),
+        spoiler="Cette page raconte un moment de la campagne.",
+        related="Voir aussi :",
+        back="Retour au guide du joueur",
+    ),
 }
 MAINTENANCE = """These pages are written by `tools/build_player_guide.py`. To correct one, change
 `src/client/resources/launcher/help-content.json` and run the tool again."""
