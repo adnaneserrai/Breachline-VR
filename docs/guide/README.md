@@ -78,3 +78,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [AT4](at4.md)
 - [Stinger](stinger.md)
 - [Javelin](javelin.md)
+- [Underbarrel M203, GP-25 and shotgun](underbarrel.md)
