@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "scene_surface_layout.hpp"
+#include "game/build.hpp"
 #include "scene_surface_storage_contract.hpp"
 #include "console.hpp"
 #include "loader/component_loader.hpp"
@@ -45,7 +46,7 @@ namespace scene_surface_storage
 			if(!target_identity::get().compatibility_probe_passed)
 				throw std::runtime_error("surface storage requires the verified H2 image");
 			const auto displacement=reinterpret_cast<std::intptr_t>(banks.data())-
-				static_cast<std::intptr_t>(native_first_frontend);
+				static_cast<std::intptr_t>(game_build::data(native_first_frontend));
 			if(displacement<=0 || displacement>INT32_MAX || displacement%index_unit)
 				throw std::runtime_error("expanded surface banks are outside native displacement range");
 			auto patches=contract::patches;
@@ -55,6 +56,13 @@ namespace scene_surface_storage
 			for(auto& patch:patches)
 			{
 				verify(patch.address,patch.before.data(),patch.size);
+				// A guard is only compared. Its bytes can hold a data address, which is
+				// not the same in every game build: keep the ones in memory.
+				if(!patch.dynamic && patch.before==patch.after)
+				{
+					std::memcpy(patch.before.data(),reinterpret_cast<const void*>(patch.address),patch.size);
+					patch.after=patch.before;
+				}
 				if(patch.dynamic)
 				{
 					std::uint32_t original{};

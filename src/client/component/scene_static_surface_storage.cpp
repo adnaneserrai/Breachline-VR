@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "scene_static_surface_layout.hpp"
+#include "game/build.hpp"
 #include "console.hpp"
 #include "loader/component_loader.hpp"
 #include "loader/target_identity.hpp"
@@ -34,7 +35,7 @@ namespace scene_static_surfaces
 		void post_unpack()override
 		{
 			if(!target_identity::get().compatibility_probe_passed)throw std::runtime_error("static surface storage requires verified H2 image");
-			const auto displacement=reinterpret_cast<std::uintptr_t>(banks.data())-scene_surface_storage::native_first_frontend;
+			const auto displacement=reinterpret_cast<std::uintptr_t>(banks.data())-game_build::data(scene_surface_storage::native_first_frontend);
 			std::array<std::array<std::uint8_t,8>,operands.size()> replacements{};
 			for(unsigned i=0;i<operands.size();++i)
 			{
