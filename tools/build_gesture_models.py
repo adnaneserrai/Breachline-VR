@@ -464,33 +464,133 @@ def magazine():  # origin: top end, hangs down
     return s.out()
 
 
+def ak_x(px):  # measured on a side view of the game's weapon, 1500 pixels long
+    return 0.5315 - px / 1690
+
+
+def ak_z(px):
+    return -0.030 + (360 - px) / 1690
+
+
+def side_box(s, x, z, half_width, shade, rot=None, y=0.0, **more):
+    """A box between two columns and two rows of that side view."""
+    (x0, x1), (z0, z1) = map(ak_x, x), map(ak_z, z)
+    half = (abs(x1 - x0) / 2, half_width, abs(z1 - z0) / 2)
+    s.box(((x0 + x1) / 2, y, (z0 + z1) / 2), half, shade, *([rot] if rot else []), **more)
+
+
 def ak():  # the frame of rifle(), for the weapons under a Kalashnikov
     s = Prop()
-    s.box((0.02, 0, 0.046), (0.120, 0.017, 0.020), 0.75)
-    s.cyl((-0.085, 0, 0.066), (0.125, 0, 0.066), 0.0165, 0.0165, 0.85, 12)
-    s.box((-0.014, 0, -0.022), (0.015, 0.013, 0.05), 1.0, (0, 16, 0))
-    s.box((-0.190, 0, 0.030), (0.095, 0.014, 0.022), 1.05, (0, -8, 0), taper=(1, 0.7))
-    s.box((-0.288, 0, 0.016), (0.006, 0.015, 0.040), 0.5, (0, -8, 0))
-    s.box((0.205, 0, 0.044), (0.068, 0.019, 0.014), 1.05)
-    s.cyl((0.145, 0, 0.074), (0.265, 0, 0.074), 0.013, 0.012, 1.05, 12)
-    s.cyl((0.13, 0, 0.055), (0.44, 0, 0.055), 0.0085, 0.0085, 0.55)
-    s.cyl((0.265, 0, 0.074), (0.33, 0, 0.070), 0.0075, 0.0075, 0.55)
-    s.cyl((0.44, 0, 0.055), (0.475, 0, 0.055), 0.011, 0.011, 0.45)
-    s.box((0.415, 0, 0.078), (0.005, 0.004, 0.022), 0.5)
-    s.box((0.120, 0, 0.086), (0.020, 0.008, 0.005), 0.5)
-    s.ring((0.024, 0, 0.008), 0.017, 0.0028, 0.5)
+    metal, plastic = 0.55, 1.12
+    bore = ak_z(118)
+    s.cyl((ak_x(500), 0, bore), (ak_x(40), 0, bore), 0.0100, 0.0095, 0.50, 16)  # barrel
+    s.cyl((ak_x(78), 0, bore), (ak_x(8), 0, bore), 0.0140, 0.0140, 0.42, 18)  # muzzle brake
+    s.cyl((ak_x(300), 0, ak_z(152)), (ak_x(90), 0, ak_z(150)), 0.0032, 0.0032, 0.45, 10)  # rod
+    side_box(s, (82, 118), (45, 128), 0.0085, metal)  # front sight
+    for y in (-1, 1):
+        side_box(s, (76, 98), (5, 50), 0.0016, 0.45, y=y * 0.0085)
+    side_box(s, (85, 90), (12, 50), 0.0014, 0.7)
+    side_box(s, (190, 222), (48, 135), 0.0100, metal, (0, 12, 0))  # gas block
+    s.cyl((ak_x(290), 0, ak_z(65)), (ak_x(205), 0, ak_z(65)), 0.0115, 0.0115, metal, 16)
+    side_box(s, (290, 497), (92, 192), 0.0225, plastic)  # lower handguard
+    side_box(s, (290, 470), (188, 202), 0.0125, 0.6)
+    for z in (124, 136, 148, 160):
+        side_box(s, (350, 478), (z, z + 5), 0.0237, 0.7)
+    side_box(s, (290, 432), (30, 88), 0.0175, plastic)  # upper handguard
+    side_box(s, (290, 432), (18, 32), 0.0105, plastic)
+    for x in range(296, 430, 22):
+        side_box(s, (x, x + 11), (13, 20), 0.0105, 0.8)
+    side_box(s, (300, 420), (38, 46), 0.0185, 0.4)
+    side_box(s, (282, 344), (102, 160), 0.0250, 0.5)  # front ring
+    side_box(s, (436, 545), (22, 95), 0.0140, metal)  # rear sight
+    side_box(s, (470, 572), (8, 24), 0.0070, 0.5, (0, 3, 0))
+    side_box(s, (500, 1012), (92, 205), 0.0195, metal)  # receiver
+    side_box(s, (790, 1015), (195, 232), 0.0190, metal)
+    side_box(s, (512, 615), (142, 190), 0.0207, 0.68)
+    s.cyl((ak_x(930), 0, ak_z(82)), (ak_x(545), 0, ak_z(82)), 0.0245, 0.0245, 0.62, 20)  # cover
+    s.cyl((ak_x(1005), 0, ak_z(108)), (ak_x(930), 0, ak_z(82)), 0.0120, 0.0245, 0.62, 20)
+    for x in (605, 800, 890):
+        s.cyl((ak_x(x + 8), 0, ak_z(82)), (ak_x(x), 0, ak_z(82)), 0.0258, 0.0258, 0.5, 20)
+    side_box(s, (645, 855), (8, 24), 0.0110, 0.5)  # optic rail and its side mount
+    for x in range(650, 850, 24):
+        side_box(s, (x, x + 12), (3, 10), 0.0110, 0.5)
+    for x in (655, 762):
+        side_box(s, (x - 20, x + 20), (20, 70), 0.0040, 0.5, (-22, 0, 0), y=0.0200)
+        side_box(s, (x - 22, x + 22), (68, 150), 0.0035, 0.5, y=0.0265)
+    side_box(s, (665, 850), (150, 182), 0.0040, 0.45, y=0.0235)
+    side_box(s, (690, 735), (52, 62), 0.0110, 0.9, y=-0.0320)  # charging handle
+    # Trigger group and grip.
+    side_box(s, (700, 752), (205, 278), 0.0075, metal)
+    side_box(s, (730, 850), (298, 308), 0.0055, 0.5)
+    side_box(s, (728, 738), (225, 305), 0.0055, 0.5)
+    side_box(s, (840, 850), (250, 305), 0.0055, 0.5)
+    side_box(s, (800, 811), (222, 285), 0.0035, 0.75, (0, -12, 0))
+    side_box(s, (840, 945), (232, 478), 0.0150, plastic, (0, 12, 0), taper=(0.85, 1), bevel=0.45)
+    for z in (300, 352, 404):
+        side_box(s, (846 + (z - 300) // 4, 862 + (z - 300) // 4), (z, z + 34), 0.0130, plastic)
+    # Stock, drawn slid in than in the side view.
+    short = 130
+    s.cyl((ak_x(1120), 0, ak_z(175)), (ak_x(1000), 0, ak_z(175)), 0.0195, 0.0195, 0.5, 18)
+    side_box(s, (1065 - short, 1405 - short), (138, 255), 0.0200, plastic, bevel=0.4)
+    side_box(s, (1070 - short, 1400 - short), (176, 183), 0.0207, 0.55)
+    side_box(s, (1160 - short, 1395 - short), (285, 315), 0.0060, 0.8, (0, 12, 0))
+    side_box(s, (1290 - short, 1400 - short), (318, 372), 0.0060, 0.8, (0, 38, 0))
+    side_box(s, (1400 - short, 1470 - short), (128, 430), 0.0185, 0.45, (0, -3, 0), bevel=0.35)
     return s.out()
 
 
 def ak_magazine():  # origin: top end, curves forward
     s = Prop()
-    for n in range(6):
-        a = n * 9.0
-        r = 0.150
-        x = r * (1 - np.cos(np.radians(a)))
-        z = -r * np.sin(np.radians(a))
-        s.box((x + 0.002, 0, z - 0.010), (0.021, 0.0115, 0.0145), 0.85 if n % 2 else 0.7, (0, -a, 0))
-    s.box((0, 0, 0.008), (0.017, 0.006, 0.005), 1.25)
+    r, step, count = 0.357, 4.0, 10
+    width = 0.0325
+    for n in range(count):
+        a = np.radians((n + 0.5) * step)
+        x, z = r * (1 - np.cos(a)), -r * np.sin(a)
+        turn = (0, -(n + 0.5) * step, 0)
+        s.box((x, 0, z), (width, 0.0125, 0.0140), 1.05, turn, bevel=0.03)
+        s.box((x, 0, z), (width + 0.0008, 0.0138, 0.0014), 0.75, turn)  # waffle ribs
+        for d in (-0.021, 0.0, 0.021):
+            s.box((x + d * np.cos(a), 0, z + d * np.sin(a)), (0.0014, 0.0138, 0.0135), 0.75, turn)
+    a = np.radians(count * step)
+    s.box((r * (1 - np.cos(a)), 0, -r * np.sin(a) - 0.003), (width + 0.003, 0.0148, 0.0045), 0.45, (0, -count * step, 0))
+    return s.out()
+
+
+def module_shotgun():
+    # The short pump shotgun under that rifle, in the same frame. Measured on a
+    # side view of the game's own model, like ak().
+    s = Prop()
+    s.cyl((0.400, 0, 0.038), (0.590, 0, 0.038), 0.0132, 0.0132, 0.55, 20)  # barrel
+    s.cyl((0.400, 0, 0.006), (0.578, 0, 0.006), 0.0115, 0.0115, 0.65, 18)  # tube
+    s.cyl((0.574, 0, 0.006), (0.594, 0, 0.006), 0.0145, 0.0130, 0.50, 18)
+    s.cyl((0.566, 0, 0.038), (0.578, 0, 0.038), 0.0152, 0.0152, 0.45, 20)  # muzzle clamp
+    s.box((0.572, 0, 0.022), (0.006, 0.0095, 0.0170), 0.45)
+    s.box((0.572, 0, -0.018), (0.0045, 0.0060, 0.0120), 0.45)  # hand stop
+    s.box((0.572, 0, -0.030), (0.0075, 0.0060, 0.0025), 0.45)
+    s.box((0.345, 0, 0.011), (0.060, 0.0165, 0.0295), 0.62)  # receiver
+    s.box((0.254, 0, 0.004), (0.034, 0.0160, 0.0220), 0.62)
+    s.box((0.256, 0, 0.022), (0.036, 0.0150, 0.0110), 0.62, (0, -18, 0))
+    s.box((0.2185, 0, 0.000), (0.0015, 0.0120, 0.0150), 0.25)
+    s.box((0.352, -0.0170, 0.020), (0.034, 0.0012, 0.0095), 0.25)  # ejection port
+    s.box((0.372, 0, -0.0190), (0.032, 0.0110, 0.0012), 0.22)  # loading port
+    s.box((0.300, 0, -0.0200), (0.030, 0.0080, 0.0040), 0.5)  # trigger guard
+    s.ring((0.268, 0, -0.0400), 0.0185, 0.0030, 0.5)
+    s.box((0.262, 0, -0.0360), (0.0022, 0.0035, 0.0120), 0.8, (0, -14, 0))
+    s.box((0.336, 0, 0.051), (0.066, 0.0110, 0.0060), 0.45)  # rail mount
+    s.box((0.336, 0, 0.060), (0.066, 0.0145, 0.0050), 0.5)
+    for x in (0.302, 0.372):
+        s.box((x, 0.0160, 0.060), (0.0080, 0.0040, 0.0060), 0.4)
+    return s.out()
+
+
+def module_pump():  # origin: middle, around the tube
+    s = Prop()
+    s.cyl((-0.046, 0, -0.001), (0.046, 0, -0.001), 0.0215, 0.0205, 0.95, 22)
+    s.cyl((-0.056, 0, -0.001), (-0.046, 0, -0.001), 0.0160, 0.0215, 0.95, 22)
+    for x in np.arange(-0.040, 0.043, 0.0118):
+        s.cyl((x, 0, -0.001), (x + 0.0030, 0, -0.001), 0.0226, 0.0226, 0.55, 22)
+    for y in (-1, 1):
+        s.box((-0.075, y * 0.0125, 0.012), (0.045, 0.0016, 0.0040), 0.5)  # action bars
     return s.out()
 
 
@@ -868,7 +968,7 @@ def flare_cap():  # origin: middle
 props = [torso(), vest(), pouch(), rifle(), magazine(), grenade(), pin(), knife(), pick(), goggles(), rope()]
 props += [machinegun(), cover(), ammobox(), belt(), charging_handle(), launcher(), launcher_tube(), round40()]
 props += [shotgun(), pump(), shell(), lever(), break_stock(), break_barrel(), revolver(), cylinder(), loader()]
-props += [sniper(), bolt(), rpg(), rocket(), flare(), flare_cap(), ak(), ak_magazine()]
+props += [sniper(), bolt(), rpg(), rocket(), flare(), flare_cap(), ak(), ak_magazine(), module_shotgun(), module_pump()]
 R_, L_ = controller("right"), controller("left")
 order = lambda c, a, b: [c[k] for k in ("controller_mesh", "thumbstick", "trigger", "squeeze", a, b)]
 meshes = order(R_, "a_button", "b_button") + order(L_, "x_button", "y_button")
