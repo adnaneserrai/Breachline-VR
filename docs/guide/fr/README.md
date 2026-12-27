@@ -25,3 +25,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Tenir, ranger et changer de main](carry.md)
 - [Bases du rechargement physique](reload.md)
 - [Chargement rapide à la taille](quick-load.md)
+- [Grenades, flash et fumigènes](grenades.md)
