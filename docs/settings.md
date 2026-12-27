@@ -128,3 +128,10 @@ texts. Run the tool again after changing a setting.
 | Near-eye sight attraction | On or off | Move compatible sights smoothly toward your eye when aiming with both hands. Turn off to keep the tracked weapon position. Automatic ADS and scope zoom remain available. On by default. | `vr_adsComfort` |
 | Allow sprint while aiming | On or off | Keep aiming down sights when starting or continuing a sprint. Stamina, stance and mission restrictions still apply. On by default. | `vr_adsSprint` |
 | Aim assist strength | Number |  | `vr_aimAssistStrength` |
+
+### Enemy close combat
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Enemy melee damage multiplier | Number | 0.1–2.0× · Default 0.5×. Includes dog bites. 1× restores original damage. | `vr_enemyMeleeDamageScale` |
+| Prevent dog knockdowns | On or off | On by default. Dogs still bite, but do not pin the player down. | `vr_disableDogPounce` |
