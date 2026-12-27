@@ -24,7 +24,19 @@ namespace vr::gameplay::gesture_demo
 		case gesture::module_shell:
 		case gesture::flare:
 		case gesture::stow:
+		case gesture::vest_gun:
+		case gesture::mine:
+		case gesture::steer:
+		case gesture::turret:
+		case gesture::lock_on:
+		case gesture::pull_out:
 		case gesture::belly: return 5.0;
+		case gesture::case_open:
+		case gesture::crawl:
+		case gesture::draw_back: return 4.2;
+		case gesture::aim:
+		case gesture::zoom:
+		case gesture::sensor_fold:
 		case gesture::prone: return 3.2;
 		case gesture::cover_open:
 		case gesture::box_remove:
@@ -34,10 +46,10 @@ namespace vr::gameplay::gesture_demo
 		case gesture::charge:
 		case gesture::launcher_open:
 		case gesture::launcher_close: return 3.6;
-		case gesture::bolt_cycle:
+		case gesture::bolt_cycle: return 4.6;
 		case gesture::module_fire:
 		case gesture::module_shot:
-		case gesture::gp25_fire: return 4.6;
+		case gesture::gp25_fire: return 5.8;
 		case gesture::pump:
 		case gesture::module_pump:
 		case gesture::lever:
@@ -52,7 +64,6 @@ namespace vr::gameplay::gesture_demo
 	{
 		front, // Controllers in front of the player at life size, ready to copy.
 		mannequin, // Reaches a pocket, so it needs the body for scale.
-		loading, // The same from the other side, where the loading hand is.
 		weapon, // A weapon on its own.
 		weapon_right // The same from the other side.
 	};
@@ -67,7 +78,14 @@ namespace vr::gameplay::gesture_demo
 		case gesture::goggles_down:
 		case gesture::goggles_up:
 		case gesture::belly:
+		case gesture::vest_gun:
+		case gesture::mine:
+		case gesture::aim:
+		case gesture::lock_on:
+		case gesture::pull_out:
+		case gesture::draw_back:
 		case gesture::stow: return scene::mannequin;
+		case gesture::sensor_fold:
 		case gesture::box_insert:
 		case gesture::shell_load:
 		case gesture::break_load:
@@ -75,7 +93,7 @@ namespace vr::gameplay::gesture_demo
 		case gesture::rocket_load:
 		case gesture::launcher_load:
 		case gesture::gp25_load:
-		case gesture::module_shell: return scene::loading;
+		case gesture::module_shell:
 		case gesture::cover_open:
 		case gesture::box_remove:
 		case gesture::belt_lay:
@@ -277,10 +295,10 @@ namespace vr::gameplay::gesture_demo
 			add_controller(out, source, at, false, state);
 			add_cues(out, source, at, false, state);
 		}
-		inline void belly(figure& out, const models& source, float t) noexcept
+		inline void belly(figure& out, const models& source, float t, bool gun = false) noexcept
 		{
-			// Take the device from the belt, bring it up, use its trigger.
-			const vec pocket{.055f, -.020f, -.62f};
+			// Take the device from the belt, or the gun from the vest, bring it up, use its trigger.
+			const vec pocket = gun ? vec{.055f, -.040f, -.36f} : vec{.055f, -.020f, -.62f};
 			const std::array right_keys{key{0, {.24f, -.16f, -.46f}, 0, 10}, key{.16f, pocket, 0, 30},
 				key{.24f, pocket, 0, 30}, key{.50f, {.26f, -.10f, -.30f}, 8, 6}, key{.88f, {.26f, -.10f, -.30f}, 8, 6},
 				key{1, {.24f, -.16f, -.46f}, 0, 10}};
@@ -291,8 +309,13 @@ namespace vr::gameplay::gesture_demo
 			auto item = kept;
 			if (t > .20f && t < .90f)
 				item = {spatial_math::transform_point(right, {.110f, .030f, .030f}), right.rotation, .55f};
-			out.add(mesh::ammo_box, paint::object, layer::object, .5f, item);
-			mannequin(out, source, right, state, {{.20f, .18f, -.46f}, yaw_left(-10)}, {});
+			if (gun)
+			{
+				item = {spatial_math::transform_point(right, old_grip), right.rotation};
+				if (t > .20f && t < .90f) out.add(mesh::revolver, paint::object, layer::object, .25f, item);
+			}
+			else out.add(mesh::ammo_box, paint::object, layer::object, .5f, item);
+			mannequin(out, source, right, state, {{.20f, .18f, -.46f}, yaw_left(-10)}, {}, 0, gun ? 1 - ramp(t, .20f, .30f) : 0);
 			add_close_up(out, source, false, state);
 		}
 		inline void stow(figure& out, const models& source, float t) noexcept
@@ -348,6 +371,183 @@ namespace vr::gameplay::gesture_demo
 			const auto at = turned(1, 105);
 			add_controller(out, source, at, false, state);
 			add_cues(out, source, at, false, state);
+		}
+		inline constexpr anchor resting_left{{.20f, .18f, -.46f}, {0, 0, -.0871557f, .9961947f}};
+		inline void mine(figure& out, const models& source, float t) noexcept
+		{
+			// Hold Trigger to see where it will stand, let go to put it there.
+			const vec pocket{.055f, -.020f, -.62f};
+			const std::array right_keys{key{0, {.24f, -.16f, -.46f}, 0, 10}, key{.12f, pocket, 0, 30}, key{.18f, pocket, 0, 30},
+				key{.36f, {.28f, -.08f, -.34f}, -12, 4}, key{.86f, {.28f, -.08f, -.34f}, -12, 4}, key{1, {.24f, -.16f, -.46f}, 0, 10}};
+			const auto right = sample(right_keys, t);
+			const float aiming = pulse(t, .40f, .46f, .68f, .73f);
+			const input state{.trigger = aiming, .grip = pulse(t, .12f, .17f, .84f, .90f), .shows_trigger = t > .34f && t < .78f,
+				.shows_grip = t <= .34f};
+			const bool placed = t > .72f;
+			if (!placed) out.add(mesh::mine, paint::object, layer::object, .35f, t < .16f ? anchor{{.12f, 0, -.66f}} :
+				anchor{spatial_math::transform_point(right, {.110f, .030f, -.03f}), right.rotation});
+			const anchor ground{{.62f, 0, -.80f}, {0, 0, 0, 1}, 1.25f};
+			if (aiming > .4f || placed) out.add(mesh::mine, paint::object, layer::object, placed ? .25f : 1.f, ground);
+			if (aiming > .4f && !placed)
+				for (int n = 0; n < 4; ++n)
+					out.add(mix({.36f, -.08f, -.38f}, {.60f, 0, -.70f}, .08f + .25f * n), mix({.36f, -.08f, -.38f}, {.60f, 0, -.70f}, .20f + .25f * n),
+						.003f, .003f, paint::active, layer::object);
+			mannequin(out, source, right, state, resting_left, {});
+			add_close_up(out, source, false, state, .20f);
+		}
+		// Raises a weapon to the eye. A guided launcher also waits for its target.
+		inline void raise(figure& out, const models& source, float t, bool launcher) noexcept
+		{
+			const float up = pulse(t, .10f, .34f, .90f, 1);
+			const vec eye = launcher ? vec{.20f, -.13f, -.155f} : vec{.27f, -.045f, -.155f};
+			const anchor right{mix({.24f, -.14f, -.42f}, eye, up), pitch_up(-18 * (1 - up))};
+			const anchor gun{spatial_math::transform_point(right, old_grip), right.rotation};
+			out.add(launcher ? mesh::rpg : mesh::rifle, paint::object, layer::object, .15f, gun);
+			if (!launcher) out.add(mesh::magazine, paint::object, layer::object, 0,
+				spatial_math::compose(gun, {{.095f, 0, .020f}}));
+			const anchor left{spatial_math::sub(spatial_math::transform_point(gun, {.20f, .015f, -.020f}),
+				spatial_math::rotate(right.rotation, mirrored(old_grip, true))), right.rotation};
+			const input state{.trigger = launcher ? pulse(t, .72f, .77f, .84f, .88f) : 0.f, .grip = 1,
+				.shows_trigger = launcher && t > .60f && t < .92f};
+			const float sight = launcher ? .075f : .105f;
+			const vec from = spatial_math::transform_point(gun, {.36f, 0, sight});
+			if (up > .95f && t < .92f)
+			{
+				// The line of sight, from the eye to the target.
+				const vec target{1.02f, from[1], from[2]};
+				for (int n = 0; n < 5; ++n)
+					out.add(mix(from, target, .2f * n), mix(from, target, .2f * n + .1f), .0022f, .0022f, paint::active, layer::object);
+				// The frame closes around the target when it is locked.
+				const float size = launcher ? .085f - .040f * ramp(t, .40f, .62f) : .045f, line = launcher && t < .62f ? .0025f : .005f;
+				for (const float y : {-1.f, 1.f})
+					for (const float z : {-1.f, 1.f})
+					{
+						const vec corner = spatial_math::add(target, {0, y * size, z * size});
+						out.add(corner, spatial_math::add(corner, {0, -y * size * .5f, 0}), line, line, paint::active, layer::object);
+						out.add(corner, spatial_math::add(corner, {0, 0, -z * size * .5f}), line, line, paint::active, layer::object);
+					}
+			}
+			mannequin(out, source, right, state, left, {.grip = 1});
+			if (launcher) add_close_up(out, source, false, state);
+		}
+		inline void pull_out(figure& out, const models& source, float t) noexcept
+		{
+			// The knife leaves the chest as the hand pulls and the wrist turns.
+			const float pulled = ramp(t, .36f, .74f), held = pulse(t, .20f, .27f, .88f, .94f);
+			const float twist = std::sin(std::clamp((t - .36f) / .38f, 0.f, 1.f) * 540 * degree) * 38;
+			const vec wound{.145f, 0, -.34f}, hilt = spatial_math::add(wound, {.15f * pulled, -.02f * pulled, .02f * pulled});
+			const vec reach = mix({.30f, -.15f, -.44f}, hilt, pulse(t, .02f, .18f, .92f, 1));
+			const quat turn = spatial_math::multiply(yaw_left(70), roll_right(twist));
+			const anchor right{spatial_math::sub(reach, spatial_math::rotate(turn, old_grip)), turn};
+			const input state{.grip = held, .shows_grip = true};
+			out.add(mesh::knife, paint::object, layer::object, .3f + .7f * held,
+				{hilt, spatial_math::multiply(roll_right(twist), pitch_up(90))});
+			if (t > .28f && t < .80f) weapon_demo::motion_arrow(out, {.22f, 0, -.22f}, {.40f, 0, -.22f}, {0, 0, 1});
+			mannequin(out, source, right, state, resting_left, {});
+			add_close_up(out, source, false, state);
+		}
+		inline void draw_back(figure& out, const models& source, float t) noexcept
+		{
+			// Only the arm matters here; the scene throws by itself.
+			const std::array right_keys{key{0, {.32f, -.17f, -.14f}, 20}, key{.22f, {.32f, -.17f, -.14f}, 20},
+				key{.55f, {-.06f, -.27f, .03f}, 85}, key{.70f, {-.06f, -.27f, .03f}, 85}, key{.78f, {.38f, -.16f, .00f}, 0},
+				key{.90f, {.38f, -.16f, -.05f}, 0}, key{1, {.32f, -.17f, -.14f}, 20}};
+			const auto right = sample(right_keys, t);
+			anchor knife{spatial_math::transform_point(right, old_grip), right.rotation};
+			if (t > .77f) knife = {{.46f + (t - .77f) * 5, -.13f, .02f}};
+			if (t < .92f) out.add(mesh::knife, paint::object, layer::object, .5f, knife);
+			if (t > .10f && t < .66f) weapon_demo::motion_arrow(out, {.36f, -.20f, .17f}, {.06f, -.20f, .17f}, {0, 0, 1});
+			mannequin(out, source, right, {.grip = 1}, resting_left, {});
+		}
+		// Two handles in front of the player, with one controller large below them.
+		inline void add_detail(figure& out, const models& source, const input& state, bool grip) noexcept
+		{
+			const anchor detail{{.54f, 0, -.34f}, yaw_left(grip ? 75.f : 105.f), 2};
+			add_controller(out, source, detail, false, state);
+			add_cues(out, source, detail, false, state);
+		}
+		inline void steer(figure& out, const models& source, float t) noexcept
+		{
+			const float turn = 24 * (pulse(t, .34f, .46f, .54f, .64f) - pulse(t, .66f, .76f, .84f, .94f));
+			const anchor bar{{.60f, 0, .02f}, yaw_left(-turn)};
+			const auto at = [&](vec v) { return spatial_math::transform_point(bar, v); };
+			const vec left = at({-.10f, .25f, 0}), right = at({-.10f, -.25f, 0});
+			for (const float side : {-1.f, 1.f})
+			{
+				out.add(at({0, 0, .02f}), at({-.02f, side * .13f, .04f}), .012f, .012f, paint::object, layer::object);
+				out.add(at({-.02f, side * .13f, .04f}), at({-.11f, side * .30f, 0}), .012f, .015f, paint::object, layer::object);
+			}
+			out.add(at({0, 0, .02f}), {.72f, 0, -.16f}, .018f, .026f, paint::object, layer::object);
+			const float held = pulse(t, .02f, .08f, .97f, 1);
+			const input state{.trigger = pulse(t, .16f, .22f, .92f, .96f), .grip = held, .shows_trigger = t > .12f, .shows_grip = true,
+				.keeps_grip = t > .14f};
+			add_controller(out, source, {left, spatial_math::multiply(yaw_left(-turn), pitch_up(-10))}, true, {.grip = held, .shows_grip = true});
+			add_controller(out, source, {right, spatial_math::multiply(yaw_left(-turn), pitch_up(-10))}, false, state);
+			// Pull the hand on the side you want to go to.
+			if (std::abs(turn) > 4)
+			{
+				const float y = turn > 0 ? -.33f : .33f;
+				weapon_demo::motion_arrow(out, {.62f, y, .03f}, {.44f, y, .03f}, {0, 1, 0});
+			}
+			add_detail(out, source, state, false);
+		}
+		inline void turret(figure& out, const models& source, float t) noexcept
+		{
+			// Grip once to take over, then hold the handles, aim and fire.
+			const float reach = pulse(t, .16f, .30f, .95f, 1), held = pulse(t, .30f, .35f, .92f, .96f);
+			const float sway = 13 * std::sin(std::clamp((t - .42f) / .48f, 0.f, 1.f) * 360 * degree);
+			const anchor gun{{.62f, 0, .02f}, yaw_left(sway)};
+			const float tap = pulse(t, .02f, .06f, .10f, .14f), shooting = pulse(t, .44f, .49f, .88f, .92f);
+			const input state{.trigger = shooting, .grip = std::max(held, tap), .shows_trigger = t > .38f && t < .93f, .shows_grip = true,
+				.keeps_grip = t > .38f && t < .93f};
+			out.add(mesh::turret, paint::object, layer::object, .2f * held, gun);
+			for (const bool left : {false, true})
+			{
+				const vec handle = spatial_math::transform_point(gun, {0, left ? .110f : -.110f, 0});
+				const vec away{.40f, left ? .20f : -.20f, -.06f};
+				add_controller(out, source, {mix(away, handle, reach), spatial_math::multiply(gun.rotation, pitch_up(-24))}, left, state);
+			}
+			if (shooting > .8f)
+				for (int n = 0; n < 3; ++n)
+				{
+					const float x = .74f + .16f * (float(n) + float(std::fmod(t * 14, 1.f)));
+					out.add(spatial_math::transform_point(gun, {x, 0, .01f}), spatial_math::transform_point(gun, {x + .05f, 0, .01f}),
+						.004f, .004f, paint::active, layer::object);
+				}
+			add_detail(out, source, state, t < .38f);
+		}
+		inline void crawl(figure& out, const models& source, float t) noexcept
+		{
+			// One hand after the other reaches out, holds the ground and pulls.
+			const float ground = -.13f;
+			const auto grasped = [](float p) { return pulse(p, .16f, .21f, .50f, .55f); };
+			for (const bool left : {false, true})
+			{
+				const float p = std::fmod(t + (left ? .5f : 0.f), 1.f), side = left ? .16f : -.16f;
+				const std::array keys{key{0, {.52f, side, .02f}, 4}, key{.14f, {.66f, side, ground + .035f}, -20},
+					key{.22f, {.66f, side, ground + .035f}, -20}, key{.50f, {.36f, side, ground + .035f}, -20},
+					key{.62f, {.36f, side, .00f}, 0}, key{1, {.52f, side, .02f}, 4}};
+				add_controller(out, source, sample(keys, p), left, {.grip = grasped(p), .shows_grip = true});
+				if (grasped(p) > .5f) weapon_demo::motion_arrow(out, {.66f, side * 1.75f, ground}, {.42f, side * 1.75f, ground}, {0, 1, 0});
+			}
+			for (const float y : {-.34f, .34f}) out.add({.25f, y, ground}, {.85f, y, ground}, .003f, .003f, paint::object, layer::object);
+			for (const float x : {.25f, .45f, .65f, .85f}) out.add({x, -.34f, ground}, {x, .34f, ground}, .003f, .003f, paint::object, layer::object);
+			add_detail(out, source, {.grip = grasped(t), .shows_grip = true}, true);
+		}
+		inline void open_case(figure& out, const models& source, float t) noexcept
+		{
+			// Keep the case with one hand, open it fully, then let go of the screen.
+			const float open = ramp(t, .28f, .56f), held = pulse(t, .16f, .23f, .66f, .72f), closing = 1 - ramp(t, .95f, 1);
+			const anchor base{{.66f, 0, -.05f}, pitch_up(12)};
+			const anchor lid = spatial_math::compose(base, {{}, pitch_up(-112 * open * closing)});
+			out.add(mesh::case_base, paint::object, layer::object, 0, base);
+			out.add(mesh::case_lid, paint::object, layer::object, t > .72f ? .8f * closing : .35f * held, lid);
+			const input state{.grip = held, .shows_grip = true};
+			add_controller(out, source, {spatial_math::transform_point(base, {-.13f, .185f, -.01f}), pitch_up(-10)}, true, {.grip = 1});
+			vec hand = spatial_math::transform_point(lid, {-.235f, -.09f, .01f});
+			hand = mix(hand, {.42f, -.24f, -.06f}, std::max(1 - ramp(t, .02f, .15f), ramp(t, .73f, .86f)));
+			add_controller(out, source, {hand, pitch_up(10 + 25 * open)}, false, state);
+			add_detail(out, source, state, true);
 		}
 	}
 
@@ -415,7 +615,7 @@ namespace vr::gameplay::gesture_demo
 		case gesture::cylinder_close: weapon_demo::close_cylinder(out, source, t, left_handed); break;
 		case gesture::rocket_load:
 			weapon_demo::load(out, source, t, {mesh::rocket, {{.118f, 0, .075f}}, {.20f, .02f, 0}, {-.020f, .040f, -.050f},
-				{.10f, -.12f, -.24f}},
+				{-.178f, .09f, .24f}},
 				[&](const anchor& gun) { out.add(mesh::rpg, paint::object, layer::object, 0, gun); });
 			break;
 		case gesture::module_fire: weapon_demo::fire_module(out, source, t, true, false); break;
@@ -443,6 +643,20 @@ namespace vr::gameplay::gesture_demo
 		case gesture::use: detail::grab(out, source, t, false, false); break;
 		case gesture::flare: detail::flare(out, source, t); break;
 		case gesture::stow: detail::stow(out, source, t); break;
+		case gesture::vest_gun: detail::belly(out, source, t, true); break;
+		case gesture::mine: detail::mine(out, source, t); break;
+		case gesture::case_open: detail::open_case(out, source, t); break;
+		case gesture::sensor_fold: weapon_demo::fold_sensor(out, source, t); break;
+		case gesture::steer: detail::steer(out, source, t); break;
+		case gesture::turret: detail::turret(out, source, t); break;
+		case gesture::zoom:
+			stick(false, detail::pulse(t, .06f, .16f, .36f, .46f) - detail::pulse(t, .52f, .62f, .84f, .94f), 0);
+			break;
+		case gesture::aim: detail::raise(out, source, t, false); break;
+		case gesture::lock_on: detail::raise(out, source, t, true); break;
+		case gesture::crawl: detail::crawl(out, source, t); break;
+		case gesture::pull_out: detail::pull_out(out, source, t); break;
+		case gesture::draw_back: detail::draw_back(out, source, t); break;
 		case gesture::count: break;
 		}
 		return out;
@@ -451,6 +665,7 @@ namespace vr::gameplay::gesture_demo
 	// Sticks keep their own hand; everything that holds a weapon follows the player's.
 	inline bool follows_handedness(gesture value) noexcept
 	{
+		if (value == gesture::draw_back) return false; // The scene only watches the right arm.
 		return scene_of(value) != scene::front || value == gesture::grab || value == gesture::squeeze ||
 			value == gesture::fire || value == gesture::press_button || value == gesture::use;
 	}
@@ -460,13 +675,15 @@ namespace vr::gameplay::gesture_demo
 	{
 		if (value == gesture::climb) return {{.30f, 0, -.10f}};
 		if (value == gesture::leap) return {{.15f, 0, -.22f}};
+		if (value == gesture::steer || value == gesture::turret || value == gesture::crawl || value == gesture::case_open)
+			return {{.22f, 0, -.16f}};
 		const auto view = scene_of(value);
 		if (view == scene::front) return {{.18f, .16f, -.16f}, yaw_left(8)};
 		// Seen from the side, so the pocket, the weapon and both hands stay visible.
-		const float side = (view == scene::loading || view == scene::weapon) != left_handed ? -1.f : 1.f;
+		const float side = (view == scene::weapon) != left_handed ? -1.f : 1.f;
 		const quat turn = yaw_left(detail::right_side * side);
-		if (view == scene::mannequin || view == scene::loading) return {{1.15f, .50f * side, .04f}, turn, .9f};
-		return {{.86f, .14f * side, -.12f}, turn};
+		if (view == scene::mannequin) return {{1.15f, .50f * side, .04f}, turn, .9f};
+		return {{.92f, .14f * side, -.06f}, turn};
 	}
 	// The middle of what is shown, relative to the eyes when it appears.
 	inline vec focus(gesture value, bool left_handed) noexcept
@@ -474,7 +691,7 @@ namespace vr::gameplay::gesture_demo
 		const auto view = scene_of(value);
 		return spatial_math::transform_point(stage(value, left_handed),
 			view == scene::front ? vec{.55f, 0, 0} :
-			view == scene::mannequin || view == scene::loading ? vec{.35f, 0, -.35f} : vec{.12f, 0, -.10f});
+			view == scene::mannequin ? vec{.35f, 0, -.35f} : vec{.12f, 0, -.16f});
 	}
 	// Moves the figure to its stage. A left-handed player sees it mirrored, but
 	// with the real left controller, so its buttons keep their letters.
@@ -484,6 +701,7 @@ namespace vr::gameplay::gesture_demo
 		auto out = pose(source, value, seconds, flip);
 		const auto at = stage(value, flip);
 		const auto placed = to_affine(at);
+		std::size_t moved = 0; // Parts of a hand share their bones.
 		for (std::size_t i = 0; i < out.capsule_count; ++i)
 		{
 			auto& part = out.capsules[i];
@@ -499,13 +717,14 @@ namespace vr::gameplay::gesture_demo
 			const bool controller = flip && part.shape < mesh::hand;
 			if (controller)
 				part.shape = mesh((int(part.shape) + int(mesh::left_shell)) % int(mesh::hand));
-			for (std::size_t n = part.first_bone; n < std::size_t(part.first_bone) + part.bones; ++n)
+			for (std::size_t n = std::max<std::size_t>(part.first_bone, moved); n < std::size_t(part.first_bone) + part.bones; ++n)
 			{
 				auto& bone = out.bones[n];
 				if (flip) bone = multiply(across_y, bone);
 				if (controller) bone = multiply(bone, across_x);
 				bone = multiply(placed, bone);
 			}
+			moved = std::max(moved, std::size_t(part.first_bone) + part.bones);
 		}
 		return out;
 	}

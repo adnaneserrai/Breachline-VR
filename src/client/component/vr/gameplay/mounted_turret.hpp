@@ -7,6 +7,7 @@ namespace vr::gameplay::mounted
 	// Bounded publications; no entity scans or script calls on input/render threads.
 	bool active() noexcept;
 	bool hands_active() noexcept;
+	bool handles_held() noexcept; // A hand holds a handle after the takeover.
 	struct camera_view {game_view::camera_request request{};std::array<float,3> angles{};};
 	game_view::camera_request camera_request() noexcept;
 	// Final native-camera boundary, before HMD composition.

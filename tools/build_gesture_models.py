@@ -698,6 +698,83 @@ def torso():
     return dict(p=v, n=n, uv=np.tile([-1.0, 1.0], (len(v), 1)), i=i[:, ::-1])
 
 
+def waist():  # hips and thighs with a belt, in the frame of torso()
+    g = 0.0095
+    X = np.stack(np.meshgrid(np.arange(-0.17, 0.19, g), np.arange(-0.26, 0.26, g), np.arange(-0.90, -0.42, g), indexing="ij"), -1)
+
+    def cap(a, b, ra, rb):
+        a, b = np.array(a, float), np.array(b, float)
+        d = b - a
+        h = np.clip(((X - a) @ d) / (d @ d), 0, 1)
+        return np.linalg.norm(X - a - h[..., None] * d, axis=-1) - (ra + (rb - ra) * h)
+
+    def sm(a, b, k):
+        h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+        return b * (1 - h) + a * h - k * h * (1 - h)
+
+    f = cap((-0.01, 0.070, -0.625), (-0.01, -0.070, -0.625), 0.100, 0.100)
+    f = sm(f, cap((-0.008, 0.055, -0.545), (-0.008, -0.055, -0.545), 0.098, 0.098), 0.05)
+    f = np.maximum(f, X[..., 2] + 0.500)
+    for y in (0.085, -0.085):
+        f = np.minimum(f, cap((-0.005, y, -0.68), (0.020, y * 1.08, -0.815), 0.080, 0.064))
+    v, i, n, _ = measure.marching_cubes(f, 0, spacing=(g,) * 3)
+    v += np.array([-0.17, -0.26, -0.90])
+    s = Prop()
+    s.add(v, n, i[:, ::-1], 1.0)
+    low = v[np.abs(v[:, 2] + 0.600) < 0.012]
+    rim = []
+    for a in np.linspace(0, 2 * np.pi, 41):
+        d = np.array([np.cos(a), np.sin(a)])
+        aside = np.abs(low[:, 0] * d[1] - low[:, 1] * d[0])
+        rim.append(d * ((low[:, :2] @ d)[aside < 0.012].max() - 0.002))
+    for a, b in zip(rim, rim[1:]):
+        s.cyl((*a, -0.600), (*b, -0.600), 0.0110, 0.0110, 2.2, 8)
+    return s.out()
+
+
+def case_base():  # the remote control case; origin: middle of its hinge, x toward the hinge
+    s = Prop()
+    s.box((-0.115, 0, -0.013), (0.115, 0.155, 0.013), 0.55)
+    s.box((-0.085, 0, 0.001), (0.060, 0.130, 0.002), 1.3)
+    s.box((-0.190, 0, 0.001), (0.022, 0.045, 0.002), 1.6)
+    return s.out()
+
+
+def case_lid():  # origin: the hinge; closed it lies over the base
+    s = Prop()
+    s.box((-0.115, 0, 0.011), (0.115, 0.155, 0.009), 0.7)
+    s.box((-0.115, 0, 0.001), (0.095, 0.135, 0.002), 2.0)
+    return s.out()
+
+
+def mine():  # a claymore; origin: the ground between its legs, the front along +x
+    s = Prop()
+    for k in range(-2, 3):
+        a = k * 0.26
+        s.box((0.055 * np.cos(a) - 0.045, 0.110 * np.sin(a) * 1.25, 0.085), (0.014, 0.018, 0.042), 0.9, (0, 0, np.degrees(a)))
+    for y in (-0.055, 0.055):
+        for x in (-0.030, 0.045):
+            s.cyl((0.002, y, 0.045), (x, y * 1.15, 0), 0.0030, 0.0030, 0.6, 8)
+    s.cyl((0, 0, 0.125), (0, 0, 0.143), 0.006, 0.006, 1.5, 10)
+    return s.out()
+
+
+def turret():  # a mounted gun; origin: between its two handles
+    s = Prop()
+    s.box((0.17, 0, 0.0), (0.12, 0.048, 0.055), 0.75)
+    s.box((0.035, 0, 0.0), (0.020, 0.105, 0.012), 0.6)
+    s.cyl((0.29, 0, 0.010), (0.40, 0, 0.010), 0.038, 0.038, 0.6, 20)
+    for k in range(6):
+        a = k * np.pi / 3
+        s.cyl((0.40, 0.026 * np.cos(a), 0.010 + 0.026 * np.sin(a)), (0.70, 0.026 * np.cos(a), 0.010 + 0.026 * np.sin(a)), 0.0085, 0.0085, 0.9, 10)
+    s.cyl((0.66, 0, 0.010), (0.675, 0, 0.010), 0.040, 0.040, 0.5, 20)
+    s.cyl((0.19, 0, -0.05), (0.19, 0, -0.26), 0.022, 0.028, 0.55, 14)
+    for y in (-0.110, 0.110):
+        s.cyl((0, y, -0.055), (0, y, 0.055), 0.0145, 0.0145, 0.5, 14)
+        s.box((0.018, y, 0.0), (0.022, 0.008, 0.008), 0.6)
+    return s.out()
+
+
 def vest():
     s = Prop()
     for y in (0.048, -0.048):
@@ -965,17 +1042,36 @@ def flare_cap():  # origin: middle
     return s.out()
 
 
-props = [torso(), vest(), pouch(), rifle(), magazine(), grenade(), pin(), knife(), pick(), goggles(), rope()]
+body = torso()
+props = [body, vest(), pouch(), rifle(), magazine(), grenade(), pin(), knife(), pick(), goggles(), rope()]
 props += [machinegun(), cover(), ammobox(), belt(), charging_handle(), launcher(), launcher_tube(), round40()]
 props += [shotgun(), pump(), shell(), lever(), break_stock(), break_barrel(), revolver(), cylinder(), loader()]
-props += [sniper(), bolt(), rpg(), rocket(), flare(), flare_cap(), ak(), ak_magazine(), module_shotgun(), module_pump()]
+props += [sniper(), bolt(), rpg(), rocket(), flare(), flare_cap(), ak(), ak_magazine(), module_shotgun(), module_pump(), waist(), case_base(), case_lid(), mine(), turret()]
 R_, L_ = controller("right"), controller("left")
 order = lambda c, a, b: [c[k] for k in ("controller_mesh", "thumbstick", "trigger", "squeeze", a, b)]
 meshes = order(R_, "a_button", "b_button") + order(L_, "x_button", "y_button")
 h_ = hand("right")
-meshes += [
-    dict(p=h_["p"], n=h_["n"], uv=np.tile([-1.0, 1.0], (len(h_["p"]), 1)), i=h_["i"], j=h_["j"], w=h_["w"])
-] + props
+# The hand comes in parts, so that a finger can light up with the button it presses.
+part_of = np.zeros(25, int)
+part_of[2:5] = 1  # thumb
+part_of[6:10] = 2  # index finger
+for first in (10, 15, 20):
+    part_of[first + 1 : first + 5] = 3  # the fingers around the grip
+owner = part_of[h_["j"][np.arange(len(h_["p"])), h_["w"].argmax(1)]]
+owner = np.sort(owner[h_["i"]], axis=1)[:, 1]
+for part in range(4):
+    used, faces = np.unique(h_["i"][owner == part], return_inverse=True)
+    meshes.append(
+        dict(
+            p=h_["p"][used],
+            n=h_["n"][used],
+            uv=np.tile([-1.0, 1.0], (len(used), 1)),
+            i=faces.reshape(-1, 3),
+            j=h_["j"][used],
+            w=h_["w"][used],
+        )
+    )
+meshes += props
 o = bytearray(b"GDM1")
 names = ["hold", "loose", "trigger", "push", "pull", "click", "button"]
 o += struct.pack("<4I", len(meshes), 25, len(names), 1024)

@@ -22,6 +22,10 @@ namespace vr::hud_prompts
 	inline constexpr std::array definitions{
 		definition{key::ending_knife_pull,control::none},
 		definition{key::help_climb,control::none},
+		definition{key::help_turret,control::none},
+		definition{key::help_crawl,control::none},
+		definition{key::help_throw,control::none},
+		definition{key::help_lock,control::none},
 		definition{key::help_reload,control::none},
 		definition{key::help_reload_button,control::none},
 		definition{key::guide_bridge_open,control::release},

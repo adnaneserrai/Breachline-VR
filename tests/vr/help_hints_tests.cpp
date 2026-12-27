@@ -93,6 +93,27 @@ int main()
 	const auto both = lines(stacked({{"Sprint", true}}, {{"Jump", true}}));
 	check(both.size() == 2 && both[0][0].value == "Sprint" && both[1][0].value == "Jump", "two instructions use two lines");
 
+	scene_policy scenes;
+	now = 100;
+	const auto stay = [&](scene place, bool acting, std::uint64_t time)
+	{
+		auto shown = scene::none;
+		for (const auto end = now + time; now < end;) shown = scenes.update(place, acting, now += 100);
+		return shown;
+	};
+	check(stay(scene::turret, false, 1000) == scene::none, "a scene starts without a text in the way");
+	check(stay(scene::turret, false, 1000) == scene::turret, "a mounted gun is explained");
+	check(stay(scene::turret, true, 3000) == scene::none, "the text leaves once the gun is held");
+	check(stay(scene::none, false, 1000) == scene::none && stay(scene::turret, false, 5000) == scene::none,
+		"a gesture the player knows is not explained again");
+	check(stay(scene::crawl, false, 2000) == scene::crawl, "every scene is learned on its own");
+	for (int n = 0; n < 3; ++n)
+	{
+		check(stay(scene::lock_on, false, 2000) == scene::lock_on, "a guided launcher is explained");
+		stay(scene::none, false, 500);
+	}
+	check(stay(scene::lock_on, false, 2000) == scene::none, "a scene is explained a few times only");
+
 	namespace demo = vr::gameplay::gesture_demo;
 	using demo::gesture;
 	// Run from the repository root, like the build does.
@@ -145,8 +166,12 @@ int main()
 			check(close, "every gesture stays in front of the eyes");
 			check(smooth, "every gesture moves without jumps");
 			check(upright, "a left-handed player sees a real left controller");
-			check(pressed > .95f, "every gesture lights the control to press");
+			// Two gestures are about the arms alone.
+			check(pressed > .95f || value == gesture::aim || value == gesture::draw_back, "every gesture lights the control to press");
 		}
+	check(demo::same_place(gesture::module_shell, gesture::module_pump, 700) &&
+		!demo::same_place(gesture::module_shell, gesture::module_pump, 9000) &&
+		!demo::same_place(gesture::reload, gesture::module_shell, 100), "a weapon keeps its place between its steps");
 	check(demo::demonstration(game_text::key::help_climb) == gesture::climb &&
 		demo::demonstration(game_text::key::cinematic_skip) == gesture::none, "only gestures get a demonstration");
 

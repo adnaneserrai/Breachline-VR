@@ -498,6 +498,7 @@ namespace vr::gameplay::mounted
 		laser_ready=true;return true;
 	}
 	bool hands_active() noexcept {const auto p=latest();return admitted(p) && p.state.free_hands;}
+	bool handles_held() noexcept {const auto p=latest();return admitted(p) && p.state.held_hands(controller_input::latest_interaction());}
 	game_view::camera_request camera_request() noexcept {return request_for_mount(latest());}
 	camera_view prepare_camera(float* origin,float (*axis)[3]) noexcept
 	{

@@ -73,7 +73,7 @@ namespace vr::gameplay::gesture_demo
 		thread_local std::unique_ptr<eye_pair> storage;
 		thread_local gesture_renderer::renderer renderer;
 		thread_local placement place;
-		thread_local gesture previous{};
+		thread_local gesture previous{}; // Also kept for a while after it has faded out.
 		thread_local std::uint64_t previous_at{};
 
 		bool prepare(eye_pair& pair, const eye_composition::event& event)
@@ -85,10 +85,7 @@ namespace vr::gameplay::gesture_demo
 				current = stage_director.update(now);
 			}
 			if (!allowed || current.value == gesture::none || current.opacity <= 0)
-			{
-				previous = gesture::none;
 				return false;
-			}
 			head_pose_bridge::spatial_frame frame;
 			if (!event.model_origins.valid || !head_pose_bridge::get_spatial_frame(frame) || !(frame.units_per_meter > 0))
 				return false;
@@ -105,7 +102,8 @@ namespace vr::gameplay::gesture_demo
 			const auto middle = spatial_math::scale(spatial_math::add(eyes[0], eyes[1]), .5f / frame.units_per_meter);
 			const auto where = place.update(middle, std::atan2(forward[1], forward[0]), float(now - previous_at) * .001f,
 				focus(current.value, left_handed),
-				current.value == gesture::climb ? placement::climbing_reach : placement::reach, current.value != previous);
+				current.value == gesture::climb ? placement::climbing_reach : placement::reach,
+				!same_place(previous, current.value, now - previous_at));
 			previous = current.value;
 			previous_at = now;
 			pair.shown = staged(library, current.value, current.seconds, left_handed);

@@ -11,6 +11,10 @@
 - Both are downloaded from the vendor's official page and checked before use.
 - Animated hands show the gesture beside its instruction: ice picks, the running jump in Cliffhanger, reloading, grenades, knife, ropes, goggles and thumb sticks. They hold your controllers, and the button to press lights up. They stay in place, so you can look at them from every side. They play in the training camp and at the first need in a mission. The gesture help switch turns them off. The training camp teaches the reload after the first shots.
 - A weapon guide shows the next step when you are stuck, one step at a time: belt-fed machine guns such as the M240 in No Russian, grenade launchers and shotguns under the barrel (firing and loading), pump shotguns, bolt-action rifles, the revolver, break-open weapons and the rocket launcher. It leaves you alone once you have done a step twice.
+- More tutorials for the campaign: snowmobile, mounted guns, the missile notebook, claymores, the heartbeat sensor, guided launchers, aiming, and the last scenes of Endgame.
+- In every weapon tutorial the weapon keeps its place, and the finger lights up with the button it presses.
+- Endgame: pulling the knife out also works by pulling your hand away, not only by twisting your wrist.
+- Fixed the heartbeat sensor instruction, which named Grip instead of Trigger.
 - Reloading the M240, MG4 and RPD is easier: the ammo box and the belt catch from much further away, and grabbing the belt no longer picks the open cover instead.
 - Fixed the reload help from 1.0.0, which named the wrong button. You take a magazine at your waist with Trigger, and many weapons drop the old one with B or Y.
 - The game window on the PC shows the smooth DLSS or FSR picture too.

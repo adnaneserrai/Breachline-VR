@@ -27,7 +27,9 @@ namespace vr::gameplay::gesture_demo
 		module_fire, gp25_fire, launcher_open, launcher_load, launcher_close,
 		gp25_load, module_shell, module_pump, module_shot,
 		// Equipment.
-		belly, use, flare, stow, count
+		belly, use, flare, stow, vest_gun, mine, case_open, sensor_fold,
+		// Vehicles, mounted guns and scripted scenes.
+		steer, turret, zoom, aim, lock_on, crawl, pull_out, draw_back, count
 	};
 	enum class paint : std::uint8_t { body, hand, object, controller, active };
 	// Layers are drawn in order, each over the previous one. A hand shares the
@@ -50,7 +52,7 @@ namespace vr::gameplay::gesture_demo
 	};
 	struct figure
 	{
-		static constexpr std::size_t capsule_capacity = 32, model_capacity = 48, bone_capacity = 160;
+		static constexpr std::size_t capsule_capacity = 48, model_capacity = 64, bone_capacity = 160;
 		std::array<capsule, capsule_capacity> capsules{};
 		std::array<model, model_capacity> models{};
 		std::array<affine, bone_capacity> bones{};
@@ -65,6 +67,15 @@ namespace vr::gameplay::gesture_demo
 			models[model_count++] = {shape, color, stage, glow, std::uint16_t(bone_count), std::uint16_t(transforms.size())};
 			std::copy(transforms.begin(), transforms.end(), bones.begin() + bone_count);
 			bone_count += transforms.size();
+		}
+		// Another part of the last model, moved by the same bones.
+		void add_part(mesh shape, float glow) noexcept
+		{
+			if (!model_count || model_count == model_capacity) return;
+			auto part = models[model_count - 1];
+			part.shape = shape;
+			part.glow = glow;
+			models[model_count++] = part;
 		}
 		void add(mesh shape, paint color, layer stage, float glow, const anchor& at) noexcept
 		{
@@ -132,6 +143,7 @@ namespace vr::gameplay::gesture_demo
 		float trigger{}, grip{}, stick{}, click{}, button{}; // The button is B, or Y on the left.
 		// Marks the control before it is pressed, so the eye finds it.
 		bool shows_trigger{}, shows_grip{}, shows_stick{}, shows_button{};
+		bool keeps_grip{}; // Grip only stays held while something else is explained.
 	};
 	// Controller models use the WebXR grip space: -y forward, -x left, -z up.
 	inline constexpr affine from_grip_space{{{{0, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, -1, 0}}}};
@@ -186,6 +198,12 @@ namespace vr::gameplay::gesture_demo
 		const auto space = left ? multiply(base, across_x) : base;
 		for (auto& bone : bones) bone = multiply(space, bone);
 		out.add(mesh::hand, paint::hand, layer::hand, 0, bones);
+		// The finger lights up with its control: that is what the player copies.
+		const auto finger = [](float pressed, bool shown) { return shown ? .20f + .75f * std::min(1.f, pressed) : 0.f; };
+		const float thumb = std::max({state.button, state.click, std::abs(state.stick)});
+		out.add_part(mesh::thumb, finger(thumb, state.shows_stick || state.shows_button));
+		out.add_part(mesh::index_finger, finger(state.trigger, state.shows_trigger));
+		out.add_part(mesh::grip_fingers, finger(state.grip, state.shows_grip) * (state.keeps_grip ? .5f : 1.f));
 	}
 	inline vec wrist_of(const models& source, const anchor& grip, bool left) noexcept
 	{
@@ -236,7 +254,7 @@ namespace vr::gameplay::gesture_demo
 			const float gap = .022f - .010f * state.trigger;
 			add_arrow(out, grip, mirrored({.075f + gap, .012f, .010f}, left), mirrored({.045f + gap, .012f, .018f}, left));
 		}
-		if (state.shows_grip)
+		if (state.shows_grip && !state.keeps_grip)
 		{
 			const float gap = .024f - .010f * state.grip;
 			add_arrow(out, grip, mirrored({-.001f, .050f + gap, -.016f}, left), mirrored({-.001f, .020f + gap, -.016f}, left));

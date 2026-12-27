@@ -39,8 +39,8 @@ namespace vr::gameplay::gesture_demo
 		case designator_target:
 		case c4_detonate: return gesture::fire;
 		case designator_draw:
-		case c4_draw:
-		case claymore_place: return gesture::belly;
+		case c4_draw: return gesture::belly;
+		case claymore_place: return gesture::mine;
 		case breach_place:
 		case dsm_connect:
 		case dsm_recover:
@@ -49,8 +49,29 @@ namespace vr::gameplay::gesture_demo
 		case signal_flare: return gesture::flare;
 		case trainer_sidearm:
 		case trainer_primary: return gesture::stow;
+		case trainer_ads: return gesture::aim;
+		case snowmobile_drive: return gesture::steer;
+		case snowmobile_fire: return gesture::vest_gun;
+		case notebook_open: return gesture::case_open;
+		case notebook_boost:
+		case notebook_control: return gesture::fire;
+		case fixed_sniper_zoom: return gesture::zoom;
+		case heartbeat_fold: return gesture::sensor_fold;
+		case ending_knife_pull: return gesture::pull_out;
+		case help_turret: return gesture::turret;
+		case help_crawl: return gesture::crawl;
+		case help_throw: return gesture::draw_back;
+		case help_lock: return gesture::lock_on;
 		default: return gesture::none;
 		}
+	}
+
+	// The steps of one weapon follow each other. They share a stage, so the weapon
+	// must not move when the next step begins.
+	inline bool same_place(gesture last, gesture next, std::uint64_t since_ms) noexcept
+	{
+		return last == next ? since_ms < 1000 : since_ms < 4000 &&
+			scene_of(last) == scene::weapon && scene_of(next) == scene::weapon;
 	}
 
 	struct playback

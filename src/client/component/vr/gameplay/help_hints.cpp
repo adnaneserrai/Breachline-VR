@@ -2,10 +2,12 @@
 #include "help_hints.hpp"
 #include "campaign/cliffhanger/physical.hpp"
 #include "campaign/cliffhanger/runtime.hpp"
+#include "campaign/ending/runtime.hpp"
 #include "break_action_runtime.hpp"
 #include "cylinder_runtime.hpp"
 #include "gesture_demo_presenter.hpp"
 #include "launcher_runtime.hpp"
+#include "mounted_turret.hpp"
 #include "physical_reload_runtime.hpp"
 #include "tube_runtime.hpp"
 #include "underbarrel_runtime.hpp"
@@ -30,6 +32,7 @@ namespace vr::gameplay::help_hints
 		// Used only by the LUI pipeline.
 		policy state;
 		weapon_guide::policy guide;
+		scene_policy scenes;
 
 		sample observe()
 		{
@@ -52,6 +55,36 @@ namespace vr::gameplay::help_hints
 					out.weapon = source.owner.weapon;
 				}
 			return out;
+		}
+
+		scene observe_scene(std::uint64_t now_ms)
+		{
+			if (mounted::active()) return scenes.update(scene::turret, mounted::handles_held(), now_ms);
+			const auto finale = ending::latest();
+			if (finale.active && finale.phase == ending::stage::crawl)
+				return scenes.update(scene::crawl, finale.crawl_held != 0, now_ms);
+			if (finale.active && finale.phase == ending::stage::throw_ready)
+				return scenes.update(scene::draw_back, false, now_ms);
+			for (const auto& source : weapon_hud::source_owners())
+			{
+				if (!source.owner.weapon || source.channel != weapon_hud::feed::primary) continue;
+				const auto id = source.owner.id();
+				const auto view = weapons::launcher::current(id);
+				if (view.active && !view.fault && view.definition && view.owner.id() == id && view.definition->guided && view.loaded > 0)
+					return scenes.update(scene::lock_on, false, now_ms);
+			}
+			return scenes.update(scene::none, false, now_ms);
+		}
+		game_text::key text_of(scene value)
+		{
+			switch (value)
+			{
+			case scene::turret: return game_text::key::help_turret;
+			case scene::crawl: return game_text::key::help_crawl;
+			case scene::draw_back: return game_text::key::help_throw;
+			case scene::lock_on: return game_text::key::help_lock;
+			default: return {};
+			}
 		}
 
 		enum class magazine { none, pulled, dropped }; // `dropped`: a button lets it fall.
@@ -172,15 +205,18 @@ namespace vr::gameplay::help_hints
 			auto current = state.update(now);
 			// This text is about a magazine. The guide explains every other weapon.
 			if (current == hint::reload && held == magazine::none) current = hint::none;
-			const auto weapon = examine(now.now_ms, current != hint::none);
+			const auto place = observe_scene(now.now_ms);
+			if (place != scene::none) current = hint::none;
+			const auto weapon = examine(now.now_ms, current != hint::none || place != scene::none);
 			const auto advice = weapon_guide::describe(guide.update(weapon.need));
-			if (current == hint::none && advice.text == game_text::key{}) return;
-			const auto id = current == hint::none ? advice.text : current == hint::climb ? game_text::key::help_climb :
+			if (current == hint::none && place == scene::none && advice.text == game_text::key{}) return;
+			const auto id = place != scene::none ? text_of(place) : current == hint::none ? advice.text : current == hint::climb ? game_text::key::help_climb :
 				current == hint::leap ? game_text::key::trainer_sprint :
 				held == magazine::dropped ? game_text::key::help_reload_button : game_text::key::help_reload;
 			auto message = hud_prompts::compose(id, game_text::current(), {weapon.hand, false, {}},
 				hud_controller::knuckles(controller_input::latest().source.backend));
-			if (current == hint::none)
+			if (place != scene::none) gesture_demo::instruction_shown(id, false);
+			else if (current == hint::none)
 			{
 				gesture_demo::guide_shown(advice.demo);
 				// The mission shows its own text for the grenade launcher.
