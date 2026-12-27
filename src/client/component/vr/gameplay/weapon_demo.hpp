@@ -85,7 +85,13 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 	// The large controller stands under a weapon shown on its own.
 	inline void add_large(figure& out, const models& source, bool left, const input& state, float stage_yaw) noexcept
 	{
-		add_close_up(out, source, left, state, {.12f, 0, -.30f}, 1.9f, stage_yaw);
+		add_close_up(out, source, left, state, {.22f, 0, -.39f}, 2.7f, stage_yaw);
+	}
+	// The same, with a line from the small hand that it enlarges.
+	inline void add_large(figure& out, const models& source, bool left, const input& state, float stage_yaw, vec hand) noexcept
+	{
+		out.add(add(hand, {0, 0, -.055f}), {.22f, 0, -.27f}, .0012f, .0012f, paint::hand, layer::controller);
+		add_large(out, source, left, state, stage_yaw);
 	}
 	// The other hand keeps the weapon by its grip.
 	inline void add_holder(figure& out, const models& source, const anchor& gun, const input& state = {.grip = 1}) noexcept
@@ -144,7 +150,7 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 		motion_arrow(out, {-.10f, 0, open ? .13f : .24f}, {-.10f, 0, open ? .24f : .13f}, forward);
 		add_holder(out, source, {});
 		add_controller(out, source, done.hand, true, done.state);
-		add_large(out, source, true, done.state, left_side);
+		add_large(out, source, true, done.state, left_side, done.hand.position);
 	}
 	inline void remove_box(figure& out, const models& source, float t) noexcept
 	{
@@ -167,7 +173,7 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 		out.add(mesh::belt, paint::object, layer::object, 0, belt);
 		add_holder(out, source, {});
 		add_controller(out, source, done.hand, true, done.state);
-		add_large(out, source, true, done.state, left_side);
+		add_large(out, source, true, done.state, left_side, done.hand.position);
 	}
 	inline void lay_belt(figure& out, const models& source, float t) noexcept
 	{
@@ -181,7 +187,24 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 		add_machinegun(out, {}, gun);
 		add_holder(out, source, {});
 		add_controller(out, source, done.hand, true, done.state);
-		add_large(out, source, true, done.state, left_side);
+		add_large(out, source, true, done.state, left_side, done.hand.position);
+	}
+	// A folding sensor on the side of a rifle.
+	inline void fold_sensor(figure& out, const models& source, float t) noexcept
+	{
+		const auto pose = [](float open) { return anchor{{.215f, .030f, .055f}, yaw_left(-95 * open), .42f}; };
+		const auto done = work(t, true, true, [&](float moved)
+		{
+			const auto at = pose(moved);
+			return pinching(spatial_math::transform_point(at, {-.215f, .02f, .010f}), yaw_left(-60 - 30 * moved), true);
+		});
+		add_rifle(out, {}, false);
+		auto screen = pose(done.amount);
+		screen.rotation = spatial_math::multiply(screen.rotation, roll_right(-90));
+		out.add(mesh::case_lid, paint::object, layer::object, done.glow, screen);
+		add_holder(out, source, {});
+		add_controller(out, source, done.hand, true, done.state);
+		add_large(out, source, true, done.state, left_side, done.hand.position);
 	}
 	inline void pull_handle(figure& out, const models& source, float t, bool rifle) noexcept
 	{
@@ -204,7 +227,7 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 		motion_arrow(out, {.03f, 0, .135f}, {-.10f, 0, .135f}, upward);
 		add_holder(out, source, {});
 		add_controller(out, source, done.hand, true, done.state);
-		add_large(out, source, true, done.state, left_side);
+		add_large(out, source, true, done.state, left_side, done.hand.position);
 	}
 
 	// A part that slides under the barrel, held with Grip from below.
@@ -235,7 +258,7 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 			{add(tube_rest, {.050f + tube_stroke * amount(done.amount), 0, 0})});
 		add_holder(out, source, {});
 		add_controller(out, source, done.hand, true, done.state);
-		add_large(out, source, true, done.state, left_side);
+		add_large(out, source, true, done.state, left_side, done.hand.position);
 	}
 	// The shotgun under the barrel, on the Kalashnikov where players meet it first.
 	inline constexpr vec module_pump_rest{.518f, 0, .006f};
@@ -263,29 +286,44 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 	// around the magazine; the other kind with the hand that supports it.
 	inline void fire_module(figure& out, const models& source, float t, bool magazine, bool shotgun) noexcept
 	{
-		const input state{.trigger = pulse(t, .44f, .50f, .62f, .70f), .grip = pulse(t, .16f, .23f, .86f, .92f),
-			.shows_trigger = t > .32f, .shows_grip = t <= .32f};
+		// First hold, and keep holding. Then the finger shoots, twice.
+		constexpr std::array shots{.42f, .66f};
+		const float held = pulse(t, .14f, .22f, .90f, .95f);
+		float finger{}, kick{};
+		for (const float at : shots)
+		{
+			finger = std::max(finger, pulse(t, at - .05f, at, at + .07f, at + .12f));
+			kick = std::max(kick, pulse(t, at, at + .015f, at + .03f, at + .10f));
+		}
+		const input state{.trigger = finger, .grip = held, .shows_trigger = t > .30f && t < .88f, .shows_grip = true,
+			.keeps_grip = t > .30f && t < .88f};
 		const vec tube = magazine ? tube_rest : add(tube_rest, ak_launcher_offset);
-		const anchor target = magazine ? anchor{shotgun ? vec{.150f, .020f, -.045f} : vec{.082f, .020f, -.050f}, pitch_up(-14)} :
+		const anchor gun{{-.018f * kick, 0, 0}, pitch_up(2.5f * kick)};
+		const anchor place = magazine ? anchor{shotgun ? vec{.150f, .020f, -.045f} : vec{.082f, .020f, -.050f}, pitch_up(-14)} :
 			anchor{add(tube, {.080f, 0, -.028f}), palm_up(true)};
-		auto away = target;
+		const auto target = compose(gun, place);
+		auto away = place;
 		away.position = add(away.position, {-.02f, .11f, -.05f});
-		const float grasped = magazine ? .35f + .65f * state.grip : 0;
-		if (shotgun) add_module_shotgun(out, {}, 0, 0, grasped);
-		else add_launcher_rifle(out, {}, 0, magazine ? 0.f : .5f, !magazine, grasped);
-		const float flight = std::max(0.f, t - .50f) * 4;
-		if (shotgun && t > .50f && flight < 1)
-			for (const vec spread : {vec{0, 0, 0}, vec{0, .10f, .04f}, vec{0, -.09f, .06f}, vec{0, .05f, -.09f}, vec{0, -.06f, -.08f}})
-			{
-				const vec at = add({.60f + flight * .5f, 0, .038f}, spatial_math::scale(spread, flight));
-				out.add(at, add(at, {.018f, 0, 0}), .0035f, .0035f, paint::active, layer::object);
-			}
-		else if (t > .50f && flight < 1)
-			out.add(mesh::launcher_round, paint::object, layer::object, 1,
-				{add(tube, {.16f + flight * .9f, 0, -.10f * flight * flight})});
-		add_holder(out, source, {});
-		add_controller(out, source, between(away, target, pulse(t, 0, .14f, .92f, 1)), true, state);
-		add_large(out, source, true, state, left_side);
+		// The part to hold stays lit, the weapon that shoots lights up with its shot.
+		const float grasped = magazine ? .30f + .40f * held : 0;
+		if (shotgun) add_module_shotgun(out, gun, 0, finger * .6f, grasped);
+		else add_launcher_rifle(out, gun, 0, magazine ? finger * .6f : .30f + .40f * held, !magazine, grasped);
+		for (const float at : shots)
+		{
+			const float flight = (t - at) * 7;
+			if (flight <= 0 || flight >= 1) continue;
+			if (shotgun)
+				for (const vec spread : {vec{0, 0, 0}, vec{0, .10f, .04f}, vec{0, -.09f, .06f}, vec{0, .05f, -.09f}, vec{0, -.06f, -.08f}})
+				{
+					const vec from = add({.61f + flight * .35f, 0, .038f}, spatial_math::scale(spread, flight));
+					out.add(from, add(from, {.022f, 0, 0}), .0045f, .0045f, paint::active, layer::object);
+				}
+			else out.add(mesh::launcher_round, paint::object, layer::object, 1,
+				{add(tube, {.18f + flight * .55f, 0, -.05f * flight * flight})});
+		}
+		add_holder(out, source, gun);
+		add_controller(out, source, between(away, target, pulse(t, 0, .12f, .95f, 1)), true, state);
+		add_large(out, source, true, state, left_side, target.position);
 	}
 	inline void cycle_lever(figure& out, const models& source, float t) noexcept
 	{
@@ -319,7 +357,7 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 		away.position = add(away.position, {-.04f, -.09f, -.05f});
 		add_controller(out, source, between(away, hand, pulse(t, 0, .11f, .91f, 1)), false, state);
 		add_controller(out, source, {{.27f, 0, .010f}, palm_up(true)}, true, {.grip = 1});
-		add_large(out, source, false, state, right_side);
+		add_large(out, source, false, state, right_side, hand.position);
 	}
 	inline void close_break_action(figure& out, const models& source, float t) noexcept
 	{
@@ -374,36 +412,36 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 		add_large(out, source, false, {.grip = 1, .shows_grip = true}, left_side);
 	}
 
-	// Takes ammunition at the waist and brings it to the weapon.
+	// Takes ammunition at the waist and brings it to the weapon. The weapon keeps
+	// its place from the other steps, and the waist appears where the player has it.
 	struct supply
 	{
 		mesh item{};
 		anchor seat{}; // The item in place, in the weapon.
 		vec approach{}; // From the seat to where the item waits before it goes in.
-		vec hand{}; // From the item to the fist that carries it.
-		vec wrist{.26f, -.12f, -.30f}; // The hand that holds the weapon.
+		vec hand{}; // From the item to the fist.
+		vec body{-.338f, .09f, .30f}; // From the grip of the weapon to the neck of its owner.
 	};
-	template <class Weapon>
+	template <typename Weapon>
 	inline void load(figure& out, const models& source, float t, const supply& what, Weapon&& weapon) noexcept
 	{
-		const anchor right{what.wrist, pitch_up(4)};
-		const anchor gun{spatial_math::transform_point(right, old_grip)};
-		weapon(gun);
-		const auto seat = compose(gun, what.seat);
-		const vec pocket{.12f, .085f, -.62f}, rest{.24f, .20f, -.42f};
-		const vec seated = seat.position, waiting = add(seated, what.approach);
+		weapon(anchor{});
+		const vec pocket = add(what.body, {.12f, .085f, -.62f}), rest = add(what.body, {.24f, .22f, -.44f});
+		const vec seated = what.seat.position, waiting = add(seated, what.approach);
 		vec item = seated;
 		if (t < .34f) item = pocket;
 		else if (t < .74f) item = t < .60f ? mix(pocket, waiting, ramp(t, .34f, .58f)) : mix(waiting, seated, ramp(t, .60f, .74f));
 		vec hand = add(item, what.hand);
-		if (t < .24f) hand = mix(rest, hand, ramp(t, .02f, .22f));
+		if (t < .24f) hand = mix(rest, hand, ramp(t, .02f, .20f));
 		else if (t > .82f) hand = mix(hand, rest, ramp(t, .82f, .98f));
 		const input state{.trigger = pulse(t, .23f, .28f, .76f, .81f), .shows_trigger = true};
 		if (t > .25f)
-			out.add(what.item, paint::object, layer::object, .35f + .65f * state.trigger, {item, seat.rotation, seat.scale});
-		const quat turn = spatial_math::multiply(yaw_left(-28), pitch_up(14));
-		const anchor left{spatial_math::sub(hand, spatial_math::rotate(turn, mirrored(old_grip, true))), turn};
-		mannequin(out, source, right, {.grip = 1}, left, state, pulse(t, .08f, .16f, .28f, .36f));
-		add_close_up(out, source, true, state, {.80f, 0, -.60f}, 2.7f, left_side);
+			out.add(what.item, paint::object, layer::object, .35f + .65f * state.trigger, {item, what.seat.rotation, what.seat.scale});
+		const float reaching = pulse(t, .06f, .14f, .30f, .40f);
+		out.add(mesh::waist, paint::body, layer::body, 0, {what.body});
+		out.add(mesh::pouch, paint::body, layer::body, .35f + .65f * reaching, {what.body});
+		add_holder(out, source, {});
+		add_controller(out, source, {hand, spatial_math::multiply(yaw_left(-28), pitch_up(-14))}, true, state);
+		add_large(out, source, true, state, left_side, hand);
 	}
 }
