@@ -89,3 +89,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Cliffhanger: C4 legen und zünden](cliff-c4.md)
 - [Cliffhanger / Endgame: Fahren](driving.md)
 - [Exodus: Lasermarkierer](designator.md)
+- [Wolverines! / Contingency: Raketen-Laptop](agm.md)
