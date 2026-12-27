@@ -33,7 +33,7 @@ You also need:
 - Windows 10 or 11, 64-bit
 - A legally owned copy of the game
 - A PC VR headset with OpenXR or SteamVR, and motion controllers: Meta Touch, Valve Index, HTC Vive or Windows Mixed Reality. We test on a Quest 3S over Link. One player has also played part of a mission on a Quest 3 over Virtual Desktop.
-- An NVIDIA, AMD or Intel graphics card with DirectX 11. Only an NVIDIA RTX card has been tested.
+- An NVIDIA, AMD or Intel graphics card with DirectX 11. Only NVIDIA RTX cards have been tested.
 
 ## Install
 
