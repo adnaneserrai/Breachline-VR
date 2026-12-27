@@ -116,8 +116,9 @@ filter "configurations:Release"
 	flags {"FatalCompileWarnings"}
 filter {"configurations:Release", "action:vs*"}
 	-- WPO (/GL + /LTCG) still miscompiles nonzero-initialized aggregate publication on v145
-	-- (retained /GL- and /LTCG:OFF while keeping /O2 /Oi /Ot /Ob3 /Gw /arch:AVX2).
-	buildoptions {"/Oi", "/Ot", "/Ob3", "/Gw", "/arch:AVX2", "/GL-", "/bigobj"}
+	-- (retained /GL- and /LTCG:OFF while keeping /O2 /Oi /Ot /Ob3 /Gw).
+	-- No /arch option: the client also has to start on processors without AVX2.
+	buildoptions {"/Oi", "/Ot", "/Ob3", "/Gw", "/GL-", "/bigobj"}
 	linkoptions {"/LTCG:OFF"}
 filter {}
 
@@ -136,7 +137,7 @@ filter "configurations:RelWithDebInfo"
 	flags {"NoRuntimeChecks"}
 	-- beta2 treats justmycode as project-scoped; keep Debug's default by
 	-- specifying its compiler switch only for this optimized configuration.
-	buildoptions {"/Oi", "/Ot", "/Gw", "/arch:AVX2", "/bigobj", "/JMC-"}
+	buildoptions {"/Oi", "/Ot", "/Gw", "/bigobj", "/JMC-"}
 	defines {"NDEBUG", "H2VR_PROFILE_BUILD"}
 filter {}
 
