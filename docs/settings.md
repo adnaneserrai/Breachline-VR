@@ -173,3 +173,9 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Chest melee weapon | Choice | Default allows the game's Green Beret cheat to replace the weapon. The baton has longer reach but deals less damage. | `vr_meleeWeapon` |
+
+### Tracers
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Tracer style | Choice | Native does not add tracers to every round. All other styles trigger tracers on every shot. | `vr_tracerStyle` |
