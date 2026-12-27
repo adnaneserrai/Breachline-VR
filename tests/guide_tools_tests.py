@@ -43,6 +43,10 @@ class PlayerGuide(unittest.TestCase):
         self.assertIn(build_player_guide.LANGUAGES["fr"].spoiler, page)
         self.assertIn("1. Grimpez.", page)
 
+    def test_missing_translation_falls_back_to_english(self) -> None:
+        page = build_player_guide.page(article("m4", recipe="magazine"), {}, RECIPES, "fr")
+        self.assertIn("1. Remove the magazine.\n2. Fire.\n", page)
+
 
 class SettingsReference(unittest.TestCase):
     def test_groups_keep_the_launcher_order(self) -> None:
