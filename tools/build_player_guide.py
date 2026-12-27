@@ -83,6 +83,23 @@ predeterminada.""",
         related="Ver también:",
         back="Volver a la guía del jugador",
     ),
+    "de": Language(
+        folder="de",
+        heading="Spielerhandbuch",
+        intro="""So spielst du jeden Teil der Kampagne in VR. Dieselben Anleitungen stehen im
+Launcher. Die Tasten gelten für Quest-Touch-Controller mit der
+Standardbelegung.""",
+        categories=(
+            "Bewegung und Steuerung",
+            "Interaktion mit der Umgebung",
+            "Hände und Ausrüstung",
+            "Waffen",
+            "Missionen und Skriptszenen",
+        ),
+        spoiler="Diese Seite beschreibt einen Moment der Kampagne.",
+        related="Siehe auch:",
+        back="Zurück zum Spielerhandbuch",
+    ),
 }
 MAINTENANCE = """These pages are written by `tools/build_player_guide.py`. To correct one, change
 `src/client/resources/launcher/help-content.json` and run the tool again."""
