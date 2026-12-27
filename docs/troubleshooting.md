@@ -29,3 +29,10 @@ The script goes on, and the mod checks the game code when it starts. See
 
 Close the launcher, run `setup.bat` in the game folder, then start
 `breachline.exe` again.
+
+## Launcher
+
+### A required game file is missing or invalid
+
+Restore the file named in the message from your own game installation. The mod
+does not include game files.
