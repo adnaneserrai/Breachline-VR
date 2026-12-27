@@ -8,67 +8,104 @@ identifiers to rewrite only those pages.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/client/resources/launcher/help-content.json"
 GUIDE = ROOT / "docs/guide"
-CATEGORIES = {
-    "movement": "Movement and controls",
-    "world": "Using the world",
-    "equipment": "Hands and equipment",
-    "weapons": "Weapons",
-    "story": "Missions and scripted scenes",
+CATEGORIES = ("movement", "world", "equipment", "weapons", "story")
+
+
+@dataclass(frozen=True)
+class Language:
+    """The words around the instructions; the instructions come from the launcher."""
+
+    folder: str
+    heading: str
+    intro: str
+    categories: tuple[str, ...]
+    spoiler: str
+    related: str
+    back: str
+
+
+LANGUAGES = {
+    "en": Language(
+        folder="",
+        heading="Player guide",
+        intro="""How to play each part of the campaign in VR. The same instructions are in the
+launcher, in every language it supports. Buttons are those of Quest Touch
+controllers with the default bindings.""",
+        categories=(
+            "Movement and controls",
+            "Using the world",
+            "Hands and equipment",
+            "Weapons",
+            "Missions and scripted scenes",
+        ),
+        spoiler="This page describes a moment of the campaign.",
+        related="See also:",
+        back="Back to the player guide",
+    ),
 }
-SPOILER = "> This page describes a moment of the campaign.\n\n"
+MAINTENANCE = """These pages are written by `tools/build_player_guide.py`. To correct one, change
+`src/client/resources/launcher/help-content.json` and run the tool again."""
 
 
-def title(article: dict) -> str:
-    return article["text"]["en"]["title"]
+def translated(texts: dict, language: str):
+    return texts.get(language) or texts["en"]
 
 
-def page(article: dict, articles: dict[str, dict], recipes: dict) -> str:
-    text = article["text"]["en"]
-    recipe = recipes[article["recipe"]]["en"]["steps"] if article.get("recipe") else []
+def title(article: dict, language: str = "en") -> str:
+    return translated(article["text"], language)["title"]
+
+
+def page(article: dict, articles: dict[str, dict], recipes: dict, language: str = "en") -> str:
+    words = LANGUAGES[language]
+    text = translated(article["text"], language)
+    recipe = translated(recipes[article["recipe"]], language)["steps"] if article.get("recipe") else []
     steps = [*recipe, *text.get("steps", [])]
-    parts = [f"# {title(article)}\n\n"]
+    parts = [f"# {title(article, language)}\n\n"]
     if article["category"] == "story":
-        parts.append(SPOILER)
+        parts.append(f"> {words.spoiler}\n\n")
     if text.get("intro"):
         parts.append(text["intro"] + "\n\n")
     if steps:
         parts.append("\n".join(f"{number}. {step}" for number, step in enumerate(steps, 1)) + "\n\n")
     related = [articles[name] for name in article.get("related") or []]
     if related:
-        links = ", ".join(f"[{title(other)}]({other['id']}.md)" for other in related)
-        parts.append(f"See also: {links}.\n\n")
-    parts.append("[Back to the player guide](README.md)\n")
+        links = ", ".join(f"[{title(other, language)}]({other['id']}.md)" for other in related)
+        parts.append(f"{words.related} {links}.\n\n")
+    parts.append(f"[{words.back}](README.md)\n")
     return "".join(parts)
 
 
-def index(articles: dict[str, dict], written: set[str]) -> str:
-    lines = [
-        "# Player guide",
-        "",
-        "How to play each part of the campaign in VR. The same instructions are in the",
-        "launcher, in every language it supports. Buttons are those of Quest Touch",
-        "controllers with the default bindings.",
-        "",
-        "These pages are written by `tools/build_player_guide.py`. To correct one, change",
-        "`src/client/resources/launcher/help-content.json` and run the tool again.",
-    ]
-    for category, heading in CATEGORIES.items():
+def index(articles: dict[str, dict], written: set[str], language: str = "en") -> str:
+    words = LANGUAGES[language]
+    lines = [f"# {words.heading}", "", words.intro, "", MAINTENANCE]
+    for category, heading in zip(CATEGORIES, words.categories, strict=True):
         entries = [a for a in articles.values() if a["category"] == category and a["id"] in written]
         if entries:
             lines += ["", f"## {heading}", ""]
-            lines += [f"- [{title(article)}]({article['id']}.md)" for article in entries]
+            lines += [f"- [{title(article, language)}]({article['id']}.md)" for article in entries]
     return "\n".join(lines) + "\n"
+
+
+def outdated(content: dict, articles: dict[str, dict], language: str) -> list[str]:
+    folder = GUIDE / LANGUAGES[language].folder
+    expected = {f"{name}.md": page(article, articles, content["recipes"], language) for name, article in articles.items()}
+    expected["README.md"] = index(articles, set(articles), language)
+    present = {path.name: path.read_text(encoding="utf-8") for path in folder.glob("*.md")}
+    names = expected.keys() | present.keys()
+    return [f"{folder.relative_to(ROOT).as_posix()}/{name}" for name in sorted(names) if expected.get(name) != present.get(name)]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("articles", nargs="*", help="article identifiers; all of them by default")
+    parser.add_argument("--language", choices=LANGUAGES, action="append", help="all languages by default")
     parser.add_argument("--check", action="store_true", help="report outdated pages without writing")
     options = parser.parse_args()
 
@@ -77,22 +114,22 @@ def main() -> int:
     unknown = set(options.articles) - articles.keys()
     if unknown:
         parser.error(f"unknown article: {', '.join(sorted(unknown))}")
-    selected = options.articles or list(articles)
-    expected = {f"{name}.md": page(articles[name], articles, content["recipes"]) for name in selected}
+    languages = options.language or list(LANGUAGES)
 
     if options.check:
-        expected["README.md"] = index(articles, set(selected))
-        present = {path.name: path.read_text(encoding="utf-8") for path in GUIDE.glob("*.md")}
-        outdated = sorted(name for name in expected.keys() | present.keys() if expected.get(name) != present.get(name))
-        for name in outdated:
-            print(f"out of date: docs/guide/{name}")
-        return 1 if outdated else 0
+        names = [name for language in languages for name in outdated(content, articles, language)]
+        for name in names:
+            print(f"out of date: {name}")
+        return 1 if names else 0
 
-    GUIDE.mkdir(parents=True, exist_ok=True)
-    for name, text in expected.items():
-        (GUIDE / name).write_text(text, encoding="utf-8", newline="\n")
-    written = {path.stem for path in GUIDE.glob("*.md")} & articles.keys()
-    (GUIDE / "README.md").write_text(index(articles, written), encoding="utf-8", newline="\n")
+    for language in languages:
+        folder = GUIDE / LANGUAGES[language].folder
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in options.articles or articles:
+            text = page(articles[name], articles, content["recipes"], language)
+            (folder / f"{name}.md").write_text(text, encoding="utf-8", newline="\n")
+        written = {path.stem for path in folder.glob("*.md")} & articles.keys()
+        (folder / "README.md").write_text(index(articles, written, language), encoding="utf-8", newline="\n")
     return 0
 
 

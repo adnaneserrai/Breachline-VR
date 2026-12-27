@@ -25,8 +25,9 @@ class PlayerGuide(unittest.TestCase):
         self.assertIn("See also: [RELOAD](reload.md).", page)
 
     def test_only_mission_pages_announce_the_campaign(self) -> None:
-        self.assertIn(build_player_guide.SPOILER, build_player_guide.page(article("climb", "story"), {}, RECIPES))
-        self.assertNotIn(build_player_guide.SPOILER, build_player_guide.page(article("m4"), {}, RECIPES))
+        spoiler = build_player_guide.LANGUAGES["en"].spoiler
+        self.assertIn(spoiler, build_player_guide.page(article("climb", "story"), {}, RECIPES))
+        self.assertNotIn(spoiler, build_player_guide.page(article("m4"), {}, RECIPES))
 
     def test_index_lists_only_written_pages(self) -> None:
         text = build_player_guide.index({name: article(name) for name in ("m4", "scar")}, {"m4"})
