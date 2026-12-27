@@ -141,3 +141,10 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Throw speed multiplier | Number |  | `vr_grenadeThrowSpeedScale` |
+
+### Challenge
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Single-hand penalty | Choice | Control the extra recoil when firing one-handed. | `vr_recoilPenalty` |
+| Discard ammo penalty | On or off | Lose all remaining rounds in discarded magazines. Release held magazines at your waist to recover their rounds. Off by default. | `vr_discardAmmoPenalty` |
