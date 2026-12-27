@@ -21,7 +21,7 @@ def function(file, signature):
 
 
 sound = function('native_weapon_sound.cpp', 'bool play_explosive_impact(')
-sound = sound.replace('*reinterpret_cast<const signed char*>(0x141BB3C30)', 'fixture::entity')
+sound = sound.replace('*reinterpret_cast<const signed char*>(game_build::data(0x141BB2C30))', 'fixture::entity')
 tick = function('hei_round.cpp', 'void tick()')
 out = root / 'build/hei-feedback-adapter-tests'
 out.mkdir(parents=True, exist_ok=True)

@@ -422,8 +422,17 @@ int main(int argc, char** argv)
 			require(!game_data::is_game_directory_available(), "A truncated game executable is not available");
 			{
 				std::ofstream file("h2_sp64_bnet_ship.exe", std::ios::binary);
-				file << "MZ";
-				file.seekp(game_data::supported_binary_size - 1);
+				std::array<char, 0x200> header{};
+				const auto put = [&](const std::size_t at, const auto value) { std::memcpy(header.data() + at, &value, sizeof(value)); };
+				put(0, std::uint16_t{0x5A4D});
+				put(0x3C, std::uint32_t{0x80});
+				put(0x80, std::uint32_t{0x4550});
+				put(0x84, std::uint16_t{0x8664});
+				put(0x88, game_build::listed_builds.back().timestamp);
+				put(0x98, std::uint16_t{0x20B});
+				put(0xB0, std::uint64_t{game_build::image_base});
+				file.write(header.data(), header.size());
+				file.seekp(game_data::minimum_binary_size - 1);
 				file.put('\0');
 			}
 			require(game_data::is_game_directory_available(), "The supported executable admits first-use inspection");
