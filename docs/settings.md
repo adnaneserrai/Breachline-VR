@@ -195,3 +195,10 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | Infinite ammo mode | Choice | Infinite reserves keeps reserve ammo at 500; reloading and chambering still apply. Infinite ammo keeps loaded weapons ready after firing. Empty weapons still need to be loaded first. | `vr_cheatAmmo` |
 | No recoil | On or off | Disable muzzle recoil when firing. | `vr_recoil` |
+
+### Fun features
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| EXO Punch | On or off | Boost your physical melee damage and launch enemies on lethal hits. Bullets and explosions are unaffected. Requires ragdolls in Advanced Graphics. | `vr_exoPunch` |
+| High-explosive ammo | On or off | Adds a small explosion to ordinary bullet impacts. Shotguns, M200, WA2000 and Barrett fire underbarrel grenades instead, using the original ammunition and reload mechanics. | `vr_heiRound` |
