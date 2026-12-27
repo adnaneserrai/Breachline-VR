@@ -61,7 +61,8 @@ DLSS takes a few seconds to load after the game starts.
   characters, so these can leave slight trails.
 - Neither is offered with the Vulkan renderer.
 - DLSS has been tested on one PC: RTX 2060, Quest 3S over Link. FSR has not been
-  tested on an AMD or Intel card yet. Reports are welcome in the
+  tested on an AMD or Intel card yet. Reports are welcome with the
+  "It works on my PC" form in the
   [issues](https://github.com/adnaneserrai/Breachline-VR/issues).
 
 NVIDIA, DLSS and GeForce RTX are trademarks of NVIDIA Corporation. AMD, Radeon and
