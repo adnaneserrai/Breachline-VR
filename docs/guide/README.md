@@ -1,0 +1,12 @@
+# Player guide
+
+How to play each part of the campaign in VR. The same instructions are in the
+launcher, in every language it supports. Buttons are those of Quest Touch
+controllers with the default bindings.
+
+These pages are written by `tools/build_player_guide.py`. To correct one, change
+`src/client/resources/launcher/help-content.json` and run the tool again.
+
+## Movement and controls
+
+- [Know your controller](controls.md)
