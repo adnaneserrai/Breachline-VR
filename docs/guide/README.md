@@ -93,3 +93,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Whiskey Hotel: signal flare](flare.md)
 - [Loose Ends: DSM and mine prompts](dsm.md)
 - [Breaching and slow-motion combat](breach.md)
+- [Team Player / Of Their Own Accord: mounted guns](turret.md)
