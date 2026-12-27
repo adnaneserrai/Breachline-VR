@@ -148,14 +148,19 @@ jobs:
           build/bin/x64/Release/vr-tests/game-loader/game-loader-tests.exe
 
       # Also covers Windows 10 without 7-Zip: the script has to find its own extractor.
-      - name: Run the setup script on both game sizes
+      - name: Run the setup script on each known game file
         shell: pwsh
         run: |
-          foreach ($size in 14803528, 14803144) {
-            $game = Join-Path $env:RUNNER_TEMP "game-$size"
+          $games = @(
+            @{ Size = 14803528; Name = 'MW2CR.exe' }
+            @{ Size = 14803144; Name = 'MW2CR.exe' }
+            @{ Size = 14803144; Name = 'h2_sp64_bnet_ship.exe' }
+          )
+          foreach ($build in $games) {
+            $game = Join-Path $env:RUNNER_TEMP "game-$($build.Size)-$($build.Name)"
             New-Item -ItemType Directory -Path $game | Out-Null
             Copy-Item extras/setup.ps1 $game
-            [IO.File]::WriteAllBytes((Join-Path $game 'MW2CR.exe'), [byte[]]::new($size))
+            [IO.File]::WriteAllBytes((Join-Path $game $build.Name), [byte[]]::new($build.Size))
             $programs = $env:ProgramFiles
             $env:ProgramFiles = $game
             powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $game 'setup.ps1')
