@@ -28,6 +28,12 @@ class PlayerGuide(unittest.TestCase):
         self.assertIn(build_player_guide.SPOILER, build_player_guide.page(article("climb", "story"), {}, RECIPES))
         self.assertNotIn(build_player_guide.SPOILER, build_player_guide.page(article("m4"), {}, RECIPES))
 
+    def test_index_lists_only_written_pages(self) -> None:
+        text = build_player_guide.index({name: article(name) for name in ("m4", "scar")}, {"m4"})
+        self.assertIn("(m4.md)", text)
+        self.assertNotIn("(scar.md)", text)
+        self.assertNotIn("Using the world", text)
+
 
 if __name__ == "__main__":
     unittest.main()
