@@ -7,7 +7,7 @@ assignees: ''
 
 ---
 
-FSR on AMD and Intel cards, and headsets other than the Quest 3S, have not been tested yet.
+FSR on AMD and Intel cards, and headsets other than the Quest 3 and 3S, have not been tested yet.
 Your report helps even when everything works.
 
 - Mod version (shown in the launcher):
