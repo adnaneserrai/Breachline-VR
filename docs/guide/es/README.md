@@ -12,3 +12,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Conoce tus mandos](controls.md)
 - [Caminar, esprintar y girar](move.md)
 - [Agacharse, tumbarse y saltar](stance.md)
+- [Pausa, menús y recentrado](menu.md)
