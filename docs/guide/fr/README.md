@@ -17,3 +17,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Interactions avec le monde
 
 - [Viser, ramasser et utiliser](world-use.md)
+- [Caches de munitions](resupply.md)
