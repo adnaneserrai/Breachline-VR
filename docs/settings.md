@@ -13,3 +13,11 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | VR backend | Choice | OpenXR is recommended; OpenVR is a backup. Saved immediately and used when you enter the game; no launcher restart needed. | `vr_runtimeBackend` |
+
+### Turning
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Turn style | Choice |  | `vr_turnMode` |
+| Turn speed | Number |  | `vr_turnSpeed` |
+| Snap angle | Number |  | `vr_snapAngle` |
