@@ -80,3 +80,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Javelin](javelin.md)
 - [M203, GP-25 y escopeta bajo cañón](underbarrel.md)
 - [Escudo antidisturbios](shield.md)
+
+## Misiones y escenas de la historia
+
+- [Durante secuencias de historia](story-basics.md)
