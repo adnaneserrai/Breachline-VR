@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +39,11 @@ class DocumentationLinks(unittest.TestCase):
             if guide.name not in {"README.md", "dlss.md"}:
                 with self.subTest(guide=guide.name):
                     self.assertIn(f"({guide.name})", index)
+
+    def test_player_guide_matches_the_launcher_help(self) -> None:
+        tool = ROOT / "tools/build_player_guide.py"
+        result = subprocess.run([sys.executable, str(tool), "--check"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
