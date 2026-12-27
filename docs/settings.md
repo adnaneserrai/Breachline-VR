@@ -148,3 +148,9 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | Single-hand penalty | Choice | Control the extra recoil when firing one-handed. | `vr_recoilPenalty` |
 | Discard ammo penalty | On or off | Lose all remaining rounds in discarded magazines. Release held magazines at your waist to recover their rounds. Off by default. | `vr_discardAmmoPenalty` |
+
+### Climbing
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Physical ladder climbing | On or off | Grip a rung and pull to climb. Release both hands to let go. Turn off to use native ladder controls. On by default. | `vr_physicalLadders` |
