@@ -1,5 +1,6 @@
 #pragma once
 
+#include "build.hpp"
 #include "structs.hpp"
 #include "launcher/launcher.hpp"
 
@@ -24,7 +25,7 @@ namespace game
 	{
 	public:
 		symbol(const size_t address)
-			: address_(reinterpret_cast<T*>(address))
+			: address_(reinterpret_cast<T*>(game_build::data(address)))
 		{
 		}
 

@@ -32,7 +32,7 @@ namespace scripting
 		script_function get_function_by_index(const unsigned index)
 		{
 			static const auto function_table = &gsc::func_table;
-			static const auto method_table = 0x14B154890;
+			static const auto method_table = game_build::data(0x14B154890);
 
 			if (index < 0x1000)
 			{
