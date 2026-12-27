@@ -28,3 +28,10 @@ test("an unknown language falls back to English and an unknown key to itself", (
   assert.equal(translator("xx")(key), catalogs.en[key]);
   assert.equal(translator("fr")("missing.key"), "missing.key");
 });
+
+test("an English error from the client is found in the translations", () => {
+  const [key, text] = Object.entries(catalogs.en).find(([name]) => name.startsWith("error."))!;
+  assert.equal(catalogs.en[errorKey(new Error(text))], text, key);
+  assert.equal(errorKey(new Error("something else")), "something else");
+  assert.equal(errorKey("not an error"), "error.saveVR");
+});
