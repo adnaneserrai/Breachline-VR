@@ -55,3 +55,15 @@ texts. Run the tool again after changing a setting.
 | Motion blur | On or off | Add blur to movement. Turn off to reduce visual distraction while moving. Changes apply the next time you start the game. | `r_mbLimit` |
 | Disable lens flares | On or off | Reduce bright lens effects in VR. These effects can be particularly distracting in Takedown and The Hornet's Nest. | `vr_disableLensFlare` |
 | Movement camera bob | On or off | Walking, running, crouching and crawling motion, including empty hands and knife. | `vr_cameraBob` |
+
+### Performance
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| VR render scale | Number | Scales VR eye rendering resolution from 50% to 120% (default: 100%). Lower to 80%–90% to improve frame rate in heavy outdoor levels. Applies on game restart or with vr_reinit. | `vr_renderScale` |
+| NVIDIA DLSS | On or off | For GeForce RTX cards, once DLSS is installed. Works best with VR render scale at 77%. Applies the next time you start the game. | `vr_dlss` |
+| AMD FSR | On or off | For other recent cards, once FSR is installed. Works best with VR render scale at 77%. DLSS is used instead when both are on. Applies the next time you start the game. | `vr_fsr3` |
+| FidelityFX CAS sharpening | Number | Applies AMD FidelityFX CAS spatial sharpening to recover detail (0% to 100%, default: 0%). Applies immediately. | `vr_sharpening` |
+| OpenXR hidden area mesh | On or off | Masks invisible OpenXR lens corners in depth so edge pixels are skipped during rendering. Improves GPU performance; on by default. | `vr_hiddenAreaMesh` |
+| Skip the depth pass | On or off | Skips a preparation step that costs more than it saves in VR. Raises the frame rate; on by default. Turn it off if scenery flickers. | `vr_skipDepthPass` |
+| Scope PIP rendering | Choice | Controls whether magnified scopes render an extra 3D scene pass. Choosing Thermal only uses a lightweight same-eye zoom on regular scopes while keeping native thermal optics active, saving major CPU/GPU cost when aiming. | `vr_scopeRenderMode` |
