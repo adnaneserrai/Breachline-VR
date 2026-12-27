@@ -165,3 +165,11 @@ texts. Run the tool again after changing a setting.
 | Chambering guide | On or off | Highlight chambering controls in opaque yellow when a loaded weapon needs chambering. Off by default. | `vr_chamberingGuide` |
 | Smart ammo selection | On or off | At your waist, prioritize a missing primary magazine or an empty primary feed; otherwise choose a grenade for an empty, sufficiently open M203 or empty GP-25, or a shell when the underbarrel shotgun tube has room. Hold Grip for the other ammo type. On by default. | `vr_smartAmmoSelection` |
 | Shoulder holster spacing | Number | Horizontal distance from center to each left/right shoulder holster (0.10 to 0.40 m, default: 0.20 m). Allows stowing one two-handed weapon on each shoulder. | `vr_holsterBackWidth` |
+
+## Personalization
+
+### Melee weapon
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Chest melee weapon | Choice | Default allows the game's Green Beret cheat to replace the weapon. The baton has longer reach but deals less damage. | `vr_meleeWeapon` |
