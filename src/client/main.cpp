@@ -12,6 +12,7 @@
 
 #include <utils/string.hpp>
 #include <utils/flags.hpp>
+#include <utils/hook_validation.hpp>
 #include <utils/io.hpp>
 #include <utils/properties.hpp>
 
