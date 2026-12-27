@@ -76,3 +76,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [M79 / Thumper](m79.md)
 - [RPG-7](rpg.md)
 - [AT4](at4.md)
+- [Stinger](stinger.md)
