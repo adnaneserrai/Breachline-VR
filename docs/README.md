@@ -10,6 +10,7 @@ headset acceptance where those boundaries matter.
 | Task | Guide |
 | --- | --- |
 | Install a client overlay | [Client installation](client-installation.md) |
+| Play the campaign in VR | [Player guide](guide/README.md) |
 | Install DLSS or FSR | [DLSS and FSR](upscaling.md) |
 | Support another version of the game | [Game builds](game-builds.md), [porting notes](porting-1279292.md) |
 | Generate projects, build, and select focused validation | [Build and validation](development.md) |
