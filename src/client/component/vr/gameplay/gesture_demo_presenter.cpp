@@ -155,6 +155,7 @@ namespace vr::gameplay::gesture_demo
 	void replay_shown(gesture value) noexcept
 	{
 		replay_at = GetTickCount64();
+		if (value != gesture::none) asked |= std::uint64_t{1} << unsigned(value);
 		if (!alive || !allowed || !engine_stereo_bridge::is_active()) return;
 		const std::lock_guard lock(mutex);
 		stage_director.request(value, false, replay_at, true);

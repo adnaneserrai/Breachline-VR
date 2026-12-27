@@ -21,6 +21,7 @@
 #include "../native_waypoints.hpp"
 #include "../presentation_options.hpp"
 #include "../settings.hpp"
+#include "component/console.hpp"
 #include "component/scheduler.hpp"
 #include "game/dvars.hpp"
 #include "game/game.hpp"
@@ -345,7 +346,12 @@ namespace vr::gameplay::tutorials::menu
 	bool play(std::size_t category, std::size_t lesson) noexcept
 	{
 		const auto* value = find(category, lesson);
-		if (value) help_hints::replay_tutorial(value);
+		if (value)
+		{
+			console::info("VR tutorials: lesson %d of category %d chosen%s\n", int(lesson) + 1, int(category) + 1,
+				engine_stereo_bridge::is_active() ? "" : ", waiting for the VR picture");
+			help_hints::replay_tutorial(value);
+		}
 		return value != nullptr;
 	}
 }
