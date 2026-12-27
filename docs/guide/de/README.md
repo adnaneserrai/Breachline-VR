@@ -28,3 +28,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Granaten, Blend- und Rauchgranaten](grenades.md)
 - [Brustmesser und Nahkampf](knife.md)
 - [Nachtsicht](nightvision.md)
+- [Claymores und Bauchausrüstung](claymore.md)
