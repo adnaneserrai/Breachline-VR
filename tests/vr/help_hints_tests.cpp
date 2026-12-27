@@ -1,5 +1,6 @@
 #include "component/vr/gameplay/gesture_director.hpp"
 #include "component/vr/gameplay/help_hints.hpp"
+#include "component/vr/gameplay/tutorial_catalog.hpp"
 #include "component/vr/gameplay/weapon_guide.hpp"
 #include "component/vr/hud_prompts.hpp"
 #include <fstream>
@@ -405,6 +406,81 @@ int main()
 		{ return vr::hud_prompts::text(*vr::hud_prompts::compose(game_text::key::guide_break_open, game_text::locale::english, {side, false, {}}, knuckles)); };
 		check(spoken(1, false) == "Press B to open the weapon" && spoken(0, false) == "Press Y to open the weapon" &&
 			spoken(0, true) == "Press B to open the weapon", "the button matches the hand on the weapon");
+	}
+
+	{
+		namespace tutorials = vr::gameplay::tutorials;
+		std::size_t total{};
+		for (const auto& group : tutorials::categories)
+		{
+			check(!group.lessons.empty() && group.lessons.size() <= 12, "a category fits on one page");
+			for (const auto& lesson : group.lessons)
+			{
+				++total;
+				check(lesson.count() > 0, "every lesson has a demonstration");
+				for (const auto& step : lesson.steps)
+				{
+					const bool used = &step < lesson.steps.data() + lesson.count();
+					check(used == (step.demo != vr::gameplay::gesture_demo::gesture::none), "a lesson has no empty step in the middle");
+					if (!used) continue;
+					for (int language = 0; language < int(game_text::locale::count); ++language)
+					{
+						const auto selected = game_text::locale(language);
+						if (selected == game_text::locale::czech || selected == game_text::locale::turkish) continue;
+						check(game_text::has_translation(lesson.title, selected), "every language names every lesson");
+						check(bool(vr::hud_prompts::compose(step.text, selected, {1, true, {}})), "every language explains every lesson");
+						if (step.more != game_text::key{})
+							check(bool(vr::hud_prompts::compose(step.more, selected, {1, true, {}})), "every language explains the second gesture");
+					}
+				}
+			}
+		}
+		check(total == 33, "no lesson is lost");
+		check(!tutorials::find(4, 0) && !tutorials::find(0, 99) && tutorials::find(3, 0), "only existing lessons can be chosen");
+
+		tutorials::replay replay;
+		std::uint64_t now = 1000;
+		tutorials::replay::view view;
+		const auto run = [&](std::uint64_t duration, bool menu, bool ready = true)
+		{
+			for (std::uint64_t end = now + duration; now < end; now += 10) view = replay.update(now, ready, menu);
+			return bool(view);
+		};
+		check(!run(1000, false), "nothing plays before a choice");
+		const auto* belt = tutorials::find(1, 0);
+		replay.choose(belt);
+		check(!run(9000, true), "the lesson waits for the menu to close");
+		check(run(100, false) && view.index == 0 && view.count == 6, "it starts with the first step");
+		check(run(tutorials::replay::step_ms, false) && view.index == 1, "the next step follows");
+		check(run(tutorials::replay::step_ms * 4, false) && view.index == 5, "every step is shown");
+		check(!run(tutorials::replay::step_ms, false), "the lesson ends by itself");
+		replay.choose(belt);
+		check(run(3000, false) && !run(100, true) && !run(1000, false), "opening a menu ends the lesson");
+		replay.choose(tutorials::find(0, 0));
+		check(!run(1000, false, false) && run(20000, false) && !run(5000, false), "a short interruption does not lose the lesson");
+		replay.choose(belt);
+		check(!run(6000, true, false) && !run(1000, false), "a choice does not survive the end of the mission");
+	}
+	{
+		const auto measure = [](const std::string& text)
+		{
+			float out{};
+			for (const unsigned char c : text) out += (c & 0xc0) != 0x80;
+			return out;
+		};
+		const auto joined = [](const game_text::runs& row)
+		{
+			std::string out;
+			for (const auto& run : row) out += run.value;
+			return out;
+		};
+		const auto words = wrapped({{"Hold the ", false}, {"grip button", true}, {", then let go", false}}, 14, measure);
+		check(words.size() == 3 && joined(words[0]) == "Hold the grip" && joined(words[1]) == "button, then" && joined(words[2]) == "let go",
+			"long instructions break between words");
+		check(words[0].size() == 2 && words[0][1].emphasized && words[1][0].emphasized && !words[1][1].emphasized, "a break keeps the highlight");
+		const auto dense = wrapped({{"\xe6\x8c\x89\xe6\x8c\x89\xe6\x8c\x89\xef\xbc\x8c\xe6\x8c\x89", false}}, 3, measure);
+		check(dense.size() == 2 && joined(dense[1]) == "\xe6\x8c\x89\xef\xbc\x8c\xe6\x8c\x89", "punctuation stays with its character");
+		check(wrapped({{"short", false}}, 14, measure).size() == 1, "a short line stays whole");
 	}
 
 	const auto rows = lines({{"Hold ", false}, {"Trigger", true}, {" now\nthen", false}, {" Grip", true}});
