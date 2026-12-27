@@ -22,7 +22,8 @@ return function()
 			"./src/client/component/vr/gameplay/weapon_guide.hpp", "./src/client/component/vr/gameplay/weapon_demo.hpp",
 			"./src/client/component/vr/gameplay/gesture_figure.hpp",
 			"./src/client/component/vr/gameplay/gesture_demo.hpp",
-			"./src/client/component/vr/gameplay/gesture_models.hpp", "./src/client/component/vr/gameplay/gesture_director.hpp"}
+			"./src/client/component/vr/gameplay/gesture_models.hpp", "./src/client/component/vr/gameplay/gesture_director.hpp",
+			"./src/client/component/vr/gameplay/tutorial_catalog.hpp"}
 		includedirs {"./src/client"}
 
 	-- Optional offline asset preparation; never linked into the client.
@@ -299,6 +300,7 @@ return function()
 
 	test_executable("ui-script-modules-tests", "ui-script-modules")
 		files {"./tests/ui_script_modules_tests.cpp", "./tests/ui_script_modules_tests.lua",
+			"./tests/tutorial_menu_tests.lua", "./src/client/resources/ui_scripts/tutorials.lua",
 			"./src/client/component/ui_script_modules.hpp"}
 		includedirs {"./src/client", "./deps/lua"}
 		links {"lua"}
