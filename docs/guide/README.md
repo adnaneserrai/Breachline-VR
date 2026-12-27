@@ -10,3 +10,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Movement and controls
 
 - [Know your controller](controls.md)
+- [Walking, sprinting and turning](move.md)
