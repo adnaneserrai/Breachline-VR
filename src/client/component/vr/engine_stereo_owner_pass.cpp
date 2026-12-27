@@ -1,5 +1,6 @@
 #include <std_include.hpp>
 #include "diagnostics/screen_display.hpp"
+#include "game/build.hpp"
 #include "component/vr/native_render_contract.hpp"
 
 #include "engine_stereo_owner_pass.hpp"
@@ -40,7 +41,7 @@ namespace vr::engine_stereo_owner_pass
 	namespace
 	{
 		constexpr std::uint32_t maximum_query_polls = 240;
-		constexpr std::uintptr_t h2_gpu_context_mutex_handle = 0x140C04740;
+		const std::uintptr_t h2_gpu_context_mutex_handle = game_build::data(0x140C04740);
 		constexpr DWORD h2_gpu_context_mutex_timeout_ms = 100;
 		constexpr std::uint64_t fnv_offset = 14695981039346656037ull;
 		constexpr std::uint64_t fnv_prime = 1099511628211ull;
