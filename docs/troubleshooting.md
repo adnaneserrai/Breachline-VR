@@ -19,3 +19,8 @@ Run `setup.bat` again later.
 ### setup.bat could not open the archive
 
 Install 7-Zip from [7-zip.org](https://www.7-zip.org), then run `setup.bat` again.
+
+### setup.bat does not know the game version
+
+The script goes on, and the mod checks the game code when it starts. See
+[Game builds](game-builds.md) for the known versions.
