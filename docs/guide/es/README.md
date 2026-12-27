@@ -10,3 +10,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Movimiento y controles
 
 - [Conoce tus mandos](controls.md)
+- [Caminar, esprintar y girar](move.md)
