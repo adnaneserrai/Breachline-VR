@@ -464,6 +464,36 @@ def magazine():  # origin: top end, hangs down
     return s.out()
 
 
+def ak():  # the frame of rifle(), for the weapons under a Kalashnikov
+    s = Prop()
+    s.box((0.02, 0, 0.046), (0.120, 0.017, 0.020), 0.75)
+    s.cyl((-0.085, 0, 0.066), (0.125, 0, 0.066), 0.0165, 0.0165, 0.85, 12)
+    s.box((-0.014, 0, -0.022), (0.015, 0.013, 0.05), 1.0, (0, 16, 0))
+    s.box((-0.190, 0, 0.030), (0.095, 0.014, 0.022), 1.05, (0, -8, 0), taper=(1, 0.7))
+    s.box((-0.288, 0, 0.016), (0.006, 0.015, 0.040), 0.5, (0, -8, 0))
+    s.box((0.205, 0, 0.044), (0.068, 0.019, 0.014), 1.05)
+    s.cyl((0.145, 0, 0.074), (0.265, 0, 0.074), 0.013, 0.012, 1.05, 12)
+    s.cyl((0.13, 0, 0.055), (0.44, 0, 0.055), 0.0085, 0.0085, 0.55)
+    s.cyl((0.265, 0, 0.074), (0.33, 0, 0.070), 0.0075, 0.0075, 0.55)
+    s.cyl((0.44, 0, 0.055), (0.475, 0, 0.055), 0.011, 0.011, 0.45)
+    s.box((0.415, 0, 0.078), (0.005, 0.004, 0.022), 0.5)
+    s.box((0.120, 0, 0.086), (0.020, 0.008, 0.005), 0.5)
+    s.ring((0.024, 0, 0.008), 0.017, 0.0028, 0.5)
+    return s.out()
+
+
+def ak_magazine():  # origin: top end, curves forward
+    s = Prop()
+    for n in range(6):
+        a = n * 9.0
+        r = 0.150
+        x = r * (1 - np.cos(np.radians(a)))
+        z = -r * np.sin(np.radians(a))
+        s.box((x + 0.002, 0, z - 0.010), (0.021, 0.0115, 0.0145), 0.85 if n % 2 else 0.7, (0, -a, 0))
+    s.box((0, 0, 0.008), (0.017, 0.006, 0.005), 1.25)
+    return s.out()
+
+
 def grenade():  # origin centre of body
     s = Prop()
     s.ball((0, 0, 0), (0.030, 0.030, 0.034), 0.85)
@@ -838,7 +868,7 @@ def flare_cap():  # origin: middle
 props = [torso(), vest(), pouch(), rifle(), magazine(), grenade(), pin(), knife(), pick(), goggles(), rope()]
 props += [machinegun(), cover(), ammobox(), belt(), charging_handle(), launcher(), launcher_tube(), round40()]
 props += [shotgun(), pump(), shell(), lever(), break_stock(), break_barrel(), revolver(), cylinder(), loader()]
-props += [sniper(), bolt(), rpg(), rocket(), flare(), flare_cap()]
+props += [sniper(), bolt(), rpg(), rocket(), flare(), flare_cap(), ak(), ak_magazine()]
 R_, L_ = controller("right"), controller("left")
 order = lambda c, a, b: [c[k] for k in ("controller_mesh", "thumbstick", "trigger", "squeeze", a, b)]
 meshes = order(R_, "a_button", "b_button") + order(L_, "x_button", "y_button")

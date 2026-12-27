@@ -18,7 +18,7 @@ namespace vr::gameplay::weapon_guide
 		handle, charge, slap, bolt_release, bolt, shell, pump, lever, break_open, break_load, break_close,
 		cylinder_empty, cylinder_load, cylinder_close, rocket,
 		launcher_open, launcher_load, launcher_close, gp25_load, module_shell, module_pump,
-		module_fire, gp25_fire, count
+		module_fire, module_shot, gp25_fire, count
 	};
 	struct instruction
 	{
@@ -60,13 +60,15 @@ namespace vr::gameplay::weapon_guide
 		case step::module_shell: return {guide_module_shell, gesture::module_shell};
 		case step::module_pump: return {guide_module_pump, gesture::module_pump};
 		case step::module_fire: return {guide_module_fire, gesture::module_fire};
+		case step::module_shot: return {guide_module_shot, gesture::module_shot};
 		case step::gp25_fire: return {guide_gp25_fire, gesture::gp25_fire};
 		case step::none:
 		case step::count: break;
 		}
 		return {};
 	}
-	constexpr bool fires_module(step value) noexcept { return value == step::module_fire || value == step::gp25_fire; }
+	constexpr bool fires_module(step value) noexcept 
+	{ return value == step::module_fire || value == step::module_shot || value == step::gp25_fire; }
 
 	inline step next(const weapons::mechanics::rules& rules, const weapons::mechanics::state& s) noexcept
 	{
@@ -140,7 +142,7 @@ namespace vr::gameplay::weapon_guide
 		using namespace weapons::underbarrel;
 		if (!valid(s)) return step::none;
 		const bool supply = s.reserve > 0 || s.held > 0;
-		if (ready(s)) return s.id.type == kind::gp25 ? step::gp25_fire : step::module_fire;
+		if (ready(s)) return s.id.type == kind::gp25 ? step::gp25_fire : s.id.type == kind::shotgun ? step::module_shot : step::module_fire;
 		switch (s.id.type)
 		{
 		case kind::m203:

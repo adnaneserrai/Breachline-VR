@@ -59,6 +59,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"Hold <em>Trigger</em> at your <em>waist</em> to take a <em>shell</em>\nPush it into the shotgun under the barrel"},
 		{key::guide_module_pump,u8"Hold <em>Grip</em> on the <em>shotgun</em> under the barrel\nPull it back, then push it forward"},
 		{key::guide_module_fire,u8"To fire the <em>weapon under the barrel</em>, hold <em>Grip</em> on the <em>magazine</em>\nThen press <em>Trigger</em> with that same hand"},
+		{key::guide_module_shot,u8"To fire the <em>shotgun under the barrel</em>, hold <em>Grip</em> on the <em>magazine</em>\nThen press <em>Trigger</em> with that same hand"},
 		{key::guide_gp25_fire,u8"To fire the <em>grenade launcher</em>, hold <em>Grip</em> on it\nThen press <em>Trigger</em> with that same hand"},
 		{key::vehicle_duck,u8"Push the {button} to duck."},
 		{key::weapon_quick_loading,u8"Quick reloading"},

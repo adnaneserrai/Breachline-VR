@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"Segure o <em>gatilho</em> na <em>cintura</em> para pegar um <em>cartucho</em>\nColoque-o na escopeta embaixo do cano"},
 		{key::guide_module_pump,u8"Segure o <em>Grip</em> na <em>escopeta</em> embaixo do cano\nPuxe para trás e empurre para a frente"},
 		{key::guide_module_fire,u8"Para atirar com a <em>arma embaixo do cano</em>, segure o <em>Grip</em> no <em>carregador</em>\nDepois pressione o <em>gatilho</em> com essa mesma mão"},
+		{key::guide_module_shot,u8"Para atirar com a <em>escopeta embaixo do cano</em>, segure o <em>Grip</em> no <em>carregador</em>\nDepois pressione o <em>gatilho</em> com essa mesma mão"},
 		{key::guide_gp25_fire,u8"Para atirar com o <em>lança-granadas</em>, segure-o com o <em>Grip</em>\nDepois pressione o <em>gatilho</em> com essa mesma mão"},
 		{key::cinematic_skip,u8"Segure o <em>gatilho</em> ou <em>Enter</em> para pular"},
 		{key::signal_flare,u8"Pegue o sinalizador no <em>espaço de equipamento</em> e retire a <em>tampa</em> para acender"},

@@ -24,7 +24,7 @@ namespace vr::gameplay::gesture_demo
 		hand, torso, vest, pouch, rifle, magazine, grenade, pin, knife, pick, goggles, rope,
 		machinegun, cover, ammo_box, belt, charging_handle, launcher, launcher_tube, launcher_round,
 		shotgun, pump, shell, lever, break_stock, break_barrel, revolver, cylinder, speedloader,
-		sniper, bolt, rpg, rocket, flare, flare_cap, count
+		sniper, bolt, rpg, rocket, flare, flare_cap, ak, ak_magazine, count
 	};
 	enum class grasp : std::uint8_t { hold, loose, trigger, push, pull, click, button, count };
 	inline constexpr std::size_t mesh_count = std::size_t(mesh::count), joint_count = 25,

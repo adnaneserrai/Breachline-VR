@@ -36,10 +36,16 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 	}
 	inline constexpr vec tube_rest{.165f, 0, .012f};
 	inline constexpr float tube_stroke = .092f;
-	inline void add_launcher_rifle(figure& out, const anchor& at, float open, float glow) noexcept
+	inline void add_rifle(figure& out, const anchor& at, bool ak, float magazine_glow = 0) noexcept
 	{
-		out.add(mesh::rifle, paint::object, layer::object, 0, at);
-		out.add(mesh::magazine, paint::object, layer::object, 0, compose(at, {{.095f, 0, .020f}}));
+		out.add(ak ? mesh::ak : mesh::rifle, paint::object, layer::object, 0, at);
+		out.add(ak ? mesh::ak_magazine : mesh::magazine, paint::object, layer::object, magazine_glow,
+			compose(at, {{.095f, 0, .020f}}));
+	}
+	inline void add_launcher_rifle(figure& out, const anchor& at, float open, float glow, bool ak = false,
+		float magazine_glow = 0) noexcept
+	{
+		add_rifle(out, at, ak, magazine_glow);
 		out.add(mesh::launcher, paint::object, layer::object, 0, at);
 		out.add(mesh::launcher_tube, paint::object, layer::object, glow,
 			compose(at, {add(tube_rest, {tube_stroke * open, 0, 0})}));
@@ -229,12 +235,12 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 		add_controller(out, source, done.hand, true, done.state);
 		add_large(out, source, true, done.state, left_side);
 	}
-	// The shotgun under the barrel of a rifle.
+	// The shotgun under the barrel, on the Kalashnikov where players meet it first.
 	inline constexpr vec module_pump_rest{.265f, 0, .012f};
-	inline void add_module_shotgun(figure& out, const anchor& at, float open, float glow) noexcept
+	inline void add_module_shotgun(figure& out, const anchor& at, float open, float glow,
+		float magazine_glow = 0) noexcept
 	{
-		out.add(mesh::rifle, paint::object, layer::object, 0, at);
-		out.add(mesh::magazine, paint::object, layer::object, 0, compose(at, {{.095f, 0, .020f}}));
+		add_rifle(out, at, true, magazine_glow);
 		out.add(spatial_math::transform_point(at, {.150f, 0, .012f}), spatial_math::transform_point(at, {.360f, 0, .012f}),
 			.012f, .012f, paint::object, layer::object);
 		out.add(mesh::pump, paint::object, layer::object, glow, compose(at, {add(module_pump_rest, {-.065f * open, 0, 0})}));
@@ -252,7 +258,7 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 	}
 	// Firing the second weapon. A launcher with a trigger is fired with the hand
 	// around the magazine; the other kind with the hand that supports it.
-	inline void fire_module(figure& out, const models& source, float t, bool magazine) noexcept
+	inline void fire_module(figure& out, const models& source, float t, bool magazine, bool shotgun) noexcept
 	{
 		const input state{.trigger = pulse(t, .44f, .50f, .62f, .70f), .grip = pulse(t, .16f, .23f, .86f, .92f),
 			.shows_trigger = t > .32f, .shows_grip = t <= .32f};
@@ -260,10 +266,17 @@ namespace vr::gameplay::gesture_demo::weapon_demo
 			anchor{add(tube_rest, {.080f, 0, -.028f}), palm_up(true)};
 		auto away = target;
 		away.position = add(away.position, {-.02f, .11f, -.05f});
-		add_launcher_rifle(out, {}, 0, magazine ? 0.f : .5f);
-		if (magazine) out.add(mesh::magazine, paint::object, layer::object, .35f + .65f * state.grip, {{.095f, 0, .020f}});
+		const float grasped = magazine ? .35f + .65f * state.grip : 0;
+		if (shotgun) add_module_shotgun(out, {}, 0, 0, grasped);
+		else add_launcher_rifle(out, {}, 0, magazine ? 0.f : .5f, !magazine, grasped);
 		const float flight = std::max(0.f, t - .50f) * 4;
-		if (t > .50f && flight < 1)
+		if (shotgun && t > .50f && flight < 1)
+			for (const vec spread : {vec{0, 0, 0}, vec{0, .10f, .04f}, vec{0, -.09f, .06f}, vec{0, .05f, -.09f}, vec{0, -.06f, -.08f}})
+			{
+				const vec at = add({.38f + flight * .7f, 0, .012f}, spatial_math::scale(spread, flight));
+				out.add(at, add(at, {.018f, 0, 0}), .0035f, .0035f, paint::active, layer::object);
+			}
+		else if (t > .50f && flight < 1)
 			out.add(mesh::launcher_round, paint::object, layer::object, 1,
 				{add(tube_rest, {.16f + flight * .9f, 0, -.10f * flight * flight})});
 		add_holder(out, source, {});

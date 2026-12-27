@@ -307,6 +307,14 @@ int main()
 		check(guide::next(tube) == step::launcher_close, "a loaded launcher is closed");
 		tube.open = false;
 		check(guide::next(tube) == step::module_fire, "a ready launcher is explained");
+		tube.id.type = kind::shotgun;
+		check(guide::next(tube) == step::module_shot, "the shotgun under a Kalashnikov is explained too");
+		tube.chamber = false;
+		check(guide::next(tube) == step::module_pump, "its next shell needs the pump");
+		tube.loaded = 0;
+		check(guide::next(tube) == step::module_shell, "an empty one needs a shell");
+		tube.loaded = 1;
+		tube.chamber = true;
 		tube.id.type = kind::gp25;
 		check(guide::next(tube) == step::gp25_fire, "the other launcher is fired another way");
 

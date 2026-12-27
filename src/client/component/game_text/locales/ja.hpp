@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"<em>腰</em>で<em>トリガー</em>を押し続けて<em>シェル</em>を取る\n銃身の下のショットガンに差し込む"},
 		{key::guide_module_pump,u8"銃身の下の<em>ショットガン</em>で<em>グリップ</em>を押し続ける\n手前に引いてから前に戻す"},
 		{key::guide_module_fire,u8"<em>銃身の下の武器</em>を撃つには、<em>マガジン</em>で<em>グリップ</em>を押し続ける\n同じ手で<em>トリガー</em>を押す"},
+		{key::guide_module_shot,u8"<em>銃身の下のショットガン</em>を撃つには、<em>マガジン</em>で<em>グリップ</em>を押し続ける\n同じ手で<em>トリガー</em>を押す"},
 		{key::guide_gp25_fire,u8"<em>グレネードランチャー</em>を撃つには、<em>グリップ</em>で握る\n同じ手で<em>トリガー</em>を押す"},
 		{key::cinematic_skip,u8"<em>トリガー</em>または <em>Enter</em> を長押ししてスキップ"},
 		{key::signal_flare,u8"<em>装備スロット</em>から発炎筒を取り、<em>キャップ</em>を外して点火"},

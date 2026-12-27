@@ -52,6 +52,7 @@ namespace vr::hud_prompts
 		definition{key::guide_module_shell,control::none},
 		definition{key::guide_module_pump,control::none},
 		definition{key::guide_module_fire,control::none},
+		definition{key::guide_module_shot,control::none},
 		definition{key::guide_gp25_fire,control::none},
 		definition{key::interaction_use,control::grip},
 		definition{key::interaction_pickup,control::grip},

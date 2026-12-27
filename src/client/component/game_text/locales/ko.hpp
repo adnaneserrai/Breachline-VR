@@ -61,6 +61,7 @@ namespace game_text::locales
 		{key::guide_module_shell,u8"<em>허리</em>에서 <em>트리거</em>를 누르고 있으면 <em>산탄</em>을 꺼냅니다\n총열 아래 산탄총에 넣으세요"},
 		{key::guide_module_pump,u8"총열 아래 <em>산탄총</em>에서 <em>그립</em>을 누르고 있으세요\n당겼다가 앞으로 미세요"},
 		{key::guide_module_fire,u8"<em>총열 아래 무기</em>를 쏘려면 <em>탄창</em>에서 <em>그립</em>을 누르고 있으세요\n그 손으로 <em>트리거</em>를 누르세요"},
+		{key::guide_module_shot,u8"<em>총열 아래 산탄총</em>을 쏘려면 <em>탄창</em>에서 <em>그립</em>을 누르고 있으세요\n그 손으로 <em>트리거</em>를 누르세요"},
 		{key::guide_gp25_fire,u8"<em>유탄 발사기</em>를 쏘려면 <em>그립</em>으로 잡으세요\n그 손으로 <em>트리거</em>를 누르세요"},
 		{key::cinematic_skip,u8"<em>트리거</em> 또는 <em>Enter</em>를 길게 눌러 건너뛰기"},
 		{key::signal_flare,u8"<em>장비 슬롯</em>에서 신호탄을 꺼내 <em>뚜껑</em>을 벗겨 점화"},
