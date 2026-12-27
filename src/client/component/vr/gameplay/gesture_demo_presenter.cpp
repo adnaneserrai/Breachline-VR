@@ -19,11 +19,12 @@ namespace vr::gameplay::gesture_demo
 	{
 		std::mutex mutex;
 		director stage_director;
-		std::atomic_bool alive{true}, allowed{}, training{}, left_handed{}, draw_failed{}, button_drops{};
+		std::atomic_bool alive{true}, allowed{}, help_on{}, training{}, left_handed{}, draw_failed{}, button_drops{};
 		// One bit for each gesture, for the log only.
 		std::atomic_uint64_t asked{}, drawn_once{};
 		static_assert(gesture_count <= 64);
-		std::atomic_uint64_t launcher_text_at{};
+		std::atomic_uint64_t launcher_text_at{}, replay_at{};
+		constexpr std::uint64_t replay_keep_ms = 1000;
 
 		// Dvars and the console state belong to the frontend; the eye callback
 		// runs on the render thread and only reads these copies.
@@ -49,10 +50,14 @@ namespace vr::gameplay::gesture_demo
 			const auto* map = game::Dvar_FindVar("mapname");
 			left_handed = hand && hand->current.integer == 1;
 			training = map && map->current.string && std::string_view(map->current.string) == "trainer";
-			allowed = enabled && enabled->current.enabled && game::CL_IsCgameInitialized() && !*game::keyCatchers;
+			help_on = enabled && enabled->current.enabled;
+			const auto replayed = replay_at.load();
+			const bool replaying = replayed && GetTickCount64() - replayed < replay_keep_ms;
+			allowed = (help_on || replaying) && game::CL_IsCgameInitialized() && !*game::keyCatchers;
 		}
 		void request(gesture value, bool from_mission, bool first = false) noexcept
 		{
+			if (!help_on) return;
 			if (value == gesture::reload && button_drops) value = gesture::reload_button;
 			if (value != gesture::none) asked |= std::uint64_t{1} << unsigned(value);
 			if (!alive || !allowed || value == gesture::none || !engine_stereo_bridge::is_active()) return;
@@ -147,6 +152,13 @@ namespace vr::gameplay::gesture_demo
 	void leap_shown() noexcept { request(gesture::leap, false); }
 	void reload_shown(bool first) noexcept { request(gesture::reload, false, first); }
 	void guide_shown(gesture value) noexcept { request(value, false); }
+	void replay_shown(gesture value) noexcept
+	{
+		replay_at = GetTickCount64();
+		if (!alive || !allowed || !engine_stereo_bridge::is_active()) return;
+		const std::lock_guard lock(mutex);
+		stage_director.request(value, false, replay_at, true);
+	}
 	bool launcher_explained() noexcept { return GetTickCount64() - launcher_text_at < director::keep_ms; }
 	void magazine_button(bool drops) noexcept { button_drops = drops; }
 
