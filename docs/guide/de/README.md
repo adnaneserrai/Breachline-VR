@@ -17,3 +17,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Interaktion mit der Umgebung
 
 - [Zeigen, Aufheben und Benutzen](world-use.md)
+- [Munitionsdepots](resupply.md)
