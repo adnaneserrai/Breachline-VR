@@ -11,7 +11,7 @@ releases or deploy to a server.
 - Resolve the outstanding origin/permission items in
   [source-provenance.md](source-provenance.md) before public redistribution.
 - Exclude local research, old Git metadata, captures, credentials and generated
-  files. Review the actual tracked file list rather than relying.gitignore.
+  files. Review the actual tracked file list rather than relying on `.gitignore`.
 - Review repository permissions, Actions settings and private vulnerability
   reporting when creating the public GitHub repository.
 - Dependency update PRs are not configured automatically. Review dependency
