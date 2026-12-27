@@ -62,6 +62,10 @@ FSR has not been tested on an AMD or Intel card yet. The [upscaling guide](docs/
 
 Change anti-aliasing from the main menu, never during a mission: it can crash the game.
 
+## How to play
+
+The [player guide](docs/guide/README.md) explains the controls, every weapon and the special moments of the campaign. The same help is in the launcher.
+
 ## Common problems
 
 - **The game stays flat on the monitor:** open your headset's PC VR home before starting the game, or type `vr_reinit` in the console.
