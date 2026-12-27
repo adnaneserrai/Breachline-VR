@@ -6,6 +6,8 @@ Play the **Call of Duty: Modern Warfare 2 Campaign Remastered** campaign in VR, 
 
 Breachline VR runs on several versions of the game and is tuned for Meta Quest Link.
 
+> **Version 1.1.0 is coming soon.** This page already describes it. The current download is 1.0.0, which does not have the one-click DLSS and FSR install, the 3D gesture help or support for other game versions yet.
+
 ## Features
 
 - **Full motion controls.** Aim, reload, throw grenades and climb with your hands.
