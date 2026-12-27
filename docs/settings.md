@@ -257,3 +257,12 @@ texts. Run the tool again after changing a setting.
 | Menu input recording | On or off | Record 30-second menu input windows at startup and after tracking recovery; save CSV reports automatically. | `vr_debugMenuInput` |
 | Weapon event recording | On or off | Record native ammunition, reload and equipment transitions for status and diagnostic reports. | `vr_debugWeaponEvents` |
 | Vehicle steering recording | On or off | Keep recent snowmobile steering samples. Export with vr_vehicle_steering_trace. | `vr_debugVehicle` |
+
+### Interaction geometry
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Magazine well geometry | On or off | Show magazine insertion bounds and the simulation decision in both eyes. | `vr_reloadWellDebug` |
+| Handle slap geometry | On or off | Show hand contacts, the motion cone and the latest handle slap decision. | `vr_hkSlapDebug` |
+| Bolt and handle geometry | On or off | Show the handle path, ejection threshold, rear stop and hand eligibility. | `vr_boltDebug` |
+| Feed cover geometry | On or off | Show cover contact and rearm regions with the authoritative push decision. | `vr_coverPushDebug` |
