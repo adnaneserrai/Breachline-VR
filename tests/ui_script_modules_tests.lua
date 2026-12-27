@@ -79,3 +79,4 @@ assert(type(LUI.tryupdating) == 'function', 'paused updater keeps a harmless com
 LUI.tryupdating(false) -- No backend access, timers, popup factories or event registration.
 
 dofile('tests/campaign_unlock_tests.lua')
+dofile('tests/tutorial_menu_tests.lua')
