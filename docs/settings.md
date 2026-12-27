@@ -154,3 +154,14 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Physical ladder climbing | On or off | Grip a rung and pull to climb. Release both hands to let go. Turn off to use native ladder controls. On by default. | `vr_physicalLadders` |
+
+### Weapon interaction
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Weapon grip mode | Choice | Hold: release Grip to let go. Toggle: press Grip to pick up or support a gun, then press again to let go. Other equipment and mechanical parts still require holding. | `vr_weaponGripMode` |
+| Keep support grip attached | On or off | Keep an acquired support hand attached even when the controller moves away. Hold mode: release Grip to let go. Toggle mode: press Grip again. Turn off to restore spatial release. Reload parts keep their own controls. | `vr_supportGripLock` |
+| Waist quick reload | On or off | Hold an empty, compatible weapon at your waist for 1 second to reload from reserves. Chamber manually. | `vr_quickReload` |
+| Chambering guide | On or off | Highlight chambering controls in opaque yellow when a loaded weapon needs chambering. Off by default. | `vr_chamberingGuide` |
+| Smart ammo selection | On or off | At your waist, prioritize a missing primary magazine or an empty primary feed; otherwise choose a grenade for an empty, sufficiently open M203 or empty GP-25, or a shell when the underbarrel shotgun tube has room. Hold Grip for the other ammo type. On by default. | `vr_smartAmmoSelection` |
+| Shoulder holster spacing | Number | Horizontal distance from center to each left/right shoulder holster (0.10 to 0.40 m, default: 0.20 m). Allows stowing one two-handed weapon on each shoulder. | `vr_holsterBackWidth` |
