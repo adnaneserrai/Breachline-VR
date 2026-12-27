@@ -226,7 +226,7 @@ int main()
 
 	using namespace game_text;
 	for (int language = 0; language < int(locale::count); ++language)
-		for (const auto id : {key::help_climb, key::help_reload})
+		for (const auto id : {key::help_climb, key::help_reload, key::help_reload_button})
 		{
 			const auto selected = locale(language);
 			if (selected != locale::czech && selected != locale::turkish)

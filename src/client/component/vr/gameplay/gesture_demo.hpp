@@ -16,7 +16,8 @@ namespace vr::gameplay::gesture_demo
 	enum class gesture
 	{
 		none, climb, leap, reload, grenade, knife, grab, squeeze,
-		goggles_down, goggles_up, sprint, jump, crouch, stand, prone, fire
+		goggles_down, goggles_up, sprint, jump, crouch, stand, prone, fire,
+		reload_button
 	};
 	enum class paint : std::uint8_t { body, hand, object, controller, active };
 	// Layers are drawn in order, each over the previous one. A hand shares the
@@ -118,9 +119,9 @@ namespace vr::gameplay::gesture_demo
 	// except the stick, which goes from -1 (toward the player) to 1.
 	struct input
 	{
-		float trigger{}, grip{}, stick{}, click{};
+		float trigger{}, grip{}, stick{}, click{}, button{}; // The button is B, or Y on the left.
 		// Marks the control before it is pressed, so the eye finds it.
-		bool shows_trigger{}, shows_grip{}, shows_stick{};
+		bool shows_trigger{}, shows_grip{}, shows_stick{}, shows_button{};
 	};
 	// Controller models use the WebXR grip space: -y forward, -x left, -z up.
 	inline constexpr affine from_grip_space{{{{0, -1, 0, 0}, {-1, 0, 0, 0}, {0, 0, -1, 0}}}};
@@ -131,8 +132,8 @@ namespace vr::gameplay::gesture_demo
 	{
 		const auto pose = [&](grasp value) -> const models::pose& { return source.poses[std::size_t(value)]; };
 		const auto& hold = pose(grasp::hold);
-		const float amount = state.click > 0 ? state.click : std::abs(state.stick);
-		const auto& thumb = pose(state.click > 0 ? grasp::click : state.stick < 0 ? grasp::pull : grasp::push);
+		const float amount = state.button > 0 ? state.button : state.click > 0 ? state.click : std::abs(state.stick);
+		const auto& thumb = pose(state.button > 0 ? grasp::button : state.click > 0 ? grasp::click : state.stick < 0 ? grasp::pull : grasp::push);
 		std::array<affine, joint_count> out;
 		for (std::size_t i = 0; i < joint_count; ++i)
 		{
@@ -162,7 +163,7 @@ namespace vr::gameplay::gesture_demo
 		};
 		part(mesh::right_shell, {}, 0, false);
 		part(mesh::right_lower, {}, 0, false);
-		part(mesh::right_upper, {}, 0, false);
+		part(mesh::right_upper, pressed(mesh::right_upper, state.button), state.button, state.shows_button);
 		part(mesh::right_trigger, pressed(mesh::right_trigger, state.trigger), state.trigger, state.shows_trigger);
 		part(mesh::right_grip, pressed(mesh::right_grip, state.grip), state.grip, state.shows_grip);
 		const auto& stick = source.sticks[left];
@@ -192,8 +193,34 @@ namespace vr::gameplay::gesture_demo
 			out.add(place(spatial_math::add(to, spatial_math::add(spatial_math::scale(line, -.010f * size),
 				spatial_math::scale(side, s * .009f * size)))), place(to), radius, radius, paint::active, layer::controller);
 	}
-	inline void add_cues(figure& out, const anchor& grip, bool left, const input& state) noexcept
+	// A ring around a control on the face of the controller, in the stick's frame.
+	inline void add_ring(figure& out, const models& source, const anchor& grip, bool left, vec center, float radius,
+		float width) noexcept
 	{
+		constexpr int sides = 12;
+		const auto point = [&](int n)
+		{
+			const float angle = float(n) * 360 / sides * degree;
+			const auto around = spatial_math::add(center, {std::cos(angle) * radius, 0, std::sin(angle) * radius});
+			return spatial_math::transform_point(grip,
+				transform(from_grip_space, spatial_math::transform_point(source.sticks[left], around)));
+		};
+		for (int n = 0; n < sides; ++n) out.add(point(n), point(n + 1), width, width, paint::active, layer::controller);
+	}
+	inline void add_cues(figure& out, const models& source, const anchor& grip, bool left, const input& state) noexcept
+	{
+		if (state.shows_button && state.button > .3f)
+		{
+			// The middle of the button, from its own model.
+			const auto& part = source.meshes[int(left ? mesh::left_upper : mesh::right_upper)];
+			vec middle{};
+			for (std::uint32_t i = 0; i < part.vertices; ++i)
+				middle = spatial_math::add(middle, source.vertices[part.first_vertex + i].position);
+			middle = spatial_math::transform_point(spatial_math::inverse(source.sticks[left]),
+				spatial_math::scale(middle, 1.f / float(part.vertices)));
+			middle[1] += .004f;
+			add_ring(out, source, grip, left, middle, .010f, .0018f * grip.scale);
+		}
 		if (state.shows_trigger)
 		{
 			const float gap = .022f - .010f * state.trigger;
@@ -217,7 +244,8 @@ namespace vr::gameplay::gesture_demo
 		{
 		case gesture::climb: return 4.4;
 		case gesture::leap: return 3.6;
-		case gesture::reload: return 5.0;
+		case gesture::reload:
+		case gesture::reload_button: return 5.0;
 		case gesture::grenade: return 5.0;
 		case gesture::prone: return 3.2;
 		default: return 2.6;
@@ -227,7 +255,7 @@ namespace vr::gameplay::gesture_demo
 	// in front of the player at life size, ready to copy.
 	inline bool uses_mannequin(gesture value) noexcept
 	{
-		return value == gesture::reload || value == gesture::grenade || value == gesture::knife ||
+		return value == gesture::reload || value == gesture::reload_button || value == gesture::grenade || value == gesture::knife ||
 			value == gesture::goggles_down || value == gesture::goggles_up;
 	}
 
@@ -244,7 +272,7 @@ namespace vr::gameplay::gesture_demo
 			const anchor detail{{.52f, 0, -.32f}, yaw_left(105), 2};
 			const input press{.trigger = pulse(t, .13f, .20f, .70f, .76f), .grip = 1, .shows_trigger = true};
 			add_controller(out, source, detail, false, press);
-			add_cues(out, detail, false, press);
+			add_cues(out, source, detail, false, press);
 			for (const bool left : {false, true})
 			{
 				const float p = std::fmod(t + (left ? .5f : 0.f), 1.f), side = left ? .17f : -.17f;
@@ -274,13 +302,7 @@ namespace vr::gameplay::gesture_demo
 			if (state.click > .3f)
 			{
 				// A ring around the stick means a click.
-				constexpr int sides = 12;
-				const auto point = [&](int n)
-				{
-					const float angle = float(n) * 360 / sides * degree;
-					return place({std::cos(angle) * .021f, .013f, std::sin(angle) * .021f});
-				};
-				for (int n = 0; n < sides; ++n) out.add(point(n), point(n + 1), line, line, paint::active, layer::controller);
+				add_ring(out, source, grip, left, {0, .013f, 0}, .021f, line);
 			}
 			else if (std::abs(state.stick) > .3f)
 			{
@@ -344,12 +366,17 @@ namespace vr::gameplay::gesture_demo
 		}
 		inline void add_close_up(figure& out, const models& source, bool left, const input& state, float shift = 0) noexcept
 		{
-			const auto at = close_up(left, shift);
+			auto at = close_up(left, shift);
+			// A button is on the face, so show it the way the player sees the controller.
+			if (state.shows_button)
+				at.rotation = spatial_math::multiply(yaw_left(62 + (left ? -12.f : 12.f)), pitch_up(34));
 			add_controller(out, source, at, left, state);
-			add_cues(out, at, left, state);
+			add_cues(out, source, at, left, state);
 		}
 
-		inline void reload(figure& out, const models& source, float t) noexcept
+		// Some weapons drop the magazine at the press of a button. From the others
+		// the free hand pulls it out.
+		inline void reload(figure& out, const models& source, float t, bool button) noexcept
 		{
 			const anchor right{{.26f, -.12f, -.30f}, pitch_up(4)};
 			const vec grip = spatial_math::transform_point(right, old_grip);
@@ -361,7 +388,8 @@ namespace vr::gameplay::gesture_demo
 			const vec below = gun({.095f, 0, -.10f}), rest = gun({.21f, .02f, .035f});
 			const bool old_magazine = t < .30f, carried = t >= .46f && t < .78f;
 			vec hand = seated;
-			if (t < .10f) hand = mix(rest, seated, ramp(t, 0, .10f));
+			if (button && t < .46f) hand = mix(rest, pocket, ramp(t, .22f, .42f));
+			else if (t < .10f) hand = mix(rest, seated, ramp(t, 0, .10f));
 			else if (t < .24f) hand = mix(seated, pulled, ramp(t, .10f, .24f));
 			else if (t < .46f) hand = mix(pulled, pocket, ramp(t, .26f, .42f));
 			else if (t < .68f) hand = mix(pocket, below, ramp(t, .48f, .66f));
@@ -371,19 +399,24 @@ namespace vr::gameplay::gesture_demo
 			if (old_magazine)
 			{
 				magazine = hand;
-				if (t < .10f) magazine = seated;
-				if (t > .24f) magazine = spatial_math::add(pulled, {0, 0, -5.f * (t - .24f) * (t - .24f) * 25});
+				const float fall = t - .10f;
+				if (button) magazine = fall > 0 ? spatial_math::add(seated, {.05f * fall, 0, -25 * fall * fall}) : seated;
+				else if (t < .10f) magazine = seated;
+				else if (t > .24f) magazine = spatial_math::add(pulled, {0, 0, -5.f * (t - .24f) * (t - .24f) * 25});
 			}
 			else if (carried) magazine = hand;
 			if (old_magazine || t >= .46f)
 				out.add(mesh::magazine, paint::object, layer::object, pulse(t, .06f, .10f, .78f, .82f), {magazine});
-			const float gripping = std::max(pulse(t, .07f, .10f, .23f, .26f), pulse(t, .42f, .46f, .77f, .80f));
+			const float pinching = std::max(button ? 0.f : pulse(t, .07f, .10f, .23f, .26f), pulse(t, .42f, .46f, .77f, .80f));
 			const vec held = spatial_math::add(hand, {.018f, 0, -.085f});
 			const quat turn = spatial_math::multiply(yaw_left(-28), pitch_up(14));
 			const anchor left{spatial_math::sub(held, spatial_math::rotate(turn, mirrored(old_grip, true))), turn};
-			const input state{.grip = gripping, .shows_grip = true};
-			mannequin(out, source, right, {.grip = 1}, left, state, pulse(t, .26f, .30f, .46f, .52f));
-			add_close_up(out, source, true, state, .16f);
+			const input state{.trigger = pinching, .shows_trigger = !button || (t > .20f && t < .84f)};
+			const input holding{.grip = 1, .button = button ? pulse(t, .03f, .09f, .15f, .21f) : 0.f,
+				.shows_button = button};
+			mannequin(out, source, right, holding, left, state, pulse(t, .26f, .30f, .46f, .52f));
+			if (button) add_close_up(out, source, false, holding);
+			add_close_up(out, source, true, state, button ? .46f : .16f);
 		}
 		inline void grenade(figure& out, const models& source, float t) noexcept
 		{
@@ -464,14 +497,14 @@ namespace vr::gameplay::gesture_demo
 			rope.rotation = {0, 0, 0, 1};
 			out.add(mesh::rope, paint::object, layer::object, trigger ? 0.f : .3f * closed, rope);
 			add_controller(out, source, at, false, state);
-			add_cues(out, at, false, state);
+			add_cues(out, source, at, false, state);
 		}
 		inline void fire(figure& out, const models& source, float t) noexcept
 		{
 			const input state{.trigger = pulse(t, .30f, .38f, .62f, .72f), .grip = 1, .shows_trigger = true};
 			const auto at = turned(1, 105);
 			add_controller(out, source, at, false, state);
-			add_cues(out, at, false, state);
+			add_cues(out, source, at, false, state);
 		}
 	}
 
@@ -488,7 +521,8 @@ namespace vr::gameplay::gesture_demo
 		case gesture::none: break;
 		case gesture::climb: detail::climb(out, source, t); break;
 		case gesture::leap: detail::leap(out, source, t); break;
-		case gesture::reload: detail::reload(out, source, t); break;
+		case gesture::reload: detail::reload(out, source, t, false); break;
+		case gesture::reload_button: detail::reload(out, source, t, true); break;
 		case gesture::grenade: detail::grenade(out, source, t); break;
 		case gesture::knife: detail::knife(out, source, t); break;
 		case gesture::grab: detail::grab(out, source, t, false); break;

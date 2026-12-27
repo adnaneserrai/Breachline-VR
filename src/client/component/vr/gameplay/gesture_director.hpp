@@ -6,7 +6,7 @@
 // they are drawn; nothing here reads the engine.
 namespace vr::gameplay::gesture_demo
 {
-	inline constexpr std::size_t gesture_count = std::size_t(gesture::fire) + 1;
+	inline constexpr std::size_t gesture_count = std::size_t(gesture::reload_button) + 1;
 
 	// Instructions without a clear hand movement keep their text only.
 	constexpr gesture demonstration(game_text::key message) noexcept
@@ -17,6 +17,7 @@ namespace vr::gameplay::gesture_demo
 		case help_climb: return gesture::climb;
 		case help_reload:
 		case trainer_reload: return gesture::reload;
+		case help_reload_button: return gesture::reload_button;
 		case trainer_frag:
 		case trainer_flash: return gesture::grenade;
 		case trainer_knife: return gesture::knife;

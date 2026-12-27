@@ -309,8 +309,8 @@ def stick(ax, down=0):  # tilt about stick x axis
 yv = c["_stick"][:3, 2]
 for n, a, d in (("push", -0.35, 0), ("pull", 0.35, 0), ("click", 0, 0.002)):
     poses[n] = solve(dict(index=tf, thumb=stick(a, d)), hold, ft)
-xb = S["a_button"][0]
-an = S["a_button"][1]
+xb = S["b_button"][0]
+an = S["b_button"][1]
 top = an @ Nst > 0.8
 poses["button"] = solve(dict(index=tf, thumb=(xb[top].mean(0), Nst)), hold, ft)
 loose = hold.copy()

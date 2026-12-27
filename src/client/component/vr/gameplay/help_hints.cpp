@@ -45,16 +45,18 @@ namespace vr::gameplay::help_hints
 			return out;
 		}
 
-		bool magazine_reload(std::uint64_t weapon)
+		enum class magazine { none, pulled, dropped }; // `dropped`: a button lets it fall.
+		magazine magazine_of(std::uint64_t weapon)
 		{
 			for (const auto& source : weapon_hud::source_owners())
 				if (source.owner.weapon && source.owner.weapon == weapon && source.channel == weapon_hud::feed::primary)
 				{
 					const auto reload = weapons::physical_reload::current(source.owner.id());
 					if (reload.active && !reload.fault && reload.definition && !reload.definition->ammunition.belt_fed)
-						return true;
+						return reload.definition->ammunition.release == weapons::mechanics::magazine_release::button ?
+							magazine::dropped : magazine::pulled;
 				}
-			return false;
+			return magazine::none;
 		}
 
 		void draw_line(const game_text::runs& line, game::Font_s* font, float center, float y, float scale)
@@ -96,10 +98,13 @@ namespace vr::gameplay::help_hints
 			if (!enabled || !enabled->current.enabled || !presentation_options::show_hud() ||
 				!game::CL_IsCgameInitialized() || !engine_stereo_bridge::is_active() || *game::keyCatchers) return;
 			const auto now = observe();
+			const auto held = magazine_of(now.weapon);
+			gesture_demo::magazine_button(held == magazine::dropped);
 			const auto current = state.update(now);
 			if (current == hint::none) return;
 			const auto id = current == hint::climb ? game_text::key::help_climb :
-				current == hint::leap ? game_text::key::trainer_sprint : game_text::key::help_reload;
+				current == hint::leap ? game_text::key::trainer_sprint :
+				held == magazine::dropped ? game_text::key::help_reload_button : game_text::key::help_reload;
 			auto message = hud_prompts::compose(id, game_text::current());
 			if (current == hint::leap)
 			{
@@ -109,7 +114,7 @@ namespace vr::gameplay::help_hints
 			}
 			// The hands change a magazine, so a shell or a belt keeps the text only.
 			else if (current == hint::climb) gesture_demo::instruction_shown(id, false);
-			else if (magazine_reload(now.weapon)) gesture_demo::reload_shown(now.lesson);
+			else if (held != magazine::none) gesture_demo::reload_shown(now.lesson);
 			const auto* placement = game::ScrPlace_GetViewPlacement();
 			auto* font = game::R_RegisterFont("fonts/defaultBold.otf", 27);
 			if (!message || !placement || !font) return;

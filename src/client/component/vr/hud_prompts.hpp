@@ -23,6 +23,7 @@ namespace vr::hud_prompts
 		definition{key::ending_knife_pull,control::none},
 		definition{key::help_climb,control::none},
 		definition{key::help_reload,control::none},
+		definition{key::help_reload_button,control::none},
 		definition{key::interaction_use,control::grip},
 		definition{key::interaction_pickup,control::grip},
 		definition{key::interaction_resupply,control::grip},

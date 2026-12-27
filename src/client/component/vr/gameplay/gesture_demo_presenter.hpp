@@ -10,4 +10,7 @@ namespace vr::gameplay::gesture_demo
 	void leap_shown() noexcept;
 	// In the training camp the reload comes `first`, before other gestures.
 	void reload_shown(bool first) noexcept;
+	// Whether the held weapon drops its magazine with a button. Call it before the
+	// instructions of a frame: it chooses which reload is demonstrated.
+	void magazine_button(bool drops) noexcept;
 }

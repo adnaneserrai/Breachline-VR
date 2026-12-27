@@ -19,7 +19,7 @@ namespace vr::gameplay::gesture_demo
 	{
 		std::mutex mutex;
 		director stage_director;
-		std::atomic_bool alive{true}, allowed{}, training{}, left_handed{}, draw_failed{};
+		std::atomic_bool alive{true}, allowed{}, training{}, left_handed{}, draw_failed{}, button_drops{};
 		// One bit for each gesture, for the log only.
 		std::atomic_uint32_t asked{}, drawn_once{};
 		static_assert(gesture_count <= 32);
@@ -52,6 +52,7 @@ namespace vr::gameplay::gesture_demo
 		}
 		void request(gesture value, bool from_mission, bool first = false) noexcept
 		{
+			if (value == gesture::reload && button_drops) value = gesture::reload_button;
 			if (value != gesture::none) asked |= 1u << unsigned(value);
 			if (!alive || !allowed || value == gesture::none || !engine_stereo_bridge::is_active()) return;
 			const std::lock_guard lock(mutex);
@@ -145,6 +146,7 @@ namespace vr::gameplay::gesture_demo
 	}
 	void leap_shown() noexcept { request(gesture::leap, false); }
 	void reload_shown(bool first) noexcept { request(gesture::reload, false, first); }
+	void magazine_button(bool drops) noexcept { button_drops = drops; }
 
 	class component final : public component_interface
 	{
