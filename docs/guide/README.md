@@ -90,3 +90,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Cliffhanger / Endgame: driving](driving.md)
 - [Exodus: laser designator](designator.md)
 - [Wolverines! / Contingency: missile notebook](agm.md)
+- [Whiskey Hotel: signal flare](flare.md)
