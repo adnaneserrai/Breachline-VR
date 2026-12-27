@@ -45,3 +45,13 @@ texts. Run the tool again after changing a setting.
 | Headset micro-jitter filter strength | Number |  | `vr_headStabilizationStrength` |
 | Hand stabilization | On or off | Smooth hands, held weapons, aiming and interactions together. Fast movements reduce filtering. | `vr_handStabilization` |
 | Hand stabilization strength | Number |  | `vr_handStabilizationStrength` |
+
+### Visual comfort
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Disable UI blur | On or off | Disable fullscreen UI, menu and HUD background blur. Depth of field and motion blur have separate switches. | `vr_disableBlur` |
+| Depth of field | On or off | Blur near and distant objects outside the focus area. Turn off for a clearer view. Changes apply the next time you start the game. | `r_dof_limit` |
+| Motion blur | On or off | Add blur to movement. Turn off to reduce visual distraction while moving. Changes apply the next time you start the game. | `r_mbLimit` |
+| Disable lens flares | On or off | Reduce bright lens effects in VR. These effects can be particularly distracting in Takedown and The Hornet's Nest. | `vr_disableLensFlare` |
+| Movement camera bob | On or off | Walking, running, crouching and crawling motion, including empty hands and knife. | `vr_cameraBob` |
