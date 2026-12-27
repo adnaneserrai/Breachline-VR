@@ -24,3 +24,8 @@ Install 7-Zip from [7-zip.org](https://www.7-zip.org), then run `setup.bat` agai
 
 The script goes on, and the mod checks the game code when it starts. See
 [Game builds](game-builds.md) for the known versions.
+
+### The launcher says the base files are not installed
+
+Close the launcher, run `setup.bat` in the game folder, then start
+`breachline.exe` again.
