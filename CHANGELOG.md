@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-- Runs on more game versions: the February 2021 build (`MW2CR.exe` of 14,803,144 bytes) as well as the April 2020 one. Another build starts if its code matches. The February 2021 build has not been played in a headset yet.
+- Runs on more game versions: the February 2021 build (`MW2CR.exe` of 14,803,144 bytes) as well as the April 2020 one. Another build starts if its code matches. One player has played part of a mission on the February 2021 build.
 - Runs on processors without AVX2.
 - Bindings for Windows Mixed Reality controllers. A touchpad click replaces the upper face button. Not tested on a real controller.
 - `setup.bat` no longer needs 7-Zip on Windows 10.
