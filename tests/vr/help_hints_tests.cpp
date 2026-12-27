@@ -9,6 +9,61 @@
 
 using namespace vr::gameplay::help_hints;
 
+template <class Check> void tutorial_tests(Check check)
+{
+	namespace tutorials = vr::gameplay::tutorials;
+	std::size_t total{};
+	for (const auto& group : tutorials::categories)
+	{
+		check(!group.lessons.empty() && group.lessons.size() <= 12, "a category fits on one page");
+		for (const auto& entry : group.lessons)
+		{
+			++total;
+			check(entry.count() > 0, "every lesson has a demonstration");
+			for (const auto& step : entry.steps)
+			{
+				const bool used = &step < entry.steps.data() + entry.count();
+				check(used == (step.demo != vr::gameplay::gesture_demo::gesture::none), "a lesson has no empty step in the middle");
+				if (!used) continue;
+				for (int language = 0; language < int(game_text::locale::count); ++language)
+				{
+					const auto selected = game_text::locale(language);
+					if (selected == game_text::locale::czech || selected == game_text::locale::turkish) continue;
+					check(game_text::has_translation(entry.title, selected), "every language names every lesson");
+					check(bool(vr::hud_prompts::compose(step.text, selected, {1, true, {}})), "every language explains every lesson");
+					if (step.more != game_text::key{})
+						check(bool(vr::hud_prompts::compose(step.more, selected, {1, true, {}})), "every language explains the second gesture");
+				}
+			}
+		}
+	}
+	check(total == 33, "no lesson is lost");
+	check(!tutorials::find(4, 0) && !tutorials::find(0, 99) && tutorials::find(3, 0), "only existing lessons can be chosen");
+
+	tutorials::replay replay;
+	std::uint64_t now = 1000;
+	tutorials::replay::view view;
+	const auto run = [&](std::uint64_t duration, bool menu, bool ready = true)
+	{
+		for (std::uint64_t end = now + duration; now < end; now += 10) view = replay.update(now, ready, menu);
+		return bool(view);
+	};
+	check(!run(1000, false), "nothing plays before a choice");
+	const auto* belt = tutorials::find(1, 0);
+	replay.choose(belt);
+	check(!run(9000, true), "the lesson waits for the menu to close");
+	check(run(100, false) && view.index == 0 && view.count == 6, "it starts with the first step");
+	check(run(tutorials::replay::step_ms, false) && view.index == 1, "the next step follows");
+	check(run(tutorials::replay::step_ms * 4, false) && view.index == 5, "every step is shown");
+	check(!run(tutorials::replay::step_ms, false), "the lesson ends by itself");
+	replay.choose(belt);
+	check(run(3000, false) && !run(100, true) && !run(1000, false), "opening a menu ends the lesson");
+	replay.choose(tutorials::find(0, 0));
+	check(!run(1000, false, false) && run(20000, false) && !run(5000, false), "a short interruption does not lose the lesson");
+	replay.choose(belt);
+	check(!run(6000, true, false) && !run(1000, false), "a choice does not survive the end of the mission");
+}
+
 int main()
 {
 	int failures = 0;
@@ -408,59 +463,7 @@ int main()
 			spoken(0, true) == "Press B to open the weapon", "the button matches the hand on the weapon");
 	}
 
-	{
-		namespace tutorials = vr::gameplay::tutorials;
-		std::size_t total{};
-		for (const auto& group : tutorials::categories)
-		{
-			check(!group.lessons.empty() && group.lessons.size() <= 12, "a category fits on one page");
-			for (const auto& lesson : group.lessons)
-			{
-				++total;
-				check(lesson.count() > 0, "every lesson has a demonstration");
-				for (const auto& step : lesson.steps)
-				{
-					const bool used = &step < lesson.steps.data() + lesson.count();
-					check(used == (step.demo != vr::gameplay::gesture_demo::gesture::none), "a lesson has no empty step in the middle");
-					if (!used) continue;
-					for (int language = 0; language < int(game_text::locale::count); ++language)
-					{
-						const auto selected = game_text::locale(language);
-						if (selected == game_text::locale::czech || selected == game_text::locale::turkish) continue;
-						check(game_text::has_translation(lesson.title, selected), "every language names every lesson");
-						check(bool(vr::hud_prompts::compose(step.text, selected, {1, true, {}})), "every language explains every lesson");
-						if (step.more != game_text::key{})
-							check(bool(vr::hud_prompts::compose(step.more, selected, {1, true, {}})), "every language explains the second gesture");
-					}
-				}
-			}
-		}
-		check(total == 33, "no lesson is lost");
-		check(!tutorials::find(4, 0) && !tutorials::find(0, 99) && tutorials::find(3, 0), "only existing lessons can be chosen");
-
-		tutorials::replay replay;
-		std::uint64_t now = 1000;
-		tutorials::replay::view view;
-		const auto run = [&](std::uint64_t duration, bool menu, bool ready = true)
-		{
-			for (std::uint64_t end = now + duration; now < end; now += 10) view = replay.update(now, ready, menu);
-			return bool(view);
-		};
-		check(!run(1000, false), "nothing plays before a choice");
-		const auto* belt = tutorials::find(1, 0);
-		replay.choose(belt);
-		check(!run(9000, true), "the lesson waits for the menu to close");
-		check(run(100, false) && view.index == 0 && view.count == 6, "it starts with the first step");
-		check(run(tutorials::replay::step_ms, false) && view.index == 1, "the next step follows");
-		check(run(tutorials::replay::step_ms * 4, false) && view.index == 5, "every step is shown");
-		check(!run(tutorials::replay::step_ms, false), "the lesson ends by itself");
-		replay.choose(belt);
-		check(run(3000, false) && !run(100, true) && !run(1000, false), "opening a menu ends the lesson");
-		replay.choose(tutorials::find(0, 0));
-		check(!run(1000, false, false) && run(20000, false) && !run(5000, false), "a short interruption does not lose the lesson");
-		replay.choose(belt);
-		check(!run(6000, true, false) && !run(1000, false), "a choice does not survive the end of the mission");
-	}
+	tutorial_tests(check);
 	{
 		const auto measure = [](const std::string& text)
 		{
