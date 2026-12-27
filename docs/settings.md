@@ -210,3 +210,9 @@ texts. Run the tool again after changing a setting.
 | Setting | Type | What it does | Variable |
 | --- | --- | --- | --- |
 | Hit / kill audio | Choice | Choose hit and kill sounds. MW2019 is the default. Combat audio and music briefly lower during feedback; dialogue is preserved. | `vr_killfeedStyle` |
+
+### Subtitles
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Subtitles | On or off | Show dialogue subtitles. Changes apply the next time you start the game. | `vr_subtitles` |
