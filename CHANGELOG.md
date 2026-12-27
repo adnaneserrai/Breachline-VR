@@ -13,6 +13,7 @@
 - A weapon guide shows the next step when you are stuck, one step at a time: belt-fed machine guns such as the M240 in No Russian, grenade launchers and shotguns under the barrel (firing and loading), pump shotguns, bolt-action rifles, the revolver, break-open weapons and the rocket launcher. It leaves you alone once you have done a step twice.
 - More tutorials for the campaign: snowmobile, mounted guns, the missile notebook, claymores, the heartbeat sensor, guided launchers, aiming, and the last scenes of Endgame.
 - In every weapon tutorial the weapon keeps its place, and the finger lights up with the button it presses.
+- Every tutorial can be watched again: pause during a mission, choose "VR tutorials", then a gesture. This works with the gesture help turned off too.
 - Endgame: pulling the knife out also works by pulling your hand away, not only by twisting your wrist.
 - Fixed the heartbeat sensor instruction, which named Grip instead of Trigger.
 - Reloading the M240, MG4 and RPD is easier: the ammo box and the belt catch from much further away, and grabbing the belt no longer picks the open cover instead.
