@@ -1,0 +1,12 @@
+# Guía del jugador
+
+Cómo jugar cada parte de la campaña en VR. Las mismas instrucciones están en el
+launcher. Los botones son los de los mandos Quest Touch con la configuración
+predeterminada.
+
+These pages are written by `tools/build_player_guide.py`. To correct one, change
+`src/client/resources/launcher/help-content.json` and run the tool again.
+
+## Movimiento y controles
+
+- [Conoce tus mandos](controls.md)
