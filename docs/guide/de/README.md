@@ -26,3 +26,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Physisches Nachladen: Grundlagen](reload.md)
 - [Schnellladen an der Hüfte](quick-load.md)
 - [Granaten, Blend- und Rauchgranaten](grenades.md)
+- [Brustmesser und Nahkampf](knife.md)
