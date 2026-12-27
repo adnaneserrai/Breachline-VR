@@ -61,3 +61,8 @@ off in the graphics options and restart the game.
 
 Preloading shaders can crash the game while it loads. Choose **Fix** to turn it
 off.
+
+### The launcher warns about shadow caching
+
+Cached shadows can look wrong in VR. Choose **Fix** to turn off the sun and spot
+shadow caches.
