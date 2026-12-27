@@ -204,7 +204,7 @@ namespace loadscreen
 
 		bool in_loadscreen()
 		{
-			return *reinterpret_cast<int*>(0x14203E3C4) == 4;
+			return *reinterpret_cast<int*>(game_build::data(0x14203E3C4)) == 4;
 		}
 
 		void ui_set_active_menu_stub(utils::hook::assembler& a)
@@ -216,7 +216,7 @@ namespace loadscreen
 			a.cmp(al, 1);
 			a.jz(player_start);
 
-			a.mov(rax, qword_ptr(static_cast<uint64_t>(0x14BE6DA10)));
+			a.mov(rax, qword_ptr(static_cast<uint64_t>(game_build::data(0x14BE6DA10))));
 			a.mov(al, byte_ptr(rax, 0x10));
 			a.cmp(al, 1);
 			a.jz(player_start);
