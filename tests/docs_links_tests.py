@@ -41,8 +41,14 @@ class DocumentationLinks(unittest.TestCase):
                     self.assertIn(f"({guide.name})", index)
 
     def test_player_guide_matches_the_launcher_help(self) -> None:
-        tool = ROOT / "tools/build_player_guide.py"
-        result = subprocess.run([sys.executable, str(tool), "--check"], capture_output=True, text=True)
+        self.assert_up_to_date("build_player_guide.py")
+
+    def test_settings_reference_matches_the_launcher(self) -> None:
+        self.assert_up_to_date("build_settings_guide.py")
+
+    def assert_up_to_date(self, tool: str) -> None:
+        command = [sys.executable, str(ROOT / "tools" / tool), "--check"]
+        result = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
