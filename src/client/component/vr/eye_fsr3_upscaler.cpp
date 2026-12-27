@@ -64,10 +64,18 @@ namespace vr::eye_fsr3_upscaler
 
 		struct dx12_eye_state
 		{
-			Microsoft::WRL::ComPtr<ID3D12CommandAllocator> cmd_alloc;
+			// The processor may prepare a frame while the card still works on the
+			// last ones. FSR itself allows four frames in the queue.
+			static constexpr std::size_t queued_frames = 3;
+			struct recording
+			{
+				Microsoft::WRL::ComPtr<ID3D12CommandAllocator> allocator;
+				std::uint64_t fence_value{};
+			};
+			std::array<recording, queued_frames> recordings{};
+			std::size_t next_recording{};
 			Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> cmd_list;
 			HANDLE fence_event{};
-			std::uint64_t in_flight_fence_value{};
 
 			Microsoft::WRL::ComPtr<ID3D12Resource> color_d12;
 			Microsoft::WRL::ComPtr<ID3D11Texture2D> color_d11;
@@ -83,15 +91,21 @@ namespace vr::eye_fsr3_upscaler
 			ffxContext ffx_ctx{};
 			detail::eye_history_tracker hist{};
 
-			void wait_idle(ID3D12Fence* fence) noexcept
+			void wait_for(ID3D12Fence* fence, recording& item) noexcept
 			{
-				if (fence && fence_event && in_flight_fence_value != 0 &&
-				    fence->GetCompletedValue() < in_flight_fence_value)
+				if (fence && fence_event && item.fence_value != 0 &&
+				    fence->GetCompletedValue() < item.fence_value)
 				{
-					if (SUCCEEDED(fence->SetEventOnCompletion(in_flight_fence_value, fence_event)))
+					if (SUCCEEDED(fence->SetEventOnCompletion(item.fence_value, fence_event)))
 						WaitForSingleObject(fence_event, 2000);
 				}
-				in_flight_fence_value = 0;
+				item.fence_value = 0;
+			}
+
+			void wait_idle(ID3D12Fence* fence) noexcept
+			{
+				for (auto& item : recordings)
+					wait_for(fence, item);
 			}
 
 			void reset(detail::ffx_dll_api& api, ID3D12Fence* fence) noexcept
@@ -113,7 +127,8 @@ namespace vr::eye_fsr3_upscaler
 				color_d12.Reset();
 
 				cmd_list.Reset();
-				cmd_alloc.Reset();
+				recordings = {};
+				next_recording = 0;
 				if (fence_event)
 				{
 					CloseHandle(fence_event);
@@ -343,7 +358,7 @@ namespace vr::eye_fsr3_upscaler
 				std::atomic<const char*>& reason_out) noexcept
 			{
 				auto& e = eyes[eye_index];
-				if (e.ffx_ctx && e.cmd_alloc && e.cmd_list && e.fence_event &&
+				if (e.ffx_ctx && e.cmd_list && e.fence_event &&
 				    e.hist.render_w == render_w && e.hist.render_h == render_h &&
 				    e.hist.display_w == display_w && e.hist.display_h == display_h &&
 				    e.hist.color_format == color_format && e.hist.hdr == hdr &&
@@ -356,12 +371,15 @@ namespace vr::eye_fsr3_upscaler
 				e.reset(api, shared_fence_d12.Get());
 
 				e.fence_event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-				if (!e.fence_event ||
-				    FAILED(d12_device->CreateCommandAllocator(
-					    D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&e.cmd_alloc))) ||
+				const bool allocated = std::ranges::all_of(e.recordings, [&](auto& item)
+				{
+					return SUCCEEDED(d12_device->CreateCommandAllocator(
+						D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&item.allocator)));
+				});
+				if (!e.fence_event || !allocated ||
 				    FAILED(d12_device->CreateCommandList(0,
 					    D3D12_COMMAND_LIST_TYPE_DIRECT,
-					    e.cmd_alloc.Get(),
+					    e.recordings[0].allocator.Get(),
 					    nullptr,
 					    IID_PPV_ARGS(&e.cmd_list))) ||
 				    FAILED(e.cmd_list->Close()))
@@ -574,7 +592,8 @@ namespace vr::eye_fsr3_upscaler
 			}
 
 			auto& e = dx12_backend.eyes[eye];
-			e.wait_idle(dx12_backend.shared_fence_d12.Get());
+			auto& recording = e.recordings[e.next_recording];
+			e.wait_for(dx12_backend.shared_fence_d12.Get(), recording);
 
 			auto* ctx = graphics.context.Get();
 			const auto text = upscaled_text::take(source, eye);
@@ -591,8 +610,8 @@ namespace vr::eye_fsr3_upscaler
 				return false;
 			}
 
-			if (FAILED(e.cmd_alloc->Reset()) ||
-			    FAILED(e.cmd_list->Reset(e.cmd_alloc.Get(), nullptr)))
+			if (FAILED(recording.allocator->Reset()) ||
+			    FAILED(e.cmd_list->Reset(recording.allocator.Get(), nullptr)))
 			{
 				stats.failures.fetch_add(1, std::memory_order_relaxed);
 				stats.last_reason.store("D3D12 command list reset failed", std::memory_order_relaxed);
@@ -640,7 +659,8 @@ namespace vr::eye_fsr3_upscaler
 				stats.last_reason.store("D3D12 fence Signal failed", std::memory_order_relaxed);
 				return false;
 			}
-			e.in_flight_fence_value = d12_signal_val;
+			recording.fence_value = d12_signal_val;
+			e.next_recording = (e.next_recording + 1) % e.recordings.size();
 
 			if (FAILED(dx12_backend.d11_context4->Wait(dx12_backend.shared_fence_d11.Get(), d12_signal_val)))
 			{
