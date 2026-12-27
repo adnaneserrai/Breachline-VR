@@ -115,6 +115,11 @@ namespace ending_sequence_tests
             hands[1].wrist.position={100,0,0};check(tick()==0 && pull.held()==2,"held wrist stays leased at the knife even when the physical controller moves away");
             input.squeeze[1].down=false;hands[1].wrist.rotation={.1f,0,0,.994987f};check(tick()==0 && !pull.held(),"released rotation cannot accumulate progress");
             hands[1].wrist.position={};input.squeeze[1].down=true;++input.squeeze[1].presses;tick();
+            check(tick()==0 && pull.held()==2,"a hand that keeps still does not pull the knife");
+            input.grip[1].tracking.position_meters[0]=.02f;const float pulled=tick();check(pulled>0 && pulled<.1f,"pulling the hand away advances the extraction");
+            input.grip[1].tracking.position_meters[0]=0;check(tick()==0,"moving the hand back does not count");
+            input.grip[1].tracking.position_meters[0]=2;check(tick()==0,"a tracking jump does not count as a pull");
+            input.grip[1].tracking.position_meters[0]=0;tick();
             input.focused=false;check(tick()==0 && !pull.held(),"focus loss releases the interaction and progress baseline");
             input.focused=true;check(tick()==0 && !pull.held(),"tracking recovery with held grip requires neutral rearm");
         }
