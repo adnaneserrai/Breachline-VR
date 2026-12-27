@@ -79,6 +79,8 @@ namespace vr::gameplay::ending
     {
         std::array<controller_input::digital_press_gate,2> edges_{};
         std::array<hands::quat,2> previous_{};
+        std::array<std::array<float,3>,2> start_{};
+        std::array<float,2> away_{};
         unsigned held_{},sampled_{};
         std::uint64_t sequence_{},reference_{},continuity_{};
         controller_input::clock::time_point at_{};
@@ -104,7 +106,10 @@ namespace vr::gameplay::ending
                 if(!hand.valid || !free_climb::finite(hand.wrist.position) || !free_climb::rotation_valid(hand.wrist.rotation) || !b.active || !b.down)
                 {held_&=~bit;sampled_&=~bit;if(!hand.valid)edges_[h]={};continue;}
                 if(!(held_&bit) && pressed && free_climb::finite(grips[h].position) && length(sub(hand.wrist.position,grips[h].position))<=.10f*units)
-                {held_|=bit;sampled_&=~bit;}
+                {held_|=bit;sampled_&=~bit;for(unsigned i=0;i<3;++i)start_[h][i]=input.grip[h].tracking.position_meters[i];away_[h]=0;}
+                float away{};
+                for(unsigned i=0;i<3;++i){const float d=input.grip[h].tracking.position_meters[i]-start_[h][i];away+=d*d;}
+                away=std::sqrt(away);
                 const auto q=normalize(hand.wrist.rotation);
                 if((held_&bit) && (sampled_&bit) && dt>=.001f && dt<=.15f)
                 {
@@ -113,8 +118,12 @@ namespace vr::gameplay::ending
                     // Suppress sensor noise and orientation discontinuities. Two
                     // hands stabilize the grip, but do not double extraction speed.
                     if(speed>=.6f && speed<=18.f && angle<=.8f)work=std::max(work,angle/5.f);
+                    // Pulling the hand away from where it took the knife counts as
+                    // well. Coming back does not, so the player may pull again.
+                    const float pulled=away-away_[h];
+                    if(std::isfinite(pulled) && pulled>=.1f*dt && pulled<=4.f*dt)work=std::max(work,pulled/.8f);
                 }
-                previous_[h]=q;if(held_&bit)sampled_|=bit;
+                previous_[h]=q;away_[h]=away;if(held_&bit)sampled_|=bit;
             }
             return work;
         }
