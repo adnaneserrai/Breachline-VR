@@ -21,6 +21,7 @@
 #include "camera.hpp"
 #include "vr/gameplay/weapon_hud_source.hpp"
 #include "vr/gameplay/weapon_carry_runtime.hpp"
+#include "vr/gameplay/tutorial_menu.hpp"
 #include "vr/native_menu.hpp"
 #include "vr/hud_prompts.hpp"
 
@@ -46,6 +47,7 @@ namespace ui_scripting
 		const auto lui_updater = utils::nt::load_resource(LUI_UPDATER);
 		const auto lui_campaign_unlock = utils::nt::load_resource(LUI_CAMPAIGN_UNLOCK);
 		const auto lui_subtitles = utils::nt::load_resource(LUI_SUBTITLES);
+		const auto lui_tutorials = utils::nt::load_resource(LUI_TUTORIALS);
 		const auto lua_json = utils::nt::load_resource(LUA_JSON);
 
 		using lua_function_t = std::function<arguments(const function_arguments& args)>;
@@ -269,6 +271,16 @@ namespace ui_scripting
 				return result;
 			};
 			lua["vr_weapon_hud"]["commit"] = [](int index,bool visible) {vr::gameplay::weapon_hud::source_rendered(static_cast<unsigned>(index),visible);};
+
+			// Lua counts from 1.
+			lua["vr_tutorials"] = table();
+			lua["vr_tutorials"]["available"] = [] {return vr::gameplay::tutorials::menu::available();};
+			lua["vr_tutorials"]["title"] = [] {return vr::gameplay::tutorials::menu::title();};
+			lua["vr_tutorials"]["categories"] = [] {return vr::gameplay::tutorials::menu::categories();};
+			lua["vr_tutorials"]["lessons"] = [](int category)
+			{return vr::gameplay::tutorials::menu::lessons(static_cast<std::size_t>(category - 1));};
+			lua["vr_tutorials"]["play"] = [](int category, int lesson)
+			{return vr::gameplay::tutorials::menu::play(static_cast<std::size_t>(category - 1), static_cast<std::size_t>(lesson - 1));};
 
 			lua["io"] = table();
 			lua["io"]["fileexists"] = filesystem::safe_io_func<bool>(utils::io::file_exists);
@@ -982,6 +994,7 @@ namespace ui_scripting
 			load_scripts();
 			load_script("lui_campaign_unlock", lui_campaign_unlock);
 			load_script("lui_subtitles", lui_subtitles);
+			load_script("lui_tutorials", lui_tutorials);
 		}
 
 		void try_start()
