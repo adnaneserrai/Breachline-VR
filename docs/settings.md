@@ -188,3 +188,10 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | Invincibility mode | Choice | Demigod lets you take damage but prevents normal death. God mode prevents normal damage. Neither prevents scripted deaths. | `vr_cheatHealth` |
 | Invisibility mode | Choice | Enemies ignore you as a target. Uses native notarget behavior; your character remains visible and scripted events can still occur. | `vr_cheatNotarget` |
+
+### Weapon handling
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Infinite ammo mode | Choice | Infinite reserves keeps reserve ammo at 500; reloading and chambering still apply. Infinite ammo keeps loaded weapons ready after firing. Empty weapons still need to be loaded first. | `vr_cheatAmmo` |
+| No recoil | On or off | Disable muzzle recoil when firing. | `vr_recoil` |
