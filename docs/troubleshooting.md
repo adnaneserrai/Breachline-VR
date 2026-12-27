@@ -87,3 +87,8 @@ DLSS or FSR in the meantime.
 ### The DLSS or FSR files could not be saved
 
 Close the game, check the free disk space, then try again.
+
+### DLSS or FSR is on but the picture does not change
+
+Type `vr_dlss_status` or `vr_fsr3_status` in the console. The reason is explained
+in [DLSS and FSR](upscaling.md).
