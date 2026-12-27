@@ -52,3 +52,14 @@ test("anti-aliasing that was already off is not remembered", () => {
   rememberAntialiasing(undefined);
   assert.equal(takeAntialiasing(), null);
 });
+
+test("blocked storage never stops the launcher", () => {
+  const blocked = () => {
+    throw new Error("blocked");
+  };
+  useStorage({ getItem: blocked, setItem: blocked, removeItem: blocked });
+  rememberScale(1);
+  rememberAntialiasing("SMAA 1x");
+  assert.equal(previousScale(), 1);
+  assert.equal(takeAntialiasing(), null);
+});
