@@ -1,0 +1,12 @@
+# Guide du joueur
+
+Comment jouer chaque partie de la campagne en VR. Les mêmes explications sont
+dans le launcher. Les boutons sont ceux des manettes Quest Touch, avec les
+réglages d'origine.
+
+These pages are written by `tools/build_player_guide.py`. To correct one, change
+`src/client/resources/launcher/help-content.json` and run the tool again.
+
+## Déplacements et contrôles
+
+- [Comprendre les contrôleurs](controls.md)
