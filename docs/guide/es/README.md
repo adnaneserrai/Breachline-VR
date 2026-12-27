@@ -13,3 +13,7 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Caminar, esprintar y girar](move.md)
 - [Agacharse, tumbarse y saltar](stance.md)
 - [Pausa, menús y recentrado](menu.md)
+
+## Interacción con el entorno
+
+- [Señalar, recoger y usar](world-use.md)
