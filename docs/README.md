@@ -10,7 +10,7 @@ headset acceptance where those boundaries matter.
 | Task | Guide |
 | --- | --- |
 | Install a client overlay | [Client installation](client-installation.md) |
-| Support another version of the game | [Game builds](game-builds.md) |
+| Support another version of the game | [Game builds](game-builds.md), [porting notes](porting-1279292.md) |
 | Generate projects, build, and select focused validation | [Build and validation](development.md) |
 | Prepare a public release | [Release preparation](releasing.md) |
 | Accept a release candidate | [Release validation](release-validation.md) |
