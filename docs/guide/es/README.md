@@ -25,3 +25,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 - [Sujetar, guardar y cambiar de mano](carry.md)
 - [Recarga física básica](reload.md)
 - [Carga rápida en la cintura](quick-load.md)
+- [Granadas, cegadoras y humo](grenades.md)
