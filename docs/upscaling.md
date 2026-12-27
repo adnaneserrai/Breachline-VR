@@ -47,6 +47,14 @@ the mod carries on without it and the same line gives the reason.
 
 DLSS takes a few seconds to load after the game starts.
 
+| Reason | What to do |
+| --- | --- |
+| `the DLSS files are not installed` | Choose **Install** in the launcher settings. |
+| `the DLSS files are incomplete` | Delete `h2-mod\dlss`, then install again. |
+| `DLSS could not start on this GPU or driver` | Update the NVIDIA driver, then restart the PC. |
+| `not available with the Vulkan renderer` | Turn off the Vulkan renderer in the launcher. |
+| `waiting for motion vectors` | Enter a mission: menus do not provide them. |
+
 ## Limits
 
 - Both follow your head movement, not the movement of hands, weapons or
