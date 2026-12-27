@@ -14,3 +14,11 @@ test("translations keep the placeholders of the English text", () => {
     for (const [key, text] of Object.entries(catalogs.en))
       assert.deepEqual(names(catalog[key]), names(text), `${language}: ${key}`);
 });
+
+test("no translation is empty or padded with spaces", () => {
+  for (const [language, catalog] of Object.entries(catalogs))
+    for (const [key, text] of Object.entries(catalog)) {
+      assert.ok(text.length, `${language}: ${key}`);
+      assert.equal(text, text.trim(), `${language}: ${key}`);
+    }
+});
