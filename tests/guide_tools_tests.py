@@ -24,6 +24,10 @@ class PlayerGuide(unittest.TestCase):
         page = build_player_guide.page(article("m4", related=["reload"]), articles, RECIPES)
         self.assertIn("See also: [RELOAD](reload.md).", page)
 
+    def test_only_mission_pages_announce_the_campaign(self) -> None:
+        self.assertIn(build_player_guide.SPOILER, build_player_guide.page(article("climb", "story"), {}, RECIPES))
+        self.assertNotIn(build_player_guide.SPOILER, build_player_guide.page(article("m4"), {}, RECIPES))
+
 
 if __name__ == "__main__":
     unittest.main()
