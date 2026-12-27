@@ -34,3 +34,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Waffen
 
 - [M9 / 92FS](m9.md)
+- [USP .45](usp.md)
