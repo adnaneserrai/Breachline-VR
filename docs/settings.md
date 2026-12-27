@@ -21,3 +21,9 @@ texts. Run the tool again after changing a setting.
 | Turn style | Choice |  | `vr_turnMode` |
 | Turn speed | Number |  | `vr_turnSpeed` |
 | Snap angle | Number |  | `vr_snapAngle` |
+
+### Handedness
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Default weapon hand | Choice | Choose the hand for weapons equipped on spawn or by scripts. You can still switch hands freely. Asymmetric weapons keep their grip rules; the left hand may only support them. | `vr_handedness` |
