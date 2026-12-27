@@ -92,3 +92,10 @@ Close the game, check the free disk space, then try again.
 
 Type `vr_dlss_status` or `vr_fsr3_status` in the console. The reason is explained
 in [DLSS and FSR](upscaling.md).
+
+## In the headset
+
+### The game stays flat on the monitor
+
+Open your headset's PC VR home before starting the game, or type `vr_reinit` in the
+console.
