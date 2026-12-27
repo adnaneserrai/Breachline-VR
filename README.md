@@ -18,7 +18,7 @@ Breachline VR is made for game version **1.1.2.1279292** and tuned for Meta Ques
 
 ## Is my game compatible?
 
-Right-click `MW2CR.exe` in your game folder, open **Properties** and check its exact size. It must be **14,803,528 bytes**. Other versions are not supported.
+Right-click `MW2CR.exe` in your game folder, open **Properties** and check its exact size. It must be **14,803,528 bytes**. Other versions, including newer ones, are not supported. If your file has another size, please open an [issue](https://github.com/adnaneserrai/Breachline-VR/issues) with that size and the store you bought the game from.
 
 You also need:
 
