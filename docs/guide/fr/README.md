@@ -10,3 +10,4 @@ These pages are written by `tools/build_player_guide.py`. To correct one, change
 ## Déplacements et contrôles
 
 - [Comprendre les contrôleurs](controls.md)
+- [Marche, sprint et rotation](move.md)
