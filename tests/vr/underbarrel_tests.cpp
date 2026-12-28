@@ -341,6 +341,9 @@ int main()
 	{
 		// Captured live mappings differ by host: SCAR uses Winchester keys,
 		// while AK/FAL use the destination alias as their notetrack key.
+		check(u::released_into_breech(true,.08f,.9f) && !u::released_into_breech(false,.02f,1) &&
+			!u::released_into_breech(true,.15f,1) && !u::released_into_breech(true,.02f,-1),
+			"letting go at the breech loads only after an aligned approach");
 		for(auto op:{u::operation::open,u::operation::close,u::operation::insert})
 		{
 			const auto sound=u::interaction_sound(u::kind::shotgun,op);
