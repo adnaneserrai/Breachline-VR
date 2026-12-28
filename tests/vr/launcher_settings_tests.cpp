@@ -246,6 +246,14 @@ int main(int argc, char** argv)
 		const auto* support_lock = vr::settings::support_grip_lock.name;
 		require(initial[support_lock] == true && read_values("")[support_lock] == true,
 		        "Support grip lock defaults on for new and existing profiles");
+		const auto* returned = vr::settings::return_released_weapon.name;
+		require(initial[returned] == true && read_values("")[returned] == true,
+		        "Released weapons return to the body by default");
+		{
+			auto selected = initial;
+			selected[returned] = false;
+			require(read_values(update_config("", selected)) == selected, "Dropping weapons can be chosen and saved");
+		}
 		for (const auto* mode : {"hold", "toggle"})
 			for (bool locked : {false, true})
 			{
