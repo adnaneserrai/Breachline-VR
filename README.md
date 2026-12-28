@@ -16,6 +16,16 @@ Breachline VR runs on several versions of the game and is tuned for Meta Quest L
 - **A launcher for every setting.** Turning, comfort, height, weapons and graphics, in nine languages.
 - **Quest Link at full rate.** The mod turns off Asynchronous Spacewarp when the game starts, because it can hold the game at half the headset's refresh rate.
 
+## What Breachline adds to Overlord
+
+Breachline VR is built on [Overlord](https://github.com/Aeka0/Overlord) 0.8.0-beta by Aeka0, which makes the campaign playable in VR. On top of it, Breachline adds:
+
+- One-click DLSS and FSR
+- Frame pacing made for Quest Link, which ends the drops to 6 fps
+- Tutorials in 3D, with animated hands and your controllers, that you can watch again
+- Support for the April 2020 version of the game as well as the February 2021 one
+- A smooth picture in the PC window
+
 ## Is my game compatible?
 
 The mod recognizes your game version by itself. You can see yours by right-clicking `MW2CR.exe` in the game folder and opening **Properties**.
