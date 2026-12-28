@@ -60,8 +60,9 @@ DLSS takes a few seconds to load after the game starts.
 - Both follow your head movement, not the movement of hands, weapons or
   characters, so these can leave slight trails.
 - Neither is offered with the Vulkan renderer.
-- DLSS has been tested on one PC: RTX 2060, Quest 3S over Link. FSR has not been
-  tested on an AMD or Intel card yet. Reports are welcome with the
+- DLSS has been played on an RTX 2060 and an RTX 4080 Super. FSR has been played
+  too, and the mod has run on one AMD card. No Intel card has been tested yet.
+  Reports are welcome with the
   "It works on my PC" form in the
   [issues](https://github.com/adnaneserrai/Breachline-VR/issues).
 
