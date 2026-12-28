@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A weapon you let go of away from your body goes back to a free slot, on your back or at your waist, instead of falling. A setting under Gameplay > Weapon interaction brings the drop back.
+- Loading the rocket launcher and the grenade launcher under the barrel is easier: you can let go of Trigger just in front of the tube.
+
 ## 1.1.0
 
 - Runs on more game versions: the February 2021 build (`MW2CR.exe` of 14,803,144 bytes) as well as the April 2020 one. Another build starts if its code matches. One player has played part of a mission on the February 2021 build.
