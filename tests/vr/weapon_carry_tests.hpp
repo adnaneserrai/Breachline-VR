@@ -293,6 +293,24 @@ namespace weapon_carry_tests
 		auto accept=[&](const instance&){++drops;return true;};
 		check(bag.release(bag.in_hand(hand::left)->id,1,location::absent,false,accept).action==outcome::rejected && drops==0,"clipped release never calls native drop");
 		check(bag.release(bag.in_hand(hand::left)->id,1,location::absent,true,accept).action==outcome::dropped && drops==1,"successful native drop clears only one hand");
+		{
+			inventory carried;const std::array<owned_weapon,3> guns{{items[0],items[2],items[3]}};
+			check(carried.reconcile(guns) && carried.draw(location::right_back,hand::right).action==outcome::drawn,"rifle drawn for return");
+			const auto rifle=carried.in_hand(hand::right)->id;
+			check(carried.return_slot(rifle)==location::right_back,"a released rifle returns to its free shoulder");
+			check(carried.release(rifle,2,carried.return_slot(rifle),true,no_drop).action==outcome::stowed && carried.invariant(),"return stows instead of dropping");
+			check(carried.return_slot(rifle)==location::absent,"only a held weapon can return");
+			inventory full;check(full.reconcile(items) && full.draw(location::right_back,hand::right).action==outcome::drawn &&
+				full.draw(location::left_back,hand::left).action==outcome::drawn,"both shoulders drawn");
+			const auto first=full.in_hand(hand::right)->id,second=full.in_hand(hand::left)->id;
+			check(full.release(first,2,full.return_slot(first),true,no_drop).action==outcome::stowed &&
+				full.release(second,1,full.return_slot(second),true,no_drop).action==outcome::stowed,"two rifles return to two shoulders");
+			check(full.draw(location::right_back,hand::right).action==outcome::drawn &&
+				full.draw(location::right_back,hand::left).action==outcome::drawn,"overflow weapon drawn from the vacated shoulder");
+			const auto extra=full.in_hand(hand::left)->id;
+			check(full.release(first,2,location::right_back,true,no_drop).action==outcome::stowed &&
+				full.return_slot(extra)==location::absent,"no free slot leaves the ordinary drop");
+		}
 		inventory pistol;const std::array<owned_weapon,1> p{{items[0]}};pistol.reconcile(p);pistol.equip_definition(1,hand::right);
 		id=pistol.find_definition(1)->id;check(pistol.support(id,hand::left),"support hand attached");
 		const auto old=pistol.find(id)->owner;
