@@ -22,7 +22,8 @@ receiver cardinality are rejected. Pose headers record source animation hashes.
   rocket tail against the receiver's actual muzzle ring, rather than comparing
   the rocket root with its fully mounted transform. A 65-degree angle tolerance
   and 7.5 cm radial tolerance admit natural insertion; a reversed rocket or a
-  newly drawn overlap cannot load without a front approach. A committed load
+  newly drawn overlap cannot load without a front approach. After that approach,
+  letting go of Trigger within 12 cm of the seat also finishes the load. A committed load
   plays native `weap_rpg_insert_plr` feedback and an insertion pulse. Both hands
   use the same anatomical mirroring path. After seating,
   the firing trigger must be neutral before another shot.
