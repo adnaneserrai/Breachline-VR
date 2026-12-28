@@ -41,10 +41,12 @@ a headset acceptance check for this candidate.
   contact. Tracking loss suspends steering without creating a release, and
   mechanical/reload grips retain their existing transfer and release rules.
 - Hold the side grip to carry a weapon. A deliberate release outside a slot
-  requests a native physical drop. Tracking loss, menu focus and recentering
-  are not release gestures.
+  returns it to a free compatible body slot. `vr_returnReleasedWeapon` (default
+  on) controls this. With no free slot, a spent disposable launcher, or the
+  setting off, the release requests a native physical drop instead. Tracking
+  loss, menu focus and recentering are not release gestures.
 - Each waist slot accepts a pistol or an explicitly listed compact SMG. The
-  ordinary back slot accepts one weapon. Larger guns do not enter waist slots.
+  back has one slot per shoulder. Larger guns do not enter waist slots.
 - Default loadout placement tries the right waist, then the left waist, then
   the back. Reconciliation preserves existing placements; explicit stowing
   continues to use the slot the player reaches.
