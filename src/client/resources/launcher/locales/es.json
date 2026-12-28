@@ -142,6 +142,8 @@
   "settings.weaponGripMode": "Modo de agarre del arma",
   "settings.supportGripLock": "Mantener la mano de apoyo",
   "settings.supportGripLockHint": "La mano de apoyo permanece unida aunque el mando se aleje. En Mantener, suelta Grip para soltarla; en Alternar, pulsa otra vez. Desactiva para recuperar la liberación por posición. Las piezas de recarga conservan sus controles.",
+  "settings.returnReleasedWeapon": "Guardar el arma soltada",
+  "settings.returnReleasedWeaponHint": "Un arma soltada lejos del cuerpo vuelve a un espacio libre en vez de caer: la espalda para las grandes y la cintura para las pequeñas. Cae si no hay espacio libre. Desactiva para dejar caer las armas.",
   "settings.weaponGripModeHint": "Mantener: suelta Grip para soltar el arma. Alternar: pulsa para agarrar o apoyar el arma y pulsa otra vez para soltarla. Los demás equipos y piezas mecánicas siguen requiriendo mantener pulsado.",
   "choice.hold": "Mantener",
   "choice.toggle": "Alternar",
