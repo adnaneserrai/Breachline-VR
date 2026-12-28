@@ -211,7 +211,7 @@ test("weapon grip mode and support lock are independent localized Weapon interac
   assert.equal(field.group, "settings.weaponInteraction");
   assert.equal(field.type, "choice");
   for (const catalog of Object.values(catalogs)) {
-    for (const key of ["settings.weaponGripMode", "settings.weaponGripModeHint", "choice.hold", "choice.toggle", "settings.supportGripLock", "settings.supportGripLockHint"])
+    for (const key of ["settings.weaponGripMode", "settings.weaponGripModeHint", "choice.hold", "choice.toggle", "settings.supportGripLock", "settings.supportGripLockHint", "settings.returnReleasedWeapon", "settings.returnReleasedWeaponHint"])
       assert.ok(catalog[key]);
   }
   const fixture = {
