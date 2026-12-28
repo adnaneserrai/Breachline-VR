@@ -61,7 +61,7 @@ To update from 1.0.0, close the game, back up your saves and extract the new ZIP
 
 The first time you open the launcher, it looks at your graphics card and offers the right upscaler: **DLSS** on GeForce RTX, **FSR** on AMD, Intel and older NVIDIA cards. Choose **Install** and it sets everything up. The files come straight from NVIDIA or AMD, under their own licence.
 
-Both have been played in a headset. Intel cards have not been tested yet. The [upscaling guide](docs/upscaling.md) has the details.
+DLSS has been played in a headset. FSR has been tried on one AMD card. Intel cards have not been tested yet. The [upscaling guide](docs/upscaling.md) has the details.
 
 ## Better frame rate
 
