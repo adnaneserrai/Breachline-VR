@@ -800,6 +800,14 @@
     "description": "settings.supportGripLockHint"
   },
   {
+    "name": "vr_returnReleasedWeapon",
+    "category": "gameplay",
+    "group": "settings.weaponInteraction",
+    "label": "settings.returnReleasedWeapon",
+    "type": "toggle",
+    "description": "settings.returnReleasedWeaponHint"
+  },
+  {
     "name": "vr_quickReload",
     "category": "gameplay",
     "group": "settings.weaponInteraction",
