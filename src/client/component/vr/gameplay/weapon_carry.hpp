@@ -105,6 +105,15 @@ namespace vr::gameplay::weapons::carry
 			if (const auto* left=in_slot(location::left_back)) return left;
 			return next_overflow();
 		}
+		// Where a gun released away from the body returns: a free compatible slot.
+		// Absent when every slot is taken, so the ordinary world drop still applies.
+		location return_slot(identity id) const noexcept
+		{
+			const auto* v=find(id);
+			if (!v || v->at!=location::held || v->policy.abdominal) return location::absent;
+			const auto slot=free_slot(*v);
+			return ordinary_slot(slot) ? slot : location::absent;
+		}
 		static bool accepts(const instance& v,location p) noexcept
 		{ return !v.policy.abdominal && (back_slot(p) || ((p==location::left_waist || p==location::right_waist) && v.policy.waist)); }
 		// Definition-only native adapter. Explicit instances enter through
