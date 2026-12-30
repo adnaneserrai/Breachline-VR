@@ -61,6 +61,7 @@ DLSS takes a few seconds to load after the game starts.
   characters, so these can leave slight trails.
 - Neither is offered with the Vulkan renderer.
 - DLSS has been played on an RTX 2060 and an RTX 4080 Super. FSR has been
+  played in a headset and
   tried on one AMD card. No Intel card has been tested yet.
   Reports are welcome with the
   "It works on my PC" form in the
