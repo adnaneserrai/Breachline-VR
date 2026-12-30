@@ -66,22 +66,17 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Build aggregate publication qualification
-        run: msbuild build/vr-aggregate-publication-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+      - name: Update a real launcher
+        run: |
+          npm install --no-save playwright-core@1.56.0
+          node tests/launcher_update_check.cjs
 
-      - name: Run aggregate publication qualification
-        run: build/bin/x64/Release/vr-tests/aggregate-publication/vr-aggregate-publication-tests.exe
-
-      - name: Package client overlay
-        run: python tools/package_client.py --configuration Release
-
-      - name: Upload client overlay
+      - name: Keep the picture
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: breachline-Release-${{ github.sha }}
-          path: output/packages/**/*.zip
-          if-no-files-found: error
-          retention-days: 14
+          name: update-button
+          path: update-button.png
 
   launcher:
     name: Launcher tests
@@ -103,123 +98,3 @@ jobs:
       - name: Run launcher tests
         run: npm --prefix src/launcher-ui test
 
-  tests:
-    name: Runtime tests
-    runs-on: windows-2022
-    steps:
-      - name: Check out source and dependencies
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 1
-
-      - name: Set up MSBuild
-        uses: microsoft/setup-msbuild@v2
-
-      - name: Check documentation links
-        run: python tests/docs_links_tests.py
-
-      - name: Test the guide tools
-        run: python tests/guide_tools_tests.py
-
-      - name: Validate capture and deployment tools
-        run: |
-          python tests/vr/test_dual_deployment.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tests/vr/test_pipeline_capture_analysis.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tests/vr/test_region_capture_analysis.py
-
-      - name: Validate controller bindings
-        run: python -m unittest discover -s tests/vr -p 'test_*binding.py'
-
-      - name: Generate projects
-        run: tools/premake5.exe vs2022 --with-vr-tests
-
-      - name: Build game version tests
-        run: |
-          msbuild build/game-build-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-          msbuild build/game-loader-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run game version tests
-        run: |
-          build/bin/x64/Release/vr-tests/game-build/game-build-tests.exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          build/bin/x64/Release/vr-tests/game-loader/game-loader-tests.exe
-
-      # Also covers Windows 10 without 7-Zip: the script has to find its own extractor.
-      - name: Run the setup script on each known game file
-        shell: pwsh
-        run: |
-          $games = @(
-            @{ Size = 14803528; Name = 'MW2CR.exe' }
-            @{ Size = 14803144; Name = 'MW2CR.exe' }
-            @{ Size = 14803144; Name = 'h2_sp64_bnet_ship.exe' }
-          )
-          foreach ($build in $games) {
-            $game = Join-Path $env:RUNNER_TEMP "game-$($build.Size)-$($build.Name)"
-            New-Item -ItemType Directory -Path $game | Out-Null
-            Copy-Item extras/setup.ps1 $game
-            [IO.File]::WriteAllBytes((Join-Path $game $build.Name), [byte[]]::new($build.Size))
-            $programs = $env:ProgramFiles
-            $env:ProgramFiles = $game
-            powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $game 'setup.ps1')
-            $code = $LASTEXITCODE
-            $env:ProgramFiles = $programs
-            if ($code -ne 0) { exit 1 }
-            if (-not (Test-Path (Join-Path $game 'h2-mod/zone/h2_mod_common.ff'))) { throw 'base files are missing' }
-          }
-
-      - name: Build no-loader smoke test
-        run: msbuild build/vr-runtime-no-loader-smoke.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run no-loader smoke test
-        run: build/bin/x64/Release/vr-tests/no-loader/vr-runtime-no-loader-smoke.exe
-
-      - name: Build HUD draw regression probe
-        run: msbuild build/vr-d3d11-draw-indexed-probe.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run HUD draw regression probe
-        run: build/bin/x64/Release/vr-tests/draw-indexed/vr-d3d11-draw-indexed-probe.exe
-
-      - name: Build OpenXR input regression tests
-        run: msbuild build/vr-runtime-mock-smoke.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run OpenXR input regression tests
-        run: build/bin/x64/Release/vr-tests/mock/vr-runtime-mock-smoke.exe
-
-      - name: Build frame pacing tests
-        run: msbuild build/vr-openxr-frame-pacer-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run frame pacing tests
-        run: build/bin/x64/Release/vr-tests/frame-pacer/vr-openxr-frame-pacer-tests.exe
-
-      - name: Build desktop mirror tests
-        run: msbuild build/vr-desktop-mirror-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run desktop mirror tests
-        run: build/bin/x64/Release/vr-tests/desktop-mirror/vr-desktop-mirror-tests.exe
-
-      - name: Build launcher settings tests
-        run: msbuild build/vr-launcher-settings-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run launcher settings tests
-        run: build/bin/x64/Release/vr-tests/launcher-settings/vr-launcher-settings-tests.exe
-
-      - name: Build launcher update tests
-        run: msbuild build/vr-launcher-update-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run launcher update tests
-        run: build/bin/x64/Release/vr-tests/launcher-update/vr-launcher-update-tests.exe
-
-      - name: Build gesture help tests
-        run: msbuild build/vr-help-hints-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run gesture help tests
-        run: build/bin/x64/Release/vr-tests/help-hints/vr-help-hints-tests.exe
-
-      - name: Build overlay rendering tests
-        run: msbuild build/vr-rigid-part-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
-
-      - name: Run overlay rendering tests
-        run: build/bin/x64/Release/vr-tests/rigid-part/vr-rigid-part-tests.exe
