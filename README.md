@@ -28,7 +28,7 @@ Breachline VR is built on [Overlord](https://github.com/Aeka0/Overlord) 0.8.0-be
 
 ## Is my game compatible?
 
-The mod recognizes your game version by itself. You can see yours by right-clicking `MW2CR.exe` in the game folder and opening **Properties**.
+**Several versions of the game work**, not only one: April 2020 and February 2021. The mod recognizes yours by itself. You can see it by right-clicking `MW2CR.exe` in the game folder and opening **Properties**.
 
 | Size of `MW2CR.exe` | Version | State |
 | --- | --- | --- |
