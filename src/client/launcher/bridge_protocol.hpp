@@ -15,6 +15,7 @@ namespace launcher_bridge
 	inline constexpr std::array methods{"bootstrap", "settings.save", "settings.disableRisk", "settings.prepareUpscaler",
 		"settings.restoreAntialiasing",
 		"upscaler.status", "upscaler.install", "upscaler.cancel",
+		"update.status", "update.install", "update.cancel",
 		"preferences.language", "languages.scan", "languages.save",
 		"languages.poll", "game.preflight", "game.fix", "game.launch", "window.control", "window.state", "links.open", "renderer.ready"};
 
