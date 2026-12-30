@@ -36,8 +36,8 @@ You also need:
 
 - Windows 10 or 11, 64-bit
 - Call of Duty: Modern Warfare 2 Campaign Remastered
-- A PC VR headset with OpenXR or SteamVR, and motion controllers: Meta Touch, Valve Index, HTC Vive or Windows Mixed Reality. We test on a Quest 3S over Link. One player has also played part of a mission on a Quest 3 over Virtual Desktop.
-- An NVIDIA, AMD or Intel graphics card with DirectX 11. NVIDIA RTX cards and one AMD card have been tested, no Intel card yet.
+- A PC VR headset with OpenXR or SteamVR, and motion controllers: Meta Touch, Valve Index, HTC Vive or Windows Mixed Reality. Tested on Quest 3S and Quest 3.
+- An NVIDIA, AMD or Intel graphics card with DirectX 11. Tested on NVIDIA RTX and AMD RX, not on Intel yet.
 
 ## Install
 
