@@ -1,4 +1,4 @@
-import { ExternalLink, Heart } from "lucide-react";
+import { Download, ExternalLink, Heart } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -30,6 +30,7 @@ import { Mark } from "./components/Mark";
 import { LaunchDialog } from "./components/LaunchDialog";
 import { StartupNotice } from "./components/StartupNotice";
 import { UpscalerDialog } from "./components/UpscalerDialog";
+import { UpdateDialog } from "./components/UpdateDialog";
 import type { PreflightReport, LaunchResult } from "./preflight";
 import { useSettings, type Notice } from "./useSettings";
 import { angleModePatch, calibrationBank, handAnglePatch } from "./calibration";
@@ -48,6 +49,7 @@ import {
   type UpscalerKind,
   useUpscaler,
 } from "./useUpscaler";
+import { useUpdate } from "./useUpdate";
 import { initialHelpState } from "./helpState";
 import {
   inspectHomeLayout,
@@ -263,6 +265,10 @@ function Launcher({ data }: { data: Bootstrap }) {
     data.settings.onboarding.gameAvailable,
     enableUpscaler,
   );
+  const update = useUpdate(!data.renderProbe, async () => {
+    controller.clearTimers();
+    return !controller.dirty || controller.save();
+  });
   // The switch does the same setup as the install button.
   async function switchUpscaler(key: string, on: boolean) {
     const kind = upscalerSettings[key];
@@ -280,7 +286,7 @@ function Launcher({ data }: { data: Bootstrap }) {
       setNotice({ key: errorKey(error), error: true });
     }
   }
-  const disabled = launching || checking || !!preflight || startupNotice || upscaler.open;
+  const disabled = launching || checking || !!preflight || startupNotice || upscaler.open || update.open;
   useEffect(() => {
     if (!data.renderProbe) return;
     void document.fonts.ready
@@ -679,6 +685,19 @@ function Launcher({ data }: { data: Bootstrap }) {
             </button>
           ))}
         </nav>
+      )}
+      {!guide && update.status?.version && (
+        <button
+          type="button"
+          className="rail-support rail-update"
+          disabled={disabled || controller.pending}
+          onClick={() => void update.install()}
+        >
+          <Download size={16} />
+          <span>
+            {t("update.button")} <small>v{update.status.version}</small>
+          </span>
+        </button>
       )}
       {!guide && (
         <button
@@ -1089,6 +1108,16 @@ function Launcher({ data }: { data: Bootstrap }) {
           onLicence={() => void bridge!.request("links.open", { id: `${upscaler.status!.kind}Licence` }).catch((error) =>
             setNotice({ key: errorKey(error), error: true }))}
           onClose={upscaler.postpone}
+        />
+      )}
+      {update.open && update.status && (
+        <UpdateDialog
+          status={update.status}
+          error={update.error}
+          t={t}
+          onRetry={() => void update.install()}
+          onCancel={update.cancel}
+          onClose={update.close}
         />
       )}
       {preflight && (

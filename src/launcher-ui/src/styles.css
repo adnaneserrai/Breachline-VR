@@ -148,6 +148,24 @@ button {
 .rail .rail-support + .build-label {
   margin-top: 0;
 }
+.rail-update {
+  margin: auto 12px 8px;
+  padding: 9px 12px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.rail-update svg {
+  color: inherit;
+}
+.rail-update small {
+  white-space: nowrap;
+}
+.rail-update:hover:enabled {
+  background: var(--bone);
+}
+.rail .rail-update + .rail-support {
+  margin-top: 0;
+}
 .stage {
   display: flex;
   flex-direction: column;
@@ -859,6 +877,10 @@ mark {
   .rail-support,
   .rail .build-label {
     padding-inline: 14px;
+  }
+  .rail-update {
+    margin-inline: 8px;
+    padding-inline: 8px;
   }
   .page {
     padding: 16px 20px 32px;
