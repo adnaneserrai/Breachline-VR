@@ -28,7 +28,7 @@ Breachline VR is built on [Overlord](https://github.com/Aeka0/Overlord) 0.8.0-be
 
 ## Is my game compatible?
 
-Works with several versions of the game, including modified ones.
+Works with several versions of the game, including modified and unofficial ones (modded files).
 
 If the mod refuses yours, open an [issue](https://github.com/adnaneserrai/Breachline-VR/issues). The [version notes](docs/game-builds.md) have the details.
 
