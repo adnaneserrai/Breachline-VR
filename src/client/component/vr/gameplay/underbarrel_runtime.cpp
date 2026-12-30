@@ -530,7 +530,12 @@ namespace vr::gameplay::weapons::underbarrel
 				if (!pinch.active || !pinch.down || !input.trigger[off].active || !input.trigger[off].down ||
 				    input.trigger[off].generation != pinch.generation)
 				{
-					(void)apply(runtime, operation::discard, &contact);
+					const bool finished =
+					    input.trigger[off].active &&
+					    hand_interaction::input(hand(off), hand_interaction::button::trigger).release &&
+					    released_into_breech(runtime.insertion_armed, contact.load_distance, contact.load_alignment);
+					if (!finished || !apply(runtime, operation::insert, &contact))
+						(void)apply(runtime, operation::discard, &contact);
 					runtime.insertion_armed = false;
 				}
 				else if (contact.load_distance > .065f)

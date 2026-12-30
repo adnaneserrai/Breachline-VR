@@ -66,6 +66,8 @@ magazine and chamber takes priority. Otherwise the default supply is:
 | Underbarrel shotgun | Fewer than three shells in its tube, excluding the chamber; four rounds total with a chambered shell |
 
 Secondary ammunition also requires available reserves and validated module state.
+Letting go of Trigger within 9 cm of the loading contact, after an aligned
+approach, finishes the load instead of discarding the round.
 Unavailable primary-feed state conservatively keeps primary priority. Holding
 Grip chooses the other supply. While Trigger remains held at the waist, a fresh
 Grip press or release exchanges the current item through the existing atomic

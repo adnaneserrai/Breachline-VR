@@ -68,6 +68,7 @@ namespace vr::gameplay::weapons::carry
 		game::dvar_t* enabled{};
 		game::dvar_t* grip_mode{};
 		game::dvar_t* support_grip_lock{};
+		game::dvar_t* return_released{};
 		std::array<game::dvar_t*, 7> slot_settings{};
 		inventory owned; // Server is the only writer; readers receive a published copy.
 		std::mutex publication_mutex;
@@ -937,7 +938,7 @@ namespace vr::gameplay::weapons::carry
 				constexpr unsigned all_holster_bits = 0xFu;
 				constexpr unsigned back_slot_bits = (1u << 2) | (1u << 3);
 				const unsigned eligible_slots = v->policy.waist ? all_holster_bits : back_slot_bits;
-				const auto target = (valid_hands & (1u << static_cast<unsigned>(last)))
+				auto target = (valid_hands & (1u << static_cast<unsigned>(last)))
 				                        ? resolve_holster(hands[static_cast<int>(last)].position,
 				                                          wrists[static_cast<int>(last)].position,
 				                                          eligible_slots)
@@ -974,6 +975,13 @@ namespace vr::gameplay::weapons::carry
 					publish();
 					continue;
 				}
+				// A gun let go in mid-air returns to a free body slot. Spent disposable
+				// launchers still fall, and Green Beret keeps its ban on storage.
+				const bool returns = return_released ? return_released->current.enabled
+				                                     : settings::return_released_weapon.default_value;
+				if (returns && target == location::absent && released_hand(v->owner.rear) &&
+				    released_hand(v->owner.support) && !cheats::green_beret() && !launcher::current(id).spent)
+					target = owned.return_slot(id);
 				// Interrupt a manipulation while this native instance is still owned;
 				// waiting for the asynchronous native selection would permit another
 				// reload tick after the gun had already been placed on the body.
@@ -1932,6 +1940,11 @@ namespace vr::gameplay::weapons::carry
 			                                         support_lock.default_value,
 			                                         game::DVAR_FLAG_SAVED,
 			                                         "Keep ordinary support grips attached until Grip release, ignoring hand distance");
+			const auto& returned = settings::return_released_weapon;
+			return_released = dvars::register_bool(returned.name,
+			                                       returned.default_value,
+			                                       game::DVAR_FLAG_SAVED,
+			                                       "Return a weapon released away from the body to a free body slot");
 			constexpr std::array names{"vr_holsterWaistWidth",
 			                           "vr_holsterWaistDown",
 			                           "vr_holsterBackDistance",

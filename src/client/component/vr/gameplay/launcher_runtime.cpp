@@ -154,8 +154,9 @@ namespace vr::gameplay::weapons::launcher
 			vec delta{};float alignment{},waist{};const bool contact=sample(i,*f,delta,alignment,waist);
 			if(valid_hand(i.view.rocket.actor))
 			{
-				if(!contact || e.release || !e.down){if(!settle_instance(i,false))reason="rocket refund pending";continue;}
-				if(seated(i.view.rocket,delta,alignment) && settle_instance(i,true))
+				const bool finished=contact && e.release && released_into_tube(i.view.rocket,delta,alignment);
+				if(!finished && (!contact || e.release || !e.down)){if(!settle_instance(i,false))reason="rocket refund pending";continue;}
+				if((finished || seated(i.view.rocket,delta,alignment)) && settle_instance(i,true))
 				{
 					i.view.loaded=1;i.view.fire_armed=false;reason="rocket seated";
 					feedback::event event{mechanics::effect::magazine_in,live->owner,f->input.reference_generation,f->input.sampled_at,

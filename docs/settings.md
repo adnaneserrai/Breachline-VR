@@ -161,6 +161,7 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | Weapon grip mode | Choice | Hold: release Grip to let go. Toggle: press Grip to pick up or support a gun, then press again to let go. Other equipment and mechanical parts still require holding. | `vr_weaponGripMode` |
 | Keep support grip attached | On or off | Keep an acquired support hand attached even when the controller moves away. Hold mode: release Grip to let go. Toggle mode: press Grip again. Turn off to restore spatial release. Reload parts keep their own controls. | `vr_supportGripLock` |
+| Return released weapons to your body | On or off | A weapon you let go of away from your body goes back to a free slot instead of falling: the back for large guns, the waist for small ones. It still falls if no slot is free. Turn off to drop weapons. | `vr_returnReleasedWeapon` |
 | Waist quick reload | On or off | Hold an empty, compatible weapon at your waist for 1 second to reload from reserves. Chamber manually. | `vr_quickReload` |
 | Chambering guide | On or off | Highlight chambering controls in opaque yellow when a loaded weapon needs chambering. Off by default. | `vr_chamberingGuide` |
 | Smart ammo selection | On or off | At your waist, prioritize a missing primary magazine or an empty primary feed; otherwise choose a grenade for an empty, sufficiently open M203 or empty GP-25, or a shell when the underbarrel shotgun tube has room. Hold Grip for the other ammo type. On by default. | `vr_smartAmmoSelection` |

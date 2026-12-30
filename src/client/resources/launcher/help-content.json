@@ -1348,8 +1348,8 @@
             "默认使用按住模式。可在“游戏玩法 → 武器交互”选择切换，松开按键后仍保留持枪或普通辅助握持，再按一次 Grip 才松手；下方说明中的“松开”在切换模式下改为再按一次。“副手抓握保持”默认开启，手柄移远不会解除已抓住的辅助握持；在同一设置组关闭此项可恢复空间脱手。装备与机械部件继续使用按住操作。",
             "用 Grip 拿枪，另一只手靠近辅助握位后按住 Grip，可双手持枪。",
             "在兼容的空装备位内松开 Grip 收纳；已有枪的兼容位置会交换。交换后先重新握住，才能再次松手操作。",
-            "两侧腰位接受手枪、部分紧凑冲锋枪和 Ranger。背部普通装备位可放一把枪，背部枪可能不显示模型，但仍可取出。",
-            "在装备位之外松开最后一只持枪手，会请求把枪丢到世界中。空间被遮挡或装备位不兼容时可能仍保持在手上，重新握住并松开再试。",
+            "两侧腰位接受手枪、部分紧凑冲锋枪和 Ranger。左右肩后各可放一把枪，背部枪可能不显示模型，但仍可取出。",
+            "在装备位之外松开最后一只持枪手，枪会回到空装备位。没有空位，或关闭了“松手后武器回到身上”时会掉落。若仍留在手上，重新握住并松开再试。",
             "步枪只剩前手握持时可以携带，但要重新抓住控制握把才能射击；手枪可把控制交给仍握着它的另一只手。"
           ]
         },
@@ -1360,8 +1360,8 @@
             "Hold is the default. In Gameplay > Weapon interaction, choose Toggle to keep a gun or ordinary support grip after releasing the button. Press Grip again to let go; use this second press wherever the instructions below say to release. Keep support grip attached is on by default, so moving the controller away does not release an acquired support grip. Turn it off in the same group to restore spatial release. Equipment and mechanical parts keep their hold controls.",
             "Hold a gun with Grip. Bring the other hand to its support position and hold Grip for two-handed aiming.",
             "Release inside an empty compatible body slot to stow. An occupied compatible slot swaps guns; regrip before releasing the exchanged gun again.",
-            "Waist slots accept pistols, selected compact SMGs and Ranger. The ordinary back slot holds one gun; its model may be hidden while it remains drawable.",
-            "Releasing the last holding hand outside a slot requests a world drop. Obstruction or an incompatible slot can retain the gun; regrip and release to retry.",
+            "Waist slots accept pistols, selected compact SMGs and Ranger. Each shoulder holds one gun; its model may be hidden while it remains drawable.",
+            "Releasing the last holding hand outside a slot returns the gun to a free body slot. It falls if no slot is free, or if Return released weapons to your body is off in Gameplay > Weapon interaction. A gun that stays in your hand was blocked; regrip and release to retry.",
             "A rifle held only by its fore-end can be carried but needs its control grip reacquired to fire. A pistol can transfer control to its remaining holding hand."
           ]
         },
@@ -1372,8 +1372,8 @@
             "預設使用按住模式。可在「遊戲玩法 → 武器互動」選擇切換，鬆開按鍵後仍保留持槍或一般輔助握持，再按一次 Grip 才鬆手；下方說明中的「鬆開」在切換模式下改為再按一次。「副手抓握保持」預設開啟，控制器移遠不會解除已抓住的輔助握持；在同一設定群組關閉此項可恢復空間鬆手。裝備與機械部件繼續使用按住操作。",
             "用 Grip 拿槍，另一只手靠近輔助握位后按住 Grip，可雙手持槍。",
             "在兼容的空裝備位內松開 Grip 收納；已有槍的兼容位置會交換。交換后先重新握住，才能再次松手操作。",
-            "兩側腰位接受手槍、部分緊湊沖鋒槍和 Ranger。背部普通裝備位可放一把槍，背部槍可能不顯示模型，但仍可取出。",
-            "在裝備位之外松開最后一只持槍手，會請求把槍丟到世界中。空間被遮擋或裝備位不兼容時可能仍保持在手上，重新握住并松開再試。",
+            "兩側腰位接受手槍、部分緊湊沖鋒槍和 Ranger。左右肩後各可放一把槍，背部槍可能不顯示模型，但仍可取出。",
+            "在裝備位之外鬆開最後一隻持槍手，槍會回到空裝備位。沒有空位，或關閉了「鬆手後武器回到身上」時會掉落。若仍留在手上，重新握住並鬆開再試。",
             "步槍只剩前手握持時可以攜帶，但要重新抓住控制握把才能射擊；手槍可把控制交給仍握著它的另一只手。"
           ]
         },
@@ -1384,8 +1384,8 @@
             "Maintenir est le mode par défaut. Dans Jouabilité > Interaction avec les armes, choisissez Basculer pour conserver la prise ou l’appui ordinaire après avoir relâché le bouton. Appuyez de nouveau sur Grip pour lâcher : ce second appui remplace les relâchements décrits ci-dessous. Maintenir la main de soutien est activé par défaut : éloigner la manette ne libère pas la prise acquise. Désactivez cette option dans le même groupe pour rétablir le lâcher selon la position. Équipements et pièces mécaniques conservent leurs commandes à maintenir.",
             "Tenez l’arme avec Grip. Placez l’autre main au point d’appui et maintenez Grip pour viser à deux mains.",
             "Relâchez dans un emplacement vide compatible pour ranger. S’il est occupé, les armes s’échangent ; reprenez Grip avant de relâcher l’arme échangée.",
-            "La taille accepte pistolets, certains petits PM et Ranger. Le dos ordinaire porte une arme ; son modèle peut être masqué tout en restant accessible.",
-            "Lâcher la dernière main hors d’un emplacement demande de jeter l’arme. Un obstacle ou un emplacement incompatible peut la retenir ; reprenez et relâchez pour réessayer.",
+            "La taille accepte pistolets, certains petits PM et Ranger. Chaque épaule porte une arme ; son modèle peut être masqué tout en restant accessible.",
+            "Lâcher la dernière main hors d’un emplacement range l’arme dans un emplacement libre. Elle tombe si aucun n’est libre, ou si Ranger l’arme lâchée est désactivé dans Jouabilité > Interaction avec les armes. Si elle reste en main, reprenez et relâchez.",
             "Un fusil tenu seulement par l’avant peut être transporté, mais il faut reprendre la poignée de tir pour tirer. Un pistolet peut transférer le contrôle à la main restante."
           ]
         },
@@ -1396,8 +1396,8 @@
             "Halten ist die Voreinstellung. Unter Gameplay > Waffeninteraktion hält Umschalten die Waffe oder den normalen Stützgriff nach dem Loslassen der Taste fest. Erneutes Drücken von Grip löst den Griff und ersetzt das unten beschriebene Loslassen. Stützhand festhalten ist standardmäßig aktiviert: Wegbewegen des Controllers löst einen bestehenden Stützgriff nicht. In derselben Gruppe ausschalten, um das räumliche Lösen wiederherzustellen. Ausrüstung und mechanische Teile werden weiterhin durch Halten bedient.",
             "Waffe mit Grip halten. Andere Hand an den Stützpunkt führen und Grip für beidhändiges Zielen halten.",
             "In einem freien passenden Körperplatz loslassen zum Verstauen. Belegter Platz tauscht Waffen; vor erneutem Loslassen die getauschte Waffe neu greifen.",
-            "Hüftplätze nehmen Pistolen, ausgewählte kompakte MPs und Ranger auf. Am normalen Rückenplatz liegt eine Waffe; sie kann unsichtbar, aber weiterhin ziehbar sein.",
-            "Letzte Hand außerhalb eines Platzes lösen lässt die Waffe fallen. Hindernisse oder ungeeignete Plätze können sie festhalten; neu greifen und lösen.",
+            "Hüftplätze nehmen Pistolen, ausgewählte kompakte MPs und Ranger auf. Jede Schulter trägt eine Waffe; sie kann unsichtbar, aber weiterhin ziehbar sein.",
+            "Letzte Hand außerhalb eines Platzes lösen bringt die Waffe auf einen freien Platz zurück. Sie fällt, wenn keiner frei ist oder Losgelassene Waffe zurückstecken aus ist. Bleibt sie in der Hand, neu greifen und lösen.",
             "Ein Gewehr nur am Vorderschaft lässt sich tragen, aber erst nach erneutem Griff am Abzug feuern. Eine Pistole kann die Kontrolle an die verbleibende Hand übertragen."
           ]
         },
@@ -1408,8 +1408,8 @@
             "Mantener es el modo predeterminado. En Jugabilidad > Interacción con armas, elige Alternar para conservar el agarre o apoyo normal al soltar el botón. Pulsa Grip otra vez para soltar: esta segunda pulsación sustituye las indicaciones de soltar de abajo. Mantener la mano de apoyo está activado de forma predeterminada: alejar el mando no suelta un agarre adquirido. Desactívalo en el mismo grupo para recuperar la liberación por posición. El equipo y las piezas mecánicas mantienen sus controles de pulsación sostenida.",
             "Sujeta el arma con Grip. Acerca la otra mano al apoyo y mantén Grip para apuntar a dos manos.",
             "Suelta en un espacio corporal vacío compatible para guardar. Si está ocupado, intercambia armas; vuelve a agarrar antes de soltar la intercambiada.",
-            "La cintura admite pistolas, algunos subfusiles compactos y Ranger. La espalda normal guarda un arma; puede ocultarse el modelo y seguir disponible.",
-            "Soltar la última mano fuera de un espacio intenta tirar el arma. Un obstáculo o espacio incompatible puede retenerla; agarra y suelta de nuevo.",
+            "La cintura admite pistolas, algunos subfusiles compactos y Ranger. Cada hombro guarda un arma; puede ocultarse el modelo y seguir disponible.",
+            "Soltar la última mano fuera de un espacio devuelve el arma a un espacio libre. Cae si no hay ninguno libre o si Guardar el arma soltada está desactivado. Si se queda en la mano, agarra y suelta de nuevo.",
             "Un fusil sujeto solo por el guardamanos se puede llevar, pero necesita recuperar la empuñadura para disparar. Una pistola puede pasar el control a la mano restante."
           ]
         },
@@ -1420,8 +1420,8 @@
             "По умолчанию используется удержание. В разделе игрового процесса, в настройках взаимодействия с оружием, выберите переключение, чтобы сохранять основной или обычный поддерживающий хват после отпускания кнопки. Повторное нажатие Grip отпускает оружие и заменяет отпускание в инструкциях ниже. Сохранять поддерживающий хват включено по умолчанию: отведение контроллера не снимает уже установленный хват. Отключите параметр в той же группе, чтобы вернуть отпускание по положению руки. Снаряжение и механические детали требуют удержания кнопок.",
             "Держите оружие Grip. Подведите другую руку к опоре и зажмите Grip для двуручного прицеливания.",
             "Отпустите в пустом подходящем слоте для уборки. Занятый слот меняет оружие местами; перехватите Grip перед новым отпусканием.",
-            "Пояс принимает пистолеты, некоторые компактные ПП и Ranger. Обычный слот спины хранит одно оружие; модель может быть скрыта, но оружие доступно.",
-            "Отпускание последней руки вне слота запрашивает сброс. Преграда или несовместимый слот могут удержать оружие; снова схватите и отпустите.",
+            "Пояс принимает пистолеты, некоторые компактные ПП и Ranger. Каждое плечо хранит одно оружие; модель может быть скрыта, но оружие доступно.",
+            "Если отпустить последнюю руку вне слота, оружие вернётся в свободный слот. Оно упадёт, если слотов нет или параметр «Возвращать отпущенное оружие» отключён. Если оно осталось в руке, снова схватите и отпустите.",
             "Винтовку можно нести за цевьё, но для стрельбы нужно вернуть управляющий хват. Пистолет может передать управление оставшейся руке."
           ]
         },
@@ -1432,8 +1432,8 @@
             "初期設定は長押しです。ゲームプレイの武器操作設定で切り替えを選ぶと、ボタンを離しても銃や通常の支持グリップを保持します。もう一度 Grip を押すと手を離します。以下の「離す」は、この再押下に読み替えてください。「サポートハンドの保持」は初期設定でオンです。コントローラーを離しても支持は解除されません。同じ設定グループでオフにすると位置による解除に戻ります。装備と機構部品は引き続き長押しで操作します。",
             "Grip で銃を保持し、反対の手を支持位置へ伸ばして Grip を押すと両手で構えます。",
             "対応する空きスロットで離すと収納します。埋まっている対応スロットでは銃を交換します。交換した銃を再び離す前に握り直してください。",
-            "腰にはピストル、一部の小型 SMG、Ranger を収納できます。通常の背中スロットは銃 1 丁です。モデルが非表示でも取り出せます。",
-            "最後の手をスロット外で離すと落とそうとします。障害物や非対応スロットでは保持される場合があるため、握り直して再度離してください。",
+            "腰にはピストル、一部の小型 SMG、Ranger を収納できます。左右の肩に銃を 1 丁ずつ収納できます。モデルが非表示でも取り出せます。",
+            "最後の手をスロット外で離すと、銃は空きスロットに戻ります。空きがない場合や「離した武器を体に戻す」がオフの場合は落ちます。手に残ったときは握り直して再度離してください。",
             "ライフルは前部だけでも運べますが、射撃には操作グリップを握り直す必要があります。ピストルは残った手へ操作権を移せます。"
           ]
         },
@@ -1444,8 +1444,8 @@
             "기본값은 길게 누르기입니다. 게임플레이의 무기 상호작용 설정에서 전환을 선택하면 버튼을 놓아도 총이나 일반 보조 그립을 유지합니다. Grip을 다시 누르면 손을 떼며, 아래의 놓기 동작은 이 두 번째 누르기로 바뀝니다. 보조 손 잡기 유지는 기본적으로 켜져 있어 컨트롤러가 멀어져도 잡은 손을 떼지 않습니다. 같은 설정 그룹에서 끄면 위치에 따라 손을 떼는 기존 방식으로 돌아갑니다. 장비와 기계 부품은 계속 길게 눌러 조작합니다.",
             "Grip으로 총을 듭니다. 다른 손을 보조 위치에 대고 Grip을 눌러 양손으로 조준합니다.",
             "호환되는 빈 신체 슬롯에서 놓으면 보관합니다. 차 있으면 무기가 교환되며 교환된 총을 다시 놓기 전에 다시 잡아야 합니다.",
-            "허리에는 권총, 일부 소형 기관단총 및 Ranger를 보관합니다. 일반 등 슬롯은 총 한 정이며 모델이 숨겨져도 꺼낼 수 있습니다.",
-            "슬롯 밖에서 마지막 손을 놓으면 총을 떨어뜨립니다. 장애물이나 비호환 슬롯으로 총이 남으면 다시 잡고 놓아 재시도하세요.",
+            "허리에는 권총, 일부 소형 기관단총 및 Ranger를 보관합니다. 양쪽 어깨에 총을 한 정씩 보관하며 모델이 숨겨져도 꺼낼 수 있습니다.",
+            "슬롯 밖에서 마지막 손을 놓으면 총이 빈 슬롯으로 돌아갑니다. 빈 슬롯이 없거나 '놓은 무기를 몸에 되돌리기'가 꺼져 있으면 떨어집니다. 손에 남으면 다시 잡고 놓으세요.",
             "소총은 앞부분만 잡아 운반할 수 있지만 발사하려면 조작 그립을 다시 잡아야 합니다. 권총은 남은 손으로 조작을 넘길 수 있습니다."
           ]
         }
@@ -5485,7 +5485,7 @@
           "intro": "手动把新火箭弹装到筒口；左右手均可控制。",
           "steps": [
             "释放辅助握持，用空闲手在腰侧新按住 Trigger 取一枚火箭弹。",
-            "从筒口前方接近，让火箭弹尾部对准筒口，向后送入到位。倒着插或刚取出就重叠不会装填。",
+            "从筒口前方接近，让火箭弹尾部对准筒口，向后送入到位。倒着插或刚取出就重叠不会装填。火箭弹到达筒口前方时，松开 Trigger 也能装入。",
             "装好后先让射击 Trigger 回到松开状态，再重新扣动。无需再拉枪机。"
           ]
         },
@@ -5494,7 +5494,7 @@
           "intro": "Manually seat a new rocket at the tube mouth; either hand can control.",
           "steps": [
             "Release support and newly hold Trigger at the waist with the free hand to draw a rocket.",
-            "Approach from in front of the tube mouth, align the rocket tail and seat it backward into the tube. A reversed rocket or a newly drawn overlap will not load.",
+            "Approach from in front of the tube mouth, align the rocket tail and seat it backward into the tube. A reversed rocket or a newly drawn overlap will not load. You can also let go of Trigger once the rocket is just in front of the tube.",
             "Neutralise the firing Trigger after seating, then press again to fire. No charging-handle cycle is required."
           ]
         },
@@ -5503,7 +5503,7 @@
           "intro": "手動把新火箭彈裝到筒口；左右手均可控制。",
           "steps": [
             "釋放輔助握持，用空閑手在腰側新按住 Trigger 取一枚火箭彈。",
-            "從筒口前方接近，讓火箭彈尾部對準筒口，向后送入到位。倒著插或剛取出就重疊不會裝填。",
+            "從筒口前方接近，讓火箭彈尾部對準筒口，向后送入到位。倒著插或剛取出就重疊不會裝填。火箭彈到達筒口前方時，鬆開 Trigger 也能裝入。",
             "裝好后先讓射擊 Trigger 回到松開狀態，再重新扣動。無需再拉槍機。"
           ]
         },
@@ -5512,7 +5512,7 @@
           "intro": "Insérez une roquette manuellement à l’entrée du tube ; contrôle possible des deux mains.",
           "steps": [
             "Lâchez l’appui et pressez à nouveau Trigger à la taille avec la main libre pour prendre une roquette.",
-            "Approchez par l’avant, alignez la queue et insérez vers l’arrière dans le tube. Une roquette inversée ou apparue déjà superposée ne se charge pas.",
+            "Approchez par l’avant, alignez la queue et insérez vers l’arrière dans le tube. Une roquette inversée ou apparue déjà superposée ne se charge pas. Vous pouvez aussi relâcher Trigger quand la roquette est juste devant le tube.",
             "Relâchez la gâchette de tir après insertion, puis pressez de nouveau. Aucun levier à manœuvrer."
           ]
         },
@@ -5521,7 +5521,7 @@
           "intro": "Rakete manuell an der Rohrmündung einsetzen; beide Hände können steuern.",
           "steps": [
             "Stützgriff lösen und mit freier Hand Trigger an der Hüfte neu drücken, um eine Rakete zu nehmen.",
-            "Von vorne annähern, Raketenheck ausrichten und rückwärts ins Rohr setzen. Verkehrte Raketen oder frische Überlappung laden nicht.",
+            "Von vorne annähern, Raketenheck ausrichten und rückwärts ins Rohr setzen. Verkehrte Raketen oder frische Überlappung laden nicht. Du kannst Trigger auch loslassen, sobald die Rakete direkt vor dem Rohr ist.",
             "Schuss-Trigger nach Einsetzen lösen, dann neu drücken. Kein Spannhebelhub nötig."
           ]
         },
@@ -5530,7 +5530,7 @@
           "intro": "Inserta manualmente un cohete por la boca; cualquiera de las manos controla.",
           "steps": [
             "Suelta el apoyo y pulsa de nuevo Trigger en la cintura con la mano libre para un cohete.",
-            "Acércate desde delante, alinea la cola e insértala hacia atrás en el tubo. Invertida o recién extraída ya superpuesta no carga.",
+            "Acércate desde delante, alinea la cola e insértala hacia atrás en el tubo. Invertida o recién extraída ya superpuesta no carga. También puedes soltar Trigger cuando el cohete está justo delante del tubo.",
             "Neutraliza Trigger de disparo tras insertar y pulsa de nuevo. No hace falta accionar palanca."
           ]
         },
@@ -5539,7 +5539,7 @@
           "intro": "Вручную вставьте ракету в устье трубы; управлять может любая рука.",
           "steps": [
             "Отпустите поддержку и свободной рукой заново зажмите Trigger у пояса для ракеты.",
-            "Подведите спереди, совместите хвост и вставьте назад в трубу. Перевёрнутая ракета или только что появившееся перекрытие не заряжается.",
+            "Подведите спереди, совместите хвост и вставьте назад в трубу. Перевёрнутая ракета или только что появившееся перекрытие не заряжается. Можно также отпустить Trigger, когда ракета прямо перед трубой.",
             "После вставки отпустите стреляющий Trigger и нажмите снова. Взводить рукоятку не нужно."
           ]
         },
@@ -5548,7 +5548,7 @@
           "intro": "筒の口にロケットを手で装着します。左右どちらの手でも操作できます。",
           "steps": [
             "支持を離し、空いた手で腰の Trigger を新たに押してロケットを取ります。",
-            "筒の前から近づけ、尾部を合わせて後方へ挿入します。逆向きや、取り出した直後から重なっている状態では装填しません。",
+            "筒の前から近づけ、尾部を合わせて後方へ挿入します。逆向きや、取り出した直後から重なっている状態では装填しません。ロケットが筒のすぐ前にあれば、Trigger を離しても装填できます。",
             "装着後は射撃 Trigger を離してから再度押します。チャージングハンドル操作は不要です。"
           ]
         },
@@ -5557,7 +5557,7 @@
           "intro": "발사관 입구에 로켓을 직접 넣으며 어느 손이든 조작할 수 있습니다.",
           "steps": [
             "보조 잡기를 풀고 빈손을 허리에 대어 Trigger를 새로 눌러 로켓을 꺼냅니다.",
-            "입구 앞에서 접근해 로켓 꼬리를 맞추고 뒤쪽으로 넣습니다. 거꾸로 된 로켓이나 꺼내자마자 겹친 상태는 장전되지 않습니다.",
+            "입구 앞에서 접근해 로켓 꼬리를 맞추고 뒤쪽으로 넣습니다. 거꾸로 된 로켓이나 꺼내자마자 겹친 상태는 장전되지 않습니다. 로켓이 발사관 바로 앞에 있을 때 Trigger를 놓아도 장전됩니다.",
             "넣은 뒤 사격 Trigger를 중립으로 두고 다시 누릅니다. 장전 손잡이 조작은 필요 없습니다."
           ]
         }

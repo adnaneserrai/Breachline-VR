@@ -142,6 +142,8 @@
   "settings.weaponGripMode": "Waffengriffmodus",
   "settings.supportGripLock": "Stützhand festhalten",
   "settings.supportGripLockHint": "Die Stützhand bleibt an der Waffe, auch wenn sich der Controller entfernt. Im Haltemodus Grip loslassen, im Umschaltmodus erneut drücken. Ausschalten stellt das räumliche Lösen wieder her. Bedienelemente zum Nachladen bleiben unverändert.",
+  "settings.returnReleasedWeapon": "Losgelassene Waffe zurückstecken",
+  "settings.returnReleasedWeaponHint": "Eine Waffe, die du abseits des Körpers loslässt, kehrt auf einen freien Platz zurück, statt zu fallen: große auf den Rücken, kleine an die Hüfte. Ohne freien Platz fällt sie. Ausschalten, um Waffen fallen zu lassen.",
   "settings.weaponGripModeHint": "Halten: Grip loslassen, um den Griff zu lösen. Umschalten: zum Greifen oder Stützen drücken, zum Loslassen erneut drücken. Andere Ausrüstung und mechanische Teile erfordern weiterhin Halten.",
   "choice.hold": "Halten",
   "choice.toggle": "Umschalten",
