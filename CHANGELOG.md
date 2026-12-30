@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The launcher shows an **Update** button when a newer version is out. One click downloads it, installs it and restarts the launcher. It is optional, and your settings and saves are kept.
+
 ## 1.1.1
 
 - A weapon you let go of away from your body goes back to a free slot, on your back or at your waist, instead of falling. A setting under Gameplay > Weapon interaction brings the drop back.
