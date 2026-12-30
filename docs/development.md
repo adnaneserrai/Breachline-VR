@@ -99,6 +99,7 @@ These are registered standalone targets. Executable paths are relative to `build
 | Spatial panels / native HUD adaptation | `vr-spatial-panel-tests`, `vr-weapon-hud-lui-tests` | `spatial-panel/vr-spatial-panel-tests.exe`, `weapon-hud-lui/vr-weapon-hud-lui-tests.exe` |
 | Independent optic crop / composition / upload lifecycle | `vr-optic-render-tests` | `optic-render/vr-optic-render-tests.exe` |
 | Launcher settings | `vr-launcher-settings-tests` | `launcher-settings/vr-launcher-settings-tests.exe` |
+| Launcher update | `vr-launcher-update-tests` | `launcher-update/vr-launcher-update-tests.exe` |
 | Region capture | `vr-region-capture-tests` | `region-capture/vr-region-capture-tests.exe` |
 | Scene and view contracts | `vr-engine-stereo-probe-smoke`, `vr-engine-view-probe-smoke` | `probe-core/vr-engine-stereo-probe-smoke.exe`, `view-probe/vr-engine-view-probe-smoke.exe` |
 | Desktop spectator projection / ring metadata | `vr-desktop-mirror-tests` | `desktop-mirror/vr-desktop-mirror-tests.exe` |

@@ -98,7 +98,16 @@ Legacy MOTD, featured panels and Wordle are temporarily disabled at both native
 startup and Lua registration. Static project and contributor links remain active.
 The old implementation is retained for later restoration, but needs a VR-owned
 feed and fixes to cache validation/cancellation before its opt-in is restored.
-Install updates manually from this project's Releases page. The OpenXR loader is built by the client dependency target from the pinned SDK
+The launcher installs updates from this project's Releases page when the player
+asks for it. It offers a release, or a pre-release, only when all of this is true:
+
+- The tag is `v` and three numbers, such as `v1.2.0`, above the installed version.
+- The ZIP is named `Breachline-VR-1.2.0.zip`, with the same three numbers.
+- GitHub lists its SHA-256, which it does for every upload.
+
+The ZIP replaces files and never removes one, except that a deleted
+`quest-link-asw-off.txt` stays deleted. It does not run `setup.bat`: a release that
+needs new base files has to say so. The OpenXR loader is built by the client dependency target from the pinned SDK
 using tools/build_openxr_loader.py; the batch entry point delegates to that same helper.
 
 ## Tag and publish
