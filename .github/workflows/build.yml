@@ -206,6 +206,12 @@ jobs:
       - name: Run launcher settings tests
         run: build/bin/x64/Release/vr-tests/launcher-settings/vr-launcher-settings-tests.exe
 
+      - name: Build launcher update tests
+        run: msbuild build/vr-launcher-update-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
+
+      - name: Run launcher update tests
+        run: build/bin/x64/Release/vr-tests/launcher-update/vr-launcher-update-tests.exe
+
       - name: Build gesture help tests
         run: msbuild build/vr-help-hints-tests.vcxproj /m:2 /v:minimal /p:Configuration=Release /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CL_MPCount=2
 
