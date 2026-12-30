@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 - A weapon you let go of away from your body goes back to a free slot, on your back or at your waist, instead of falling. A setting under Gameplay > Weapon interaction brings the drop back.
 - Loading the rocket launcher and the grenade launcher under the barrel is easier: you can let go of Trigger just in front of the tube.
