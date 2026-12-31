@@ -49,7 +49,7 @@ https://github.com/user-attachments/assets/d251004f-ae3c-401e-8fb1-7fd57999d6b3
 4. Connect your headset and open its PC VR home.
 5. Run `breachline.exe`.
 
-To update from an older version, close the game, back up your saves and extract the new ZIP over the old files.
+To update, choose **Update** in the launcher when it appears. With 1.1.1 or older, close the game, back up your saves and extract the new ZIP over the old files.
 
 ## DLSS and FSR
 

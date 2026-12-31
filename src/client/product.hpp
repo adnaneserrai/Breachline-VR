@@ -14,6 +14,7 @@ namespace product
 #endif
 	inline constexpr auto repository_url = "https://github.com/adnaneserrai/Breachline-VR";
 	inline constexpr auto releases_url = "https://github.com/adnaneserrai/Breachline-VR/releases";
+	inline constexpr auto release_list_url = "https://api.github.com/repos/adnaneserrai/Breachline-VR/releases?per_page=10";
 	inline constexpr auto notices_url = "https://github.com/adnaneserrai/Breachline-VR/blob/main/NOTICE";
 	inline constexpr auto support_url = "https://ko-fi.com/breachline_vr";
 

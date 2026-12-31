@@ -175,6 +175,13 @@ return function()
 		links {"shell32"}
 		json.import()
 
+	test_executable("vr-launcher-update-tests", "launcher-update")
+		files {"./tests/vr/launcher_update_tests.cpp", "./src/client/launcher/update_package.hpp",
+			"./src/common/utils/compression.cpp"}
+		includedirs {"./src/client"}
+		minizip.import()
+		json.import()
+
 	test_executable("vr-camera-bob-tests", "camera-bob")
 		files {"./tests/vr/camera_bob_tests.cpp", "./src/client/component/vr/camera_bob_bridge.hpp"}
 		includedirs {"./tests/vr", "./src/client", "./src/common"}

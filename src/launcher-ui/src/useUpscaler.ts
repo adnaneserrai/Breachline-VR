@@ -22,7 +22,7 @@ export const upscalerVendors = { dlss: "NVIDIA", fsr: "AMD" };
 export const upscalerScale = 0.77;
 const postponedKey = "breachline.upscaler.postponed";
 
-export function progressPercent(status: UpscalerStatus) {
+export function progressPercent(status: { received: number; total: number }) {
   if (!status.total) return 0;
   return Math.min(100, Math.floor((status.received / status.total) * 100));
 }

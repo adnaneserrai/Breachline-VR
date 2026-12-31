@@ -15,8 +15,11 @@ Run `setup.bat` once to download the base mod data. `NOTICE` names its source.
    to its selected OpenXR runtime.
 
 Keep openxr_loader.dll, the application manifest, steamvr/, vr_input/ and h2-mod/ resources beside
-the executable. Install updates manually from
-[this project's releases](https://github.com/adnaneserrai/Breachline-VR/releases).
+the executable. When a newer version is out, the launcher shows an **Update** button.
+One click installs it and restarts the launcher. You can also extract a ZIP from
+[this project's releases](https://github.com/adnaneserrai/Breachline-VR/releases) over the old files.
+To look for a new version, the launcher reads the public list of releases on GitHub
+each time it starts. As with any web page, GitHub sees your IP address. Nothing else is sent.
 
 See the [project documentation](https://github.com/adnaneserrai/Breachline-VR/tree/main/docs)
 for controls, settings, supported behavior and remaining compatibility work.

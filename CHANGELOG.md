@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Deliberate holstering takes priority over automatic returns. Letting go to load a round requires Trigger to be up at the end of the update.
+- The launcher shows an **Update** button when a newer version is out. One click downloads it, installs it and restarts the launcher. It is optional, and your settings and saves are kept.
 
 ## 1.1.1
 

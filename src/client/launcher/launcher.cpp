@@ -4,6 +4,7 @@
 #include "services.hpp"
 #include "game_language.hpp"
 #include "upscaler_setup.hpp"
+#include "update_setup.hpp"
 #include "launch_process.hpp"
 #include "component/game_data.hpp"
 #include "component/vr/upscaler_files.hpp"
@@ -18,6 +19,7 @@ struct launcher::impl
 	launcher_bridge::services services_;
 	launcher_game_language::service languages_;
 	launcher_upscaler::service upscaler_;
+	launcher_update::service updater_;
 	std::string session_;
 	bool language_busy_{};
 	bool settings_loaded_{};
@@ -45,6 +47,15 @@ struct launcher::impl
 					probe_failed_ = true; probe_complete_ = true;
 					utils::io::write_file_atomic(*probe_path_, R"({"ok":false,"error":"Renderer startup timed out"})");
 					PostMessageW(window_, WM_CLOSE, 0, 0);
+				}
+				if (!launched_ && updater_.take_restart())
+				{
+					try
+					{
+						launcher_process::restart_launcher(); launched_ = true;
+						PostMessageW(window_, WM_CLOSE, 0, 0);
+					}
+					catch (const std::exception&) { updater_.fail("error.updateRestart"); }
 				}
 				for (auto response : services_.drain())
 				{
@@ -148,6 +159,14 @@ struct launcher::impl
 				result = request.method == "upscaler.status" ? upscaler_.status() :
 					request.method == "upscaler.install" ? upscaler_.install() : upscaler_.cancel();
 			}
+			else if (request.method == "update.status" || request.method == "update.install" || request.method == "update.cancel")
+			{
+				if (!params.empty()) throw std::runtime_error("Invalid update parameters.");
+				if (probe_path_) throw std::runtime_error("Updates are unavailable in renderer probe mode.");
+				if (request.method == "update.install" && (launched_ || pending_launch_ || !services_.idle())) throw std::runtime_error("launcher.busy");
+				result = request.method == "update.status" ? updater_.status() :
+					request.method == "update.install" ? updater_.install() : updater_.cancel();
+			}
 			else if (request.method == "links.open")
 			{
 				if (params.size() != 1 || !params.contains("id") || !params.at("id").is_string()) throw std::runtime_error("Invalid project link.");
@@ -172,7 +191,7 @@ struct launcher::impl
 				const auto unlock = params.at("campaignUnlock").get<bool>();
 				for (const auto& id : params.at("warnings"))
 					if (!id.is_string() || (id != "shaders" && id != "shadows")) throw std::runtime_error("Invalid startup acknowledgement.");
-				if (launched_ || !services_.idle() || !settings_loaded_) throw std::runtime_error("launcher.busy");
+				if (launched_ || updater_.busy() || !services_.idle() || !settings_loaded_) throw std::runtime_error("launcher.busy");
 				if (language_busy_) throw std::runtime_error("language.gameScanning");
 				// Keep the fresh launch gate on the ordered file worker. The UI
 				// thread only spawns after approval and cannot enqueue mutations
