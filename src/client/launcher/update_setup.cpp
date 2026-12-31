@@ -116,13 +116,13 @@ namespace launcher_update
 			// Never open a package that differs from the published one.
 			if (!package || package->size() != target.size ||
 				_stricmp(utils::cryptography::sha256::compute(*package, true).c_str(), target.sha256.c_str()) != 0)
-				return download_failed;
+				return cancelled.load() ? "cancelled" : download_failed;
 
 			file_map files;
 			try { files = unpack(*package); }
-			catch (const std::exception&) { return download_failed; }
+			catch (const std::exception&) { return cancelled.load() ? "cancelled" : download_failed; }
 
-			applying.store(true);
+			if (!begin_apply(cancelled, applying)) return "cancelled";
 			const exchange_lock lock;
 			if (!lock || another_client_is_running(client)) return still_running;
 			install(client.parent_path(), files);
