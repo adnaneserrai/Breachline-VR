@@ -1378,7 +1378,8 @@ namespace vr::openvr
 					{hmd_transform.m[1][0], hmd_transform.m[1][1], hmd_transform.m[1][2]},
 					{hmd_transform.m[2][0], hmd_transform.m[2][1], hmd_transform.m[2][2]},
 				}},
-			},frame_index,std::chrono::steady_clock::now());
+			},frame_index,std::chrono::steady_clock::now(),head_pose_bridge::reference_policy::allow_recenter,
+				hmd_active_ && hmd_pose.eTrackingResult == TrackingResult_Running_OK);
 
 			input_actions_.sample(system_->IsInputAvailable());
 			if(ui_only)
@@ -1691,7 +1692,7 @@ namespace vr::openvr
 			movie_mode_=false;
 			set_pause_dim(0);
 			set_theater(false);
-			menu_overlay_.shutdown();ui_head_valid_=false;
+			menu_overlay_.shutdown();ui_head_valid_=false;hmd_active_=true;
 			input_actions_.reset();
 			status_.controller_input_ready = false;
 			status_.application_registered = false;
@@ -1914,6 +1915,15 @@ namespace vr::openvr
 			while (system_->PollNextEvent(&event, sizeof(event)))
 			{
 				input_actions_.observe_event(event);
+				if (event.trackedDeviceIndex == k_unTrackedDeviceIndex_Hmd)
+				{
+					if (event.eventType == VREvent_TrackedDeviceUserInteractionStarted) hmd_active_ = true;
+					if (event.eventType == VREvent_TrackedDeviceUserInteractionEnded)
+					{
+						hmd_active_ = false;
+						head_pose_bridge::suspend_stance_tracking();
+					}
+				}
 				if (event.eventType == VREvent_Quit)
 				{
 					diagnostics::record_trace(diagnostics::trace_event::runtime_event,
@@ -2244,6 +2254,7 @@ namespace vr::openvr
 		menu_overlay::presenter menu_overlay_;
 		head_pose_bridge::tracking_pose ui_head_{};
 		bool ui_head_valid_{};
+		bool hmd_active_{true};
 		bool theater_active_{};
 		bool movie_mode_{};
 		float pause_dim_{},scene_fade_{};

@@ -847,7 +847,8 @@
             "明确向下推右摇杆：站立变蹲姿，再推一次变趴姿。明确向上推则反向逐级起身。",
             "每次操作后让摇杆上下方向回中；持续推住一段时间也会继续变换一档。",
             "蹲着或趴着时，按下右摇杆先起身。这一次持续按住不会紧接着跳；站稳后重新按下才请求跳跃。",
-            "低矮空间、梯子和部分剧情阶段会限制姿态变化。现实中弯腰不等于发出游戏蹲姿指令。"
+            "低矮空间、梯子和部分剧情阶段会限制姿态变化。",
+            "开启「现实下蹲」后，在现实中蹲下或站起也会改变游戏中的姿态。此设置默认关闭。"
           ]
         },
         "en": {
@@ -857,7 +858,8 @@
             "Push the right stick firmly down to crouch from standing, then again to go prone. Firm upward pushes step back toward standing.",
             "Return the vertical axis to centre between pushes. Holding a direction briefly can continue one more stance step.",
             "Clicking while crouched or prone requests standing. That held click does not then jump; click again once standing to request a jump.",
-            "Low ceilings, ladders and some scripted sequences restrict stance. Bending physically is separate from issuing an in-game crouch command."
+            "Low ceilings, ladders and some scripted sequences restrict stance.",
+            "Enable “Physical crouch” to crouch and stand in-game by moving your body. It is off by default."
           ]
         },
         "zh-TW": {
@@ -867,7 +869,8 @@
             "明確向下推右搖桿：站立變蹲姿，再推一次變趴姿。明確向上推則反向逐級起身。",
             "每次操作后讓搖桿上下方向回中；持續推住一段時間也會繼續變換一檔。",
             "蹲著或趴著時，按下右搖桿先起身。這一次持續按住不會緊接著跳；站穩后重新按下才請求跳躍。",
-            "低矮空間、梯子和部分劇情階段會限制姿態變化。現實中彎腰不等于發出游戲蹲姿指令。"
+            "低矮空間、梯子和部分劇情階段會限制姿態變化。",
+            "開啟「現實下蹲」後，在現實中蹲下或站起也會改變遊戲中的姿態。此設定預設關閉。"
           ]
         },
         "fr": {
@@ -877,7 +880,8 @@
             "Poussez franchement vers le bas pour vous accroupir, puis encore pour vous coucher. Vers le haut, remontez d’une posture à la fois.",
             "Recentrez entre deux poussées. Maintenir brièvement une direction peut franchir une étape supplémentaire.",
             "Un clic accroupi ou couché demande de se relever. Le maintenir ne fait pas ensuite sauter ; cliquez de nouveau une fois debout.",
-            "Plafonds bas, échelles et séquences peuvent limiter la posture. Se baisser physiquement ne remplace pas la commande d’accroupissement."
+            "Plafonds bas, échelles et séquences peuvent limiter la posture.",
+            "Activez « Accroupissement physique » pour vous accroupir et vous relever dans le jeu en bougeant votre corps. Le réglage est désactivé par défaut."
           ]
         },
         "de": {
@@ -887,7 +891,8 @@
             "Kräftig nach unten drücken: aus dem Stand ducken, nochmals hinlegen. Nach oben schrittweise aufrichten.",
             "Zwischen Bewegungen zentrieren. Kurzes Halten kann einen weiteren Haltungsschritt auslösen.",
             "Im Ducken oder Liegen richtet ein Klick auf. Gehaltenes Einklicken springt danach nicht; im Stand erneut klicken.",
-            "Niedrige Decken, Leitern und Skriptsequenzen können die Haltung begrenzen. Körperliches Bücken ist unabhängig vom Hockbefehl."
+            "Niedrige Decken, Leitern und Skriptsequenzen können die Haltung begrenzen.",
+            "Aktiviere „Körperliches Ducken“, um dich im Spiel durch deine Bewegung zu ducken und aufzurichten. Die Einstellung ist standardmäßig aus."
           ]
         },
         "es": {
@@ -897,7 +902,8 @@
             "Empuja con firmeza abajo para agacharte y de nuevo para tumbarte. Arriba vuelve por pasos a estar de pie.",
             "Devuelve el eje al centro entre movimientos. Mantener una dirección brevemente puede cambiar un paso más.",
             "Pulsar agachado o tumbado pide levantarse. Mantener la pulsación no salta después; vuelve a pulsar ya de pie.",
-            "Techos bajos, escaleras y secuencias pueden limitar la postura. Agacharte físicamente es distinto de dar la orden de agacharse."
+            "Techos bajos, escaleras y secuencias pueden limitar la postura.",
+            "Activa «Agacharse físicamente» para agacharte y levantarte en el juego moviendo el cuerpo. Está desactivado por defecto."
           ]
         },
         "ru": {
@@ -907,7 +913,8 @@
             "Уверенно отклоните вниз, чтобы присесть, затем ещё раз — лечь. Отклонения вверх поэтапно возвращают в стойку.",
             "Между отклонениями возвращайте стик в центр. Короткое удержание может переключить ещё на одну стойку.",
             "Нажатие сидя или лёжа поднимает. Удержание не превращается в прыжок; стоя нажмите снова.",
-            "Низкие потолки, лестницы и сцены могут ограничивать стойку. Физический наклон отличается от игровой команды присесть."
+            "Низкие потолки, лестницы и сцены могут ограничивать стойку.",
+            "Включите «Физическое приседание», чтобы приседать и вставать в игре движением тела. Эта настройка по умолчанию выключена."
           ]
         },
         "ja": {
@@ -917,7 +924,8 @@
             "下に大きく倒すと立ち姿勢からしゃがみ、もう一度で伏せます。上に倒すと段階的に立ち姿勢へ戻ります。",
             "倒す操作の間は中央へ戻します。同じ方向にしばらく倒すと、さらに一段階姿勢が変わる場合があります。",
             "しゃがみ・伏せ中の押し込みは立ち上がりです。押し続けてもその後ジャンプしません。立ってから改めて押してください。",
-            "低い天井、はしご、一部イベントでは姿勢が制限されます。実際に身体を曲げることとゲーム内のしゃがみ指示は別です。"
+            "低い天井、はしご、一部イベントでは姿勢が制限されます。",
+            "「実際にしゃがむ」を有効にすると、体の動きに合わせてゲーム内でもしゃがんだり立ち上がったりできます。初期状態ではオフです。"
           ]
         },
         "ko": {
@@ -927,7 +935,8 @@
             "아래로 확실히 기울이면 앉고 다시 기울이면 엎드립니다. 위로 기울이면 한 단계씩 일어섭니다.",
             "동작 사이에 스틱을 중앙으로 돌리세요. 잠시 방향을 유지하면 자세가 한 단계 더 바뀔 수 있습니다.",
             "앉거나 엎드린 상태에서 누르면 일어섭니다. 계속 눌러도 점프로 이어지지 않으므로 선 뒤 다시 누르세요.",
-            "낮은 천장, 사다리 및 일부 연출은 자세를 제한합니다. 몸을 실제로 숙이는 것은 게임의 앉기 명령과 별개입니다."
+            "낮은 천장, 사다리 및 일부 연출은 자세를 제한합니다.",
+            "‘실제 동작으로 앉기’를 켜면 몸을 낮추거나 일어서는 동작으로 게임 속 자세가 바뀝니다. 기본적으로 꺼져 있습니다."
           ]
         }
       },

@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <chrono>
+#include <optional>
 #include "body_pose.hpp"
 #include "pose_filter.hpp"
 
@@ -101,6 +102,17 @@ namespace vr::head_pose_bridge
 	// Available during native camera ownership too. Raw controller positions can
 	// be interpreted without depending on rendered hands or a gameplay camera.
 	[[nodiscard]] bool get_tracking_reference(tracking_reference& output) noexcept;
+	struct stance_sample
+	{
+		float height_meters{};
+		std::uint64_t reference{};
+		std::uint64_t generation{};
+		std::chrono::steady_clock::time_point sampled_at{};
+	};
+	[[nodiscard]] bool get_stance_sample(stance_sample& output) noexcept;
+	void set_stance_height(std::uint64_t generation, std::optional<float> height,
+		std::chrono::steady_clock::time_point now) noexcept;
+	void suspend_stance_tracking() noexcept;
 	inline bool tracking_position(const tracking_reference& frame,const vector3& meters,vector3& output) noexcept
 	{
 		if(!frame.generation || !pose_filter::valid({frame.origin.position_meters,frame.origin.orientation}))return false;
@@ -127,10 +139,10 @@ namespace vr::head_pose_bridge
 	};
 	void publish_tracking_pose(const tracking_pose& pose, std::uint64_t sample_id = 0,
 		std::chrono::steady_clock::time_point sampled_at = {},
-		reference_policy reference = reference_policy::allow_recenter) noexcept;
+		reference_policy reference = reference_policy::allow_recenter, bool stance_tracked = false) noexcept;
 	void stage_tracking_pose(const tracking_pose& pose, std::uint64_t sample_id,
 		std::chrono::steady_clock::time_point sampled_at = {},
-		reference_policy reference = reference_policy::allow_recenter) noexcept;
+		reference_policy reference = reference_policy::allow_recenter, bool stance_tracked = false) noexcept;
 	void promote_staged_pose(std::uint64_t sample_id = 0) noexcept;
 	void clear_staged_pose() noexcept;
 	void request_recenter(bool reset_view=false) noexcept;
@@ -153,7 +165,7 @@ namespace vr::head_pose_bridge
 	[[nodiscard]] bool apply_camera(float* origin, float (*axis)[3], int command_time = 0,
 		const float* native_angles = nullptr, const game_view::camera_request& request = {},
 		const game_view::scripted_rotation_reference* rotation_reference = nullptr,
-		body_pose::mode equipment_mode = body_pose::mode::inferred) noexcept;
+		body_pose::mode equipment_mode = body_pose::mode::inferred, float native_crouch_drop = 0.f) noexcept;
 	[[nodiscard]] bool camera_was_applied() noexcept;
 	[[nodiscard]] bool consume_roomscale_follow(bool stick_active, float& forward_move, float& right_move) noexcept;
 	[[nodiscard]] bool is_enabled() noexcept;
