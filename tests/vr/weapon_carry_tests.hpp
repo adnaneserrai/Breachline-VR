@@ -311,6 +311,32 @@ namespace weapon_carry_tests
 			check(full.release(first,2,location::right_back,true,no_drop).action==outcome::stowed &&
 				full.return_slot(extra)==location::absent,"no free slot leaves the ordinary drop");
 		}
+		for (int holster_hand = 0; holster_hand < 2; ++holster_hand)
+		{
+			inventory carried;
+			const std::array guns{items[2], items[3]};
+			check(carried.reconcile(guns), "simultaneous release fixture has two rifles");
+			const auto left = carried.draw(location::left_back, hand::left);
+			const auto right = carried.draw(location::right_back, hand::right);
+			check(left.action == outcome::drawn && right.action == outcome::drawn, "both rifles are held");
+			const std::array ids{left.subject, right.subject};
+			const int air_hand = 1 - holster_hand;
+			const auto target = location::right_back;
+			check(carried.return_slot(ids[air_hand]) == target, "automatic return initially prefers the requested slot");
+			const auto order = release_order(holster_hand == 1 ? carried.return_slot(ids[0]) : location::absent,
+			                                 holster_hand == 1 ? target : location::absent);
+			for (const int h : order)
+			{
+				const auto slot = h == holster_hand ? target : carried.return_slot(ids[h]);
+				check(carried.release(ids[h], 3, slot, true, no_drop).action == outcome::stowed,
+				      "simultaneous releases stow without a swap");
+			}
+			const auto* placed = carried.in_slot(target);
+			const auto* returned = carried.in_slot(location::left_back);
+			check(placed && placed->id == ids[holster_hand] && returned && returned->id == ids[air_hand] &&
+			      !carried.in_hand(hand::left) && !carried.in_hand(hand::right) && carried.invariant(),
+			      "deliberate stow keeps its slot and the other rifle returns to the free shoulder");
+		}
 		inventory pistol;const std::array<owned_weapon,1> p{{items[0]}};pistol.reconcile(p);pistol.equip_definition(1,hand::right);
 		id=pistol.find_definition(1)->id;check(pistol.support(id,hand::left),"support hand attached");
 		const auto old=pistol.find(id)->owner;
