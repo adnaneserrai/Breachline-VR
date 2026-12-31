@@ -8,6 +8,7 @@
 #include "engine_stereo_owner_pass.hpp"
 #include "engine_scene_resolution.hpp"
 #include "diagnostics.hpp"
+#include "gpu_load.hpp"
 #include "head_pose_bridge.hpp"
 #include "native_render_session.hpp"
 #include "steamvr_runtime.hpp"
@@ -2027,6 +2028,7 @@ namespace vr::openvr
 					return false;
 				}
 			}
+			gpu_load::mark(direct_graphics_.context.Get(), gpu_load::point::submit_begin);
 			for (std::size_t index{}; index < prepared_native_pair_.size(); ++index)
 			{
 				results[index] = submit_eye(index);
@@ -2036,6 +2038,8 @@ namespace vr::openvr
 			const auto accepted_eye_mask =
 				(results[0] == VRCompositorError_None ? 0x1u : 0u) |
 				(results[1] == VRCompositorError_None ? 0x2u : 0u);
+			if (accepted_eye_mask == 0x3u)
+				gpu_load::mark(direct_graphics_.context.Get(), gpu_load::point::submit_end);
 			if (probing)
 			{
 				auto& candidate = status_.submit_format_probe.candidates[format_probe_index_];
