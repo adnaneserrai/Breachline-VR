@@ -37,6 +37,14 @@
     ]
   },
   {
+    "name": "vr_physicalCrouch",
+    "category": "basics",
+    "group": "settings.movement",
+    "label": "settings.physicalCrouch",
+    "type": "toggle",
+    "description": "settings.physicalCrouchHint"
+  },
+  {
     "name": "vr_handedness",
     "category": "basics",
     "group": "settings.handedness",

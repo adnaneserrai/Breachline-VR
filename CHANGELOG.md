@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added optional physical crouching and standing, off by default. It has not been tried in a headset.
+
 ## 1.1.1
 
 - A weapon you let go of away from your body goes back to a free slot, on your back or at your waist, instead of falling. A setting under Gameplay > Weapon interaction brings the drop back.

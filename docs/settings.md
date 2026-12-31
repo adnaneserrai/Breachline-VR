@@ -22,6 +22,12 @@ texts. Run the tool again after changing a setting.
 | Turn speed | Number |  | `vr_turnSpeed` |
 | Snap angle | Number |  | `vr_snapAngle` |
 
+### Movement
+
+| Setting | Type | What it does | Variable |
+| --- | --- | --- | --- |
+| Physical crouch | On or off | Crouch and stand in-game by lowering and raising your body. Off by default. | `vr_physicalCrouch` |
+
 ### Handedness
 
 | Setting | Type | What it does | Variable |
