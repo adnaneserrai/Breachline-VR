@@ -4,8 +4,8 @@ Status: native metadata and offline poses reviewed; CPU regressions pass;
 native gameplay and HMD acceptance pending.
 
 The special knives use the ordinary physical inventory lifecycle outside
-script-owned sequences: either hand can hold them, waist/back storage remains
-available, and release into clear space uses native drop/pickup transactions.
+script-owned sequences. Either hand can hold them, and waist/back storage
+remains available under the [standard carry and drop rules](vr-weapon-carry.md).
 They are independent of the automatically returning chest knife.
 
 | Native identity | Reviewed receiver |
