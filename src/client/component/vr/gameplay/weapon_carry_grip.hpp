@@ -18,6 +18,12 @@ namespace vr::gameplay::weapons::carry
 					result[h] = item->id;
 		return result;
 	}
+	inline std::array<int, 2> release_order(location left_return, location right_holster) noexcept
+	{
+		if (left_return != location::absent && right_holster != location::absent)
+			return {1, 0};
+		return {0, 1};
+	}
 	// Same-frame acquisition uses authored local contacts and current tracking,
 	// never a render worker's previous squeeze decision.
 	inline bool support_contact(const profile& p,

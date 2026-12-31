@@ -217,9 +217,11 @@ namespace launcher_tests
 			check(!launcher::seated(hold,{.12f,0,0},-1) && !hold.approached,"backwards rocket cannot arm insertion");
 			check(!launcher::seated(hold,{.12f,.2f,0},1) && !hold.approached,"approach must pass through the real radial envelope");
 			check(!launcher::seated(hold,{.12f,0,0},1) && hold.approached && launcher::seated(hold,{.02f,0,0},.8f),"front approach followed by seating accepts broad natural alignment");
-			check(launcher::released_into_tube(hold,{.10f,0,0},.8f) && launcher::released_into_tube(hold,{-.08f,0,0},1),"letting go at the tube after a front approach loads");
-			check(!launcher::released_into_tube(hold,{.20f,0,0},1) && !launcher::released_into_tube(hold,{.05f,.2f,0},1) && !launcher::released_into_tube(hold,{.05f,0,0},-1),"letting go away from the tube or backwards does not load");
-			check(!launcher::released_into_tube({actor,false},{.05f,0,0},1),"a rocket that never approached cannot load on release");
+			check(launcher::released_into_tube(hold,{.10f,0,0},.8f,true,false) && launcher::released_into_tube(hold,{-.08f,0,0},1,true,false),"letting go at the tube after a front approach loads");
+			check(!launcher::released_into_tube(hold,{.20f,0,0},1,true,false) && !launcher::released_into_tube(hold,{.05f,.2f,0},1,true,false) && !launcher::released_into_tube(hold,{.05f,0,0},-1,true,false),"letting go away from the tube or backwards does not load");
+			check(!launcher::released_into_tube({actor,false},{.05f,0,0},1,true,false),"a rocket that never approached cannot load on release");
+			check(!launcher::released_into_tube(hold,{.02f,0,0},.8f,true,true),"releasing and pressing Trigger again in one sample cannot load a rocket");
+			check(!launcher::released_into_tube(hold,{.10f,0,0},.8f,false,false),"Trigger up without a release edge cannot load a rocket");
 			writable=false;check(!launcher::settle(hold,ammo,true,commit) && hold.actor==actor && ammo.loaded==0,"rejected seating keeps rocket escrow");
 			writable=true;check(launcher::settle(hold,ammo,true,commit) && ammo.loaded==1 && ammo.reserve==2 && hold.actor==hand::none,"seating transfers escrow without a second debit");
 			check(!launcher::draw(rpg::feed,hold,actor,ammo,commit),"loaded RPG rejects a second rocket");

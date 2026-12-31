@@ -912,7 +912,37 @@ namespace vr::gameplay::weapons::carry
 				if (const auto* v = owned.in_hand(static_cast<hand>(h));
 				    v && ((event.released & (1u << h)) || (v->policy.abdominal && (neutral & (1u << h)))))
 					release_ids[h] = v->id;
-			for (int h = 0; h < 2; ++h)
+			const auto release_target = [&](const instance& v, hand last)
+			{
+				constexpr unsigned all_holster_bits = 0xFu;
+				constexpr unsigned back_slot_bits = (1u << 2) | (1u << 3);
+				const unsigned eligible_slots = v.policy.waist ? all_holster_bits : back_slot_bits;
+				return (valid_hands & (1u << static_cast<unsigned>(last)))
+				           ? resolve_holster(hands[static_cast<int>(last)].position,
+				                             wrists[static_cast<int>(last)].position,
+				                             eligible_slots)
+				           : location::absent;
+			};
+			const auto auto_return_enabled = [&](identity id)
+			{
+				const bool returns = return_released ? return_released->current.enabled
+				                                     : settings::return_released_weapon.default_value;
+				return returns && !cheats::green_beret() && !launcher::current(id).spent;
+			};
+			std::array order{0, 1};
+			if (release_ids[0] && release_ids[1] && release_ids[0] != release_ids[1])
+			{
+				const auto* left = owned.in_hand(hand::left);
+				const auto* right = owned.in_hand(hand::right);
+				const auto script = sequences::for_player(native.player);
+				if (!left->policy.abdominal && !right->policy.abdominal && !script.block_carry && !script.retain_weapon &&
+				    release_target(*left, hand::left) == location::absent && auto_return_enabled(left->id))
+				{
+					// Check for a return now, then choose its slot after the holster release.
+					order = release_order(owned.return_slot(left->id), release_target(*right, hand::right));
+				}
+			}
+			for (const int h : order)
 			{
 				const auto id = release_ids[h];
 				if (!id || (h && release_ids[0] == id))
@@ -935,14 +965,7 @@ namespace vr::gameplay::weapons::carry
 					    detail};
 				};
 				const auto last = valid_hand(v->owner.rear) ? v->owner.rear : v->owner.support;
-				constexpr unsigned all_holster_bits = 0xFu;
-				constexpr unsigned back_slot_bits = (1u << 2) | (1u << 3);
-				const unsigned eligible_slots = v->policy.waist ? all_holster_bits : back_slot_bits;
-				auto target = (valid_hands & (1u << static_cast<unsigned>(last)))
-				                        ? resolve_holster(hands[static_cast<int>(last)].position,
-				                                          wrists[static_cast<int>(last)].position,
-				                                          eligible_slots)
-				                        : location::absent;
+				auto target = release_target(*v, last);
 				const bool stowing_from_rear = target != location::absent && valid_hand(v->owner.rear) &&
 				                               (event.released & (1u << static_cast<unsigned>(v->owner.rear)));
 				const unsigned effective_released = stowing_from_rear && valid_hand(v->owner.support)
@@ -977,10 +1000,8 @@ namespace vr::gameplay::weapons::carry
 				}
 				// A gun let go in mid-air returns to a free body slot. Spent disposable
 				// launchers still fall, and Green Beret keeps its ban on storage.
-				const bool returns = return_released ? return_released->current.enabled
-				                                     : settings::return_released_weapon.default_value;
-				if (returns && target == location::absent && released_hand(v->owner.rear) &&
-				    released_hand(v->owner.support) && !cheats::green_beret() && !launcher::current(id).spent)
+				if (target == location::absent && released_hand(v->owner.rear) &&
+				    released_hand(v->owner.support) && auto_return_enabled(id))
 					target = owned.return_slot(id);
 				// Interrupt a manipulation while this native instance is still owned;
 				// waiting for the asynchronous native selection would permit another

@@ -334,17 +334,16 @@ namespace vr::gameplay::weapons::underbarrel
 			runtime.sequence = contact.input.sequence;
 			auto pinch = contact.input.trigger[off];
 			const auto& squeeze = contact.input.squeeze[off];
+			const auto trigger_edges = hand_interaction::input(hand(off), hand_interaction::button::trigger);
 			const bool toggle = toggle_grip_enabled();
 			const bool support_locked = support_lock_enabled();
-			if (hand_interaction::input(hand(off), hand_interaction::button::trigger).release)
+			if (trigger_edges.release)
 				pinch.down = false;
 			if (hand_interaction::input(hand(off), runtime.view.maintained).release &&
 			    !(toggle && runtime.view.maintained == hand_interaction::button::grip))
 				runtime.view.grip = lease::none;
-			const bool trigger_pressed =
-			               hand_interaction::input(hand(off), hand_interaction::button::trigger).press,
-			           grip_pressed =
-			               hand_interaction::input(hand(off), hand_interaction::button::grip).press;
+			const bool trigger_pressed = trigger_edges.press;
+			const bool grip_pressed = hand_interaction::input(hand(off), hand_interaction::button::grip).press;
 			bool toggle_released{};
 			if (toggle && runtime.view.grip != lease::none && runtime.view.maintained == hand_interaction::button::grip &&
 			    grip_pressed)
@@ -532,8 +531,11 @@ namespace vr::gameplay::weapons::underbarrel
 				{
 					const bool finished =
 					    input.trigger[off].active &&
-					    hand_interaction::input(hand(off), hand_interaction::button::trigger).release &&
-					    released_into_breech(runtime.insertion_armed, contact.load_distance, contact.load_alignment);
+					    released_into_breech(runtime.insertion_armed,
+					                         contact.load_distance,
+					                         contact.load_alignment,
+					                         trigger_edges.release,
+					                         input.trigger[off].down);
 					if (!finished || !apply(runtime, operation::insert, &contact))
 						(void)apply(runtime, operation::discard, &contact);
 					runtime.insertion_armed = false;

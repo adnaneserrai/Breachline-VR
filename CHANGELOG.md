@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Deliberate holstering takes priority over automatic returns. Letting go to load a round requires Trigger to be up at the end of the update.
+
 ## 1.1.1
 
 - A weapon you let go of away from your body goes back to a free slot, on your back or at your waist, instead of falling. A setting under Gameplay > Weapon interaction brings the drop back.
