@@ -7,6 +7,7 @@
 #include "remote_view.hpp"
 #include "continuous_view_angles.hpp"
 #include "stabilization.hpp"
+#include "gameplay/physical_crouch.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -33,12 +34,17 @@ namespace vr::head_pose_bridge
 			std::uint64_t sample_id{};
 			std::chrono::steady_clock::time_point sampled_at{};
 			reference_policy reference{reference_policy::allow_recenter};
+			bool stance_tracked{};
 		} staged{};
 		game_view::remote_view remote_view_state;
 		bool target_matched{};
 		bool enabled{};
 		std::atomic_bool enabled_atomic{false};
 		bool pose_available{};
+		bool stance_tracked{};
+		std::uint64_t stance_generation{};
+		std::optional<float> stance_height;
+		std::chrono::steady_clock::time_point stance_height_at{};
 		bool recenter_pending{true};
 		bool camera_applied{};
 		float world_scale{default_world_scale};
@@ -305,6 +311,8 @@ namespace vr::head_pose_bridge
 			body_estimator.reset();
 			camera_frame_available = false;
 			pose_available = false;
+			stance_tracked = false;
+			stance_height.reset();
 			camera_applied = false;
 			local_position_units = {};
 			has_last_ordinary_origin = false;
@@ -361,7 +369,8 @@ namespace vr::head_pose_bridge
 	namespace
 	{
 		void publish_tracking_pose_locked(const tracking_pose& pose, const std::uint64_t sample_id,
-			const std::chrono::steady_clock::time_point sampled_at, const reference_policy reference) noexcept
+			const std::chrono::steady_clock::time_point sampled_at, const reference_policy reference,
+			const bool tracked_for_stance) noexcept
 		{
 			const bool valid = finite_vector(pose.position_meters) && valid_rotation(pose.orientation);
 			if (!valid)
@@ -441,23 +450,28 @@ namespace vr::head_pose_bridge
 				max_local_roll_degrees);
 			pose_available = true;
 			pose_sampled_at = now;
+			if (tracked_for_stance && !stance_tracked) ++stance_generation;
+			stance_tracked = tracked_for_stance;
+			if (!stance_tracked) stance_height.reset();
 			camera_applied = false;
 		}
 	}
 
 	void publish_tracking_pose(const tracking_pose& pose, const std::uint64_t sample_id,
-		const std::chrono::steady_clock::time_point sampled_at, const reference_policy reference) noexcept
+		const std::chrono::steady_clock::time_point sampled_at, const reference_policy reference,
+		const bool tracked_for_stance) noexcept
 	{
 		const std::lock_guard lock(state_mutex);
 		staged = {};
-		publish_tracking_pose_locked(pose, sample_id, sampled_at, reference);
+		publish_tracking_pose_locked(pose, sample_id, sampled_at, reference, tracked_for_stance);
 	}
 
 	void stage_tracking_pose(const tracking_pose& pose, const std::uint64_t sample_id,
-		const std::chrono::steady_clock::time_point sampled_at, const reference_policy reference) noexcept
+		const std::chrono::steady_clock::time_point sampled_at, const reference_policy reference,
+		const bool tracked_for_stance) noexcept
 	{
 		const std::lock_guard lock(state_mutex);
-		staged = {true, pose, sample_id, sampled_at, reference};
+		staged = {true, pose, sample_id, sampled_at, reference, tracked_for_stance};
 	}
 
 	void promote_staged_pose(const std::uint64_t sample_id) noexcept
@@ -469,7 +483,7 @@ namespace vr::head_pose_bridge
 		}
 		const auto local = staged;
 		staged = {};
-		publish_tracking_pose_locked(local.pose, local.sample_id, local.sampled_at, local.reference);
+		publish_tracking_pose_locked(local.pose, local.sample_id, local.sampled_at, local.reference, local.stance_tracked);
 	}
 
 	void clear_staged_pose() noexcept
@@ -502,6 +516,8 @@ namespace vr::head_pose_bridge
 		enabled = false;
 		enabled_atomic.store(false, std::memory_order_release);
 		pose_available = false;
+		stance_tracked = false;
+		stance_height.reset();
 		recenter_pending = true;
 		camera_applied = false;
 		world_scale = default_world_scale;
@@ -629,7 +645,7 @@ namespace vr::head_pose_bridge
 	bool apply_camera(float* const origin, float (*const axis)[3], const int command_time,
 		const float* const native_angles,const game_view::camera_request& request,
 		const game_view::scripted_rotation_reference* rotation_reference,
-		const body_pose::mode equipment_mode) noexcept
+		const body_pose::mode equipment_mode, const float native_crouch_drop) noexcept
 	{
 		if (origin == nullptr || axis == nullptr)
 		{
@@ -757,7 +773,19 @@ namespace vr::head_pose_bridge
 			};
 		}
 		auto head_offset=composed.head_offset;for(auto& x:head_offset)x*=world_scale;
-		vector3 composed_origin=original_origin;
+		auto camera_base = original_origin;
+		if (ordinary && stance_height && native_crouch_drop > 0.f)
+		{
+			const auto now = std::chrono::steady_clock::now();
+			if (now >= pose_sampled_at && now - pose_sampled_at <= std::chrono::milliseconds(150) &&
+				now >= stance_height_at && now - stance_height_at <= std::chrono::milliseconds(150))
+			{
+				// The larger of the two drops remains in the shared tracking base.
+				camera_base[2] += controller_input::overlapping_crouch_drop(
+					*stance_height * world_scale - local_position_units[2], native_crouch_drop);
+			}
+		}
+		vector3 composed_origin=camera_base;
 		for (unsigned i=0;i<3;++i) composed_origin[i]+=turn_offset_meters[i]*world_scale;
 		for(unsigned world_axis=0;world_axis<3;++world_axis)for(unsigned i=0;i<3;++i)
 			composed_origin[world_axis]+=head_offset[i]*base_yaw_axis[i][world_axis];
@@ -798,7 +826,7 @@ namespace vr::head_pose_bridge
 		if(!composed.spatial){camera_frame_available=false;++camera_applications;return true;}
 		// Translate the tracking frame as a whole: hands retain 1:1 motion relative
 		// to the head instead of drifting away from a scaled cinematic camera.
-		auto tracking_origin=original_origin;
+		auto tracking_origin=camera_base;
 		for (unsigned i=0;i<3;++i) tracking_origin[i]+=turn_offset_meters[i]*world_scale;
 		for(unsigned coordinate=0;coordinate<3;++coordinate)for(unsigned i=0;i<3;++i)
 			tracking_origin[coordinate]+=(head_offset[i]-local_position_units[i])*base_yaw_axis[i][coordinate];
@@ -891,6 +919,34 @@ namespace vr::head_pose_bridge
 		output={reference_pose,local_orientation,recenter_count};
 		for(unsigned i=0;i<3;++i)output.head_position_meters[i]=local_position_units[i]/world_scale;
 		return true;
+	}
+
+	bool get_stance_sample(stance_sample& output) noexcept
+	{
+		const std::lock_guard lock(state_mutex);
+		const auto now = std::chrono::steady_clock::now();
+		if (!stance_tracked || recenter_pending ||
+			now < pose_sampled_at || now - pose_sampled_at > std::chrono::milliseconds(150)) return false;
+		output = {local_position_units[2] / world_scale, recenter_count, stance_generation, pose_sampled_at};
+		return true;
+	}
+
+	void set_stance_height(const std::uint64_t generation, const std::optional<float> height,
+		const std::chrono::steady_clock::time_point now) noexcept
+	{
+		const std::lock_guard lock(state_mutex);
+		if (!height || (stance_tracked && generation == stance_generation))
+		{
+			stance_height = height;
+			stance_height_at = now;
+		}
+	}
+
+	void suspend_stance_tracking() noexcept
+	{
+		const std::lock_guard lock(state_mutex);
+		stance_tracked = staged.stance_tracked = false;
+		stance_height.reset();
 	}
 
 	bool tracking_to_world(const spatial_frame& frame, const tracking_pose& pose, world_pose& output) noexcept

@@ -181,6 +181,7 @@ namespace vr::openxr
 			std::array<XrView, 2> views{};
 			head_pose_bridge::tracking_pose head;
 			head_pose_bridge::reference_policy head_policy{head_pose_bridge::reference_policy::retain_reference};
+			bool stance_tracked{};
 			std::chrono::steady_clock::time_point head_sampled_at{};
 			std::chrono::steady_clock::time_point started_at{};
 		} prediction_;
@@ -1375,6 +1376,11 @@ namespace vr::openxr
 				const auto& changed = reinterpret_cast<const XrEventDataSessionStateChanged&>(event);
 				if (changed.session != session_)
 					continue;
+				if (session_state_ == XR_SESSION_STATE_FOCUSED && changed.state != XR_SESSION_STATE_FOCUSED)
+				{
+					prediction_.stance_tracked = queued_.stance_tracked = false;
+					head_pose_bridge::suspend_stance_tracking();
+				}
 				session_state_ = changed.state;
 				status_.session_state = static_cast<std::int32_t>(session_state_);
 				status_.session_state_name = session_state_name(changed.state);
@@ -1786,11 +1792,12 @@ namespace vr::openxr
 				    pose_filter::rotation(pose_filter::slerp(eye_rotations[0], eye_rotations[1], .5f))};
 			}
 			prediction_.head_policy = head_reference_policy(session_state_, state.viewStateFlags, head.locationFlags);
+			prediction_.stance_tracked = prediction_.head_policy == head_pose_bridge::reference_policy::allow_recenter;
 			prediction_.head_sampled_at = std::chrono::steady_clock::now();
 			if (!queued)
 			{
 				head_pose_bridge::publish_tracking_pose(
-				    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy);
+				    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy, prediction_.stance_tracked);
 			}
 			std::string operation;
 			XrResult input_result{};
@@ -1870,10 +1877,10 @@ namespace vr::openxr
 				{
 					if (engine_stereo_bridge::current_published_frame_id() == pair)
 						head_pose_bridge::publish_tracking_pose(
-						    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy);
+						    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy, prediction_.stance_tracked);
 					else
 						head_pose_bridge::stage_tracking_pose(
-						    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy);
+						    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy, prediction_.stance_tracked);
 				}
 				// Bootstrap observations need poses but cannot retain an XR frame for
 				// a source whose game-device content proof is not ready yet.
@@ -1888,7 +1895,7 @@ namespace vr::openxr
 				engine_stereo_bridge::invalidate_views();
 				if (queued)
 					head_pose_bridge::publish_tracking_pose(
-					    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy);
+					    prediction_.head, pair, prediction_.head_sampled_at, prediction_.head_policy, prediction_.stance_tracked);
 			}
 			prediction_.views_valid = true;
 			status_.frame_context_id = pair;

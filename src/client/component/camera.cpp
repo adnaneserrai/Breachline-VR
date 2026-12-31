@@ -205,10 +205,13 @@ namespace camera
 			}
 			if(ps && !mounted.request.epoch && !sniper.epoch)
 				vr::gameplay::ladders::apply_camera_origin(game::refdef->org,ps->viewHeightCurrent,sequence.linked_entity,game::CG_GetGameTime(0));
+			// Native standing and crouched view heights are 60 and 40 units.
+			const float native_crouch_drop=ps && !(ps->pm_flags&(game::PMF_PRONE|game::PMF_MANTLE|game::PMF_LADDER)) &&
+				std::isfinite(ps->viewHeightCurrent) ? std::clamp(60.f-ps->viewHeightCurrent,0.f,20.f) : 0.f;
 			if (ps && vr::head_pose_bridge::apply_camera(game::refdef->org, game::refdef->axis,
 				camera_command_time, mounted.request.epoch ? mounted.angles.data() : game::cgs->refdefViewAngles,
 				camera_request,&rotation, body_pose_mode && body_pose_mode->current.integer == 1
-					? vr::body_pose::mode::head_locked : vr::body_pose::mode::inferred))
+					? vr::body_pose::mode::head_locked : vr::body_pose::mode::inferred, native_crouch_drop))
 			{
 				camera_origin[0] = game::refdef->org[0];
 				camera_origin[1] = game::refdef->org[1];
