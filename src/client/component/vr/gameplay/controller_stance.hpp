@@ -1,11 +1,11 @@
 #pragma once
 #include "../controller_input.hpp"
+#include "stance_posture.hpp"
 #include <cmath>
 #include <optional>
 
 namespace vr::controller_input
 {
-	enum class posture : int { unknown=-1, stand, crouch, prone };
 	inline posture native_posture(unsigned pm_flags) noexcept
 	{return (pm_flags&1) ? posture::prone : (pm_flags&2) ? posture::crouch : posture::stand;}
 	inline std::optional<posture> step_posture(posture current,int direction) noexcept
@@ -32,6 +32,7 @@ namespace vr::controller_input
 		void clear_stroke() noexcept {armed_=false;direction_=0;steps_=0;}
 	public:
 		void reset() noexcept {*this={};}
+		bool active() const noexcept {return direction_!=0;}
 		stance_command consume(const frame& input,posture actual,bool gameplay,clock::time_point now,
 			bool jump_pressed,bool jump_held) noexcept
 		{
