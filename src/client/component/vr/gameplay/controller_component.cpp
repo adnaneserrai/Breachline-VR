@@ -28,6 +28,7 @@
 #include "controller_locomotion.hpp"
 #include "../remote_look.hpp"
 #include "controller_stance.hpp"
+#include "physical_crouch.hpp"
 #include "game/dvars.hpp"
 #include "game/game.hpp"
 #include "loader/component_loader.hpp"
@@ -79,6 +80,8 @@ namespace vr::controllers
 		bool driving_inputs{};
 		controller_input::command_buttons buttons;
 		controller_input::stance_gesture stance;
+		controller_input::physical_crouch crouch;
+		game::dvar_t* physical_crouch_enabled{};
 		bool stance_verified{};
 		constexpr std::uintptr_t execute_binding_address=0x1403CF1E0;
 		const std::uintptr_t native_stance_address=game_build::data(0x141E8961C);
@@ -162,6 +165,21 @@ namespace vr::controllers
 			const auto* paused = game::Dvar_FindVar("cl_paused");
 			return game::CL_IsCgameInitialized() && *game::keyCatchers == 0 && paused &&
 				paused->current.integer == 0;
+		}
+
+		std::optional<controller_input::posture> update_physical_crouch(controller_input::posture actual,
+			bool allowed, std::uint64_t input_reference = 0, bool manual = false)
+		{
+			const bool physical_enabled=physical_crouch_enabled && physical_crouch_enabled->current.enabled;
+			head_pose_bridge::stance_sample head_height;
+			const bool height_valid=physical_enabled && head_pose_bridge::get_stance_sample(head_height);
+			const bool had_height=crouch.standing_height().has_value();
+			const auto target=crouch.consume(head_height.height_meters,height_valid,actual,
+				allowed && head_height.reference==input_reference,head_height.sampled_at,head_height.generation,manual,physical_enabled);
+			const auto height=crouch.standing_height();
+			if (had_height || height)
+				head_pose_bridge::set_stance_height(head_height.generation,height,controller_input::clock::now());
+			return target;
 		}
 
 		void finish_move_stub(const int local_client, game::usercmd_s* const cmd)
@@ -304,11 +322,19 @@ namespace vr::controllers
 				!(posture_ps->pm_flags&(game::PMF_MANTLE|game::PMF_LADDER));
 			const auto posture_command=stance.consume(input,posture,stance_allowed,now,
 				(button_state.pressed&controller_input::jump_button)!=0,(button_mask&controller_input::jump_button)!=0);
-			if(posture_command.target)
+			const bool physical_allowed=stance_allowed && input.focused && input.sequence &&
+				now>=input.sampled_at && now-input.sampled_at<=std::chrono::milliseconds(150);
+			const bool manual=posture_command.target.has_value() || stance.active() ||
+				((button_mask|button_state.pressed)&controller_input::jump_button)!=0;
+			const auto physical_target=update_physical_crouch(posture,physical_allowed,input.reference_generation,manual);
+			const auto target=posture_command.target ? posture_command.target : physical_target;
+			if(stance_allowed && target)
 			{
 				// Reuse H2's own input-stance commands, not playerState writes or
 				// forced pose bits. Native movement retains clearance/script authority.
-				const int binding=controller_input::stance_binding(*posture_command.target,*reinterpret_cast<const int*>(native_stance_address));
+				const int requested=*reinterpret_cast<const int*>(native_stance_address);
+				const int binding=posture_command.target || requested!=int(controller_input::posture::prone)
+					? controller_input::stance_binding(*target,requested) : 0;
 				if(binding){utils::hook::invoke<void>(execute_binding_address,building_client,binding,0,0u);++stance_count;}
 			}
 			if(posture_command.suppress_jump)button_mask&=~controller_input::jump_button;
@@ -432,6 +458,7 @@ namespace vr::controllers
 			// Scripted/suppressed branches must rearm even if they never poll controls.
 			if (!normal_input_seen)
 			{
+				if (local_client==0) update_physical_crouch(controller_input::posture::unknown,false);
 				if (local_client==0 && result)
 				{
 					// Vehicle commands can bypass CL_NormalInput while gameplay is
@@ -536,7 +563,11 @@ namespace vr::controllers
 		{
 			// Menus can stop the simulation/command consumers while tracking keeps
 			// publishing. Publish that context discontinuity on the native main loop.
-			scheduler::loop([] {controller_input::set_gameplay_active(alive.load() && normal_gameplay());},scheduler::pipeline::main);
+			scheduler::loop([] {
+				const bool gameplay=alive.load() && normal_gameplay();
+				controller_input::set_gameplay_active(gameplay);
+				if (!gameplay) update_physical_crouch(controller_input::posture::unknown,false);
+			},scheduler::pipeline::main);
 			// Preserve evidence even when the player never runs a console command.
 			// One background attempt per process; allow setup/probe publication to
 			// settle first. No renderer-thread disk I/O or runtime API calls here.
@@ -556,6 +587,9 @@ namespace vr::controllers
 										   "Enable SteamVR controller locomotion");
 			auto_ads = dvars::register_bool("vr_autoAds", true, game::DVAR_FLAG_SAVED,
 				"Request native ADS when a held firearm is raised and aligned with the head");
+			const auto& physical_crouch = settings::physical_crouch;
+			physical_crouch_enabled = dvars::register_bool(physical_crouch.name, physical_crouch.default_value,
+				game::DVAR_FLAG_SAVED, "Change stance when you physically crouch or stand");
 			deadzone = dvars::register_float("vr_moveDeadzone", 0.2f, 0.05f, 0.5f, game::DVAR_FLAG_SAVED,
 											 "Radial movement stick deadzone");
 			snap_angle = dvars::register_float(settings::snap_angle.name, settings::snap_angle.default_value,
