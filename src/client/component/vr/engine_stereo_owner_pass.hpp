@@ -430,6 +430,8 @@ namespace vr::engine_stereo_owner_pass
 	// Never substitutes a latest publication or authorizes native/GPU writes.
 	[[nodiscard]] bool snapshot_current_eye(const void* record,
 		engine_stereo_view::eye_slot& output) noexcept;
+	[[nodiscard]] bool current_eye_projection(ID3D11DeviceContext* context, std::uint32_t eye,
+		engine_stereo_bridge::eye_projection& output) noexcept;
 	// Exact owner-thread upload boundary; this snapshot authorizes replacing
 	// only the main view in the shared tessellation constant buffer.
 	[[nodiscard]] bool snapshot_tessellation_view(const void* frontend,

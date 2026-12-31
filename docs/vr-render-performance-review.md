@@ -300,3 +300,18 @@ instead of the newer `runtimechecks` API. Relevant upstream references are
 [optimization](https://premake.github.io/docs/optimize/),
 [Just My Code](https://premake.github.io/docs/justmycode/), and
 [runtime checks](https://premake.github.io/docs/flags/).
+
+## Work for the graphics card
+
+A report from an RTX 2060 showed 13.4 ms per frame while the mod's own steps on the
+processor stayed well under 1 ms. That points to the graphics card, so these options
+reduce its work. Their gain has not been measured in a headset yet.
+
+- `vr_foveation` (off, light, strong) uses variable rate shading for the pass that draws
+  the world. For the lens used in the unit test the map keeps about 53% of the colour
+  calculations at light and 30% at strong. Geometry, shadows and full-screen effects
+  cost the same as before, so the frame rate gains less than that.
+- `vr_dlssFast` selects DLSS preset E.
+- `gpu_load` in the owner status gives the time spent on each eye and on the final
+  headset picture. Timestamp queries run only while a report is being collected. The
+  times include any wait inside the frame.

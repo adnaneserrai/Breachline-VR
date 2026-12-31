@@ -68,10 +68,12 @@ texts. Run the tool again after changing a setting.
 | --- | --- | --- | --- |
 | VR render scale | Number | Scales VR eye rendering resolution from 50% to 120% (default: 100%). Lower to 80%–90% to improve frame rate in heavy outdoor levels. Applies on game restart or with vr_reinit. | `vr_renderScale` |
 | NVIDIA DLSS | On or off | For GeForce RTX cards, once DLSS is installed. Works best with VR render scale at 77%. Applies the next time you start the game. | `vr_dlss` |
+| Lighter DLSS | On or off | Uses a faster DLSS model. It saves the most on RTX 20 and 30 cards; the picture is a little less clean in motion. Applies the next time you start the game. | `vr_dlssFast` |
 | AMD FSR | On or off | For other recent cards, once FSR is installed. Works best with VR render scale at 77%. DLSS is used instead when both are on. Applies the next time you start the game. | `vr_fsr3` |
 | FidelityFX CAS sharpening | Number | Applies AMD FidelityFX CAS spatial sharpening to recover detail (0% to 100%, default: 0%). Applies immediately. | `vr_sharpening` |
 | OpenXR hidden area mesh | On or off | Masks invisible OpenXR lens corners in depth so edge pixels are skipped during rendering. Improves GPU performance; on by default. | `vr_hiddenAreaMesh` |
 | Skip the depth pass | On or off | Skips a preparation step that costs more than it saves in VR. Raises the frame rate; on by default. Turn it off if scenery flickers. | `vr_skipDepthPass` |
+| Lighter edges of the view | Choice | Draws the edges of the view with less detail, where the lenses are blurry. Raises the frame rate on GeForce GTX 16 and RTX cards; other cards are not affected. Off by default. | `vr_foveation` |
 | Scope PIP rendering | Choice | Controls whether magnified scopes render an extra 3D scene pass. Choosing Thermal only uses a lightweight same-eye zoom on regular scopes while keeping native thermal optics active, saving major CPU/GPU cost when aiming. | `vr_scopeRenderMode` |
 
 ## Calibration

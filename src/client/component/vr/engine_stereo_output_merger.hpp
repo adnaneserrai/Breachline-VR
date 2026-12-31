@@ -224,6 +224,8 @@ namespace vr::engine_stereo_output_merger
 	// Lightweight DSV-bind observer notified when OMSetRenderTargets /
 	// OMSetRenderTargetsAndUnorderedAccessViews / ClearState changes DSV state.
 	void set_depth_bind_observer(depth_bind_observer_fn observer) noexcept;
+	// Same notification for the per-view detail map, independent of the slot above.
+	void set_detail_bind_observer(depth_bind_observer_fn observer) noexcept;
 	void set_post_clear_depth_hook(post_clear_depth_hook_fn hook) noexcept;
 	// Optional exact-view redirection owned by the native stereo resource
 	// isolator. The callbacks must return a borrowed view and remain strict

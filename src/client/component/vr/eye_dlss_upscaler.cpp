@@ -4,6 +4,7 @@
 #include "eye_motion_vectors.hpp"
 #include "upscaled_text.hpp"
 #include "render_tuning.hpp"
+#include "settings.hpp"
 #include "upscaler_files.hpp"
 #include "component/command.hpp"
 #include "component/console.hpp"
@@ -37,6 +38,29 @@ namespace vr::eye_dlss_upscaler
 	{
 		game::dvar_t* enabled_dvar{};
 		game::dvar_t* preset_dvar{};
+		game::dvar_t* fast_dvar{};
+		std::atomic_bool fast_preset_failed{false};
+
+		struct preset_choice
+		{
+			int value{};
+			bool from_fast{};
+		};
+
+		preset_choice chosen_preset() noexcept
+		{
+			if (preset_dvar && preset_dvar->current.integer) return {preset_dvar->current.integer};
+			if (fast_dvar && fast_dvar->current.enabled && !fast_preset_failed.load(std::memory_order_relaxed))
+				return {static_cast<int>(sl::DLSSPreset::ePresetE), true};
+			return {};
+		}
+
+		void fall_back_to_default_preset(const sl::Result result)
+		{
+			fast_preset_failed.store(true, std::memory_order_relaxed);
+			console::warn("[VR DLSS] preset E failed (0x%08X); using the default preset for this session\n",
+				static_cast<std::uint32_t>(result));
+		}
 		std::atomic_bool alive{false};
 		std::atomic_bool broken{false};
 		std::atomic_uint64_t evaluations{0};
@@ -310,12 +334,12 @@ namespace vr::eye_dlss_upscaler
 			}
 
 			bool ensure_eye(const std::uint32_t index, const D3D11_TEXTURE2D_DESC& source, const color_format format,
-				const std::uint32_t width, const std::uint32_t height, const int preset)
+				const std::uint32_t width, const std::uint32_t height, preset_choice& preset)
 			{
 				auto& eye = eyes[index];
 				if (eye.ready && eye.render_w == source.Width && eye.render_h == source.Height &&
 					eye.display_w == width && eye.display_h == height && eye.format == source.Format &&
-					eye.preset == preset)
+					eye.preset == preset.value)
 					return true;
 				release(index);
 
@@ -356,8 +380,16 @@ namespace vr::eye_dlss_upscaler
 				options.colorBuffersHDR = format.hdr ? sl::Boolean::eTrue : sl::Boolean::eFalse;
 				options.useAutoExposure = options.colorBuffersHDR;
 				options.dlaaPreset = options.qualityPreset = options.balancedPreset =
-					static_cast<sl::DLSSPreset>(preset);
-				if (const auto result = guarded_options(api_, viewports_[index], options); result != sl::Result::eOk)
+					static_cast<sl::DLSSPreset>(preset.value);
+				auto result = guarded_options(api_, viewports_[index], options);
+				if (preset.from_fast && result != sl::Result::eOk && result != fault)
+				{
+					fall_back_to_default_preset(result);
+					preset = {};
+					options.dlaaPreset = options.qualityPreset = options.balancedPreset = sl::DLSSPreset::eDefault;
+					result = guarded_options(api_, viewports_[index], options);
+				}
+				if (result != sl::Result::eOk)
 					return stop("DLSS rejected the image size", static_cast<std::uint32_t>(result));
 				eye.ready = true;
 				eye.render_w = source.Width;
@@ -365,7 +397,7 @@ namespace vr::eye_dlss_upscaler
 				eye.display_w = width;
 				eye.display_h = height;
 				eye.format = source.Format;
-				eye.preset = preset;
+				eye.preset = preset.value;
 				return true;
 			}
 
@@ -379,7 +411,7 @@ namespace vr::eye_dlss_upscaler
 
 			// False when this frame has no usable result.
 			bool evaluate(const std::uint32_t index, ID3D11DeviceContext* context, ID3D11Texture2D* color,
-				const eye_motion_vectors::eye_inputs& inputs)
+				const eye_motion_vectors::eye_inputs& inputs, const bool fast_preset)
 			{
 				auto& eye = eyes[index];
 				// Both eyes of a pair share one frame.
@@ -445,12 +477,21 @@ namespace vr::eye_dlss_upscaler
 				const auto result = guarded_evaluate(api_, frame_, constants, viewports_[index], tags.data(),
 					static_cast<std::uint32_t>(tags.size()), context);
 				evaluating_thread.store(0, std::memory_order_relaxed);
-				if (result == sl::Result::eOk && !evaluation_errors.load(std::memory_order_relaxed))
+				const bool reported_error = evaluation_errors.load(std::memory_order_relaxed) != 0;
+				if (result == sl::Result::eOk && !reported_error)
 				{
 					bad_frames_ = 0;
 					return true;
 				}
 				eye.has_history = false;
+				// Model creation can fail on the first evaluation after setting options.
+				if (fast_preset && !eye.last_pair && result != fault &&
+					(result == sl::Result::eErrorNGXFailed || reported_error))
+				{
+					fall_back_to_default_preset(result);
+					bad_frames_ = 0;
+					return fail("DLSS preset E failed", static_cast<std::uint32_t>(result));
+				}
 				if (result == fault || ++bad_frames_ >= 6)
 					return stop("DLSS evaluation failed", static_cast<std::uint32_t>(result));
 				return fail("DLSS skipped a frame", static_cast<std::uint32_t>(result));
@@ -587,13 +628,13 @@ namespace vr::eye_dlss_upscaler
 			auto* context = graphics.context.Get();
 			const state_guard state(context);
 			auto& eye = dlss.eyes[index];
-			const int preset = preset_dvar ? preset_dvar->current.integer : 0;
+			auto preset = chosen_preset();
 			if (!dlss.ensure_eye(index, desc, format, width, height, preset)) return false;
 			const auto text = upscaled_text::take(source, index);
 			auto* const scene = text ? text->clean.Get() : source;
 			if (eye.input) context->CopyResource(eye.input.Get(), scene);
 
-			if (!dlss.evaluate(index, context, eye.input ? eye.input.Get() : scene, inputs)) return false;
+			if (!dlss.evaluate(index, context, eye.input ? eye.input.Get() : scene, inputs, preset.from_fast)) return false;
 			if (eye.resolved) context->CopyResource(eye.resolved.Get(), eye.output.Get());
 			if (text) upscaled_text::draw(*text, context, eye.resolved ? eye.resolved.Get() : eye.output.Get(), width, height);
 
@@ -624,14 +665,16 @@ namespace vr::eye_dlss_upscaler
 			enabled_dvar = dvars::register_bool("vr_dlss", false, game::DVAR_FLAG_SAVED,
 				"NVIDIA DLSS (or DLAA at 100% render scale) for each eye; needs a GeForce RTX card and the files installed by the launcher");
 			preset_dvar = dvars::register_int("vr_dlssPreset", 0, 0, 15, game::DVAR_FLAG_SAVED,
-				"DLSS model preset (0 = NVIDIA default)");
+				"DLSS model preset (0 = NVIDIA default); overrides vr_dlssFast");
+			fast_dvar = dvars::register_bool(settings::dlss_fast.name, settings::dlss_fast.default_value,
+				game::DVAR_FLAG_SAVED, "Use the lighter DLSS model; saves the most time on RTX 20 and 30 cards");
 			alive.store(true, std::memory_order_release);
 			command::add("vr_dlss_status", []
 			{
 				console::info("[VR DLSS] installed=%d enabled=%d evaluations=%llu failures=%llu render=%ux%u display=%ux%u "
-					"result=0x%08X reason=%s\n", upscaler_files::installed(upscaler_files::dlss) ? 1 : 0, requested() ? 1 : 0,
+					"result=0x%08X preset=%d reason=%s\n", upscaler_files::installed(upscaler_files::dlss) ? 1 : 0, requested() ? 1 : 0,
 					static_cast<unsigned long long>(evaluations.load()), static_cast<unsigned long long>(failures.load()),
-					render_w.load(), render_h.load(), display_w.load(), display_h.load(), last_result.load(), reason.load());
+					render_w.load(), render_h.load(), display_w.load(), display_h.load(), last_result.load(), chosen_preset().value, reason.load());
 			});
 		}
 

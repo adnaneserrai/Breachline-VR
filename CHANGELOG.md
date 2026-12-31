@@ -5,6 +5,10 @@
 - Deliberate holstering takes priority over automatic returns. Letting go to load a round requires Trigger to be up at the end of the update.
 - The launcher shows an **Update** button when a newer version is out. One click downloads it, installs it and restarts the launcher. It is optional, and your settings and saves are kept.
 - Added optional physical crouching and standing, off by default. It has not been tried in a headset.
+- New option "Lighter edges of the view": less detail at the edges, where the lenses are blurry, to free the graphics card. GeForce GTX 16 and RTX cards. Off by default.
+- New option "Lighter DLSS": a faster DLSS model, mainly for RTX 20 and 30 cards. Off by default. If preset E is rejected, DLSS returns to the default preset for the session.
+- FSR uses one recording slot per eye by default. The `vr_fsrQueue` console option allows three slots with DirectX 12 interop. Changes wait for pending FSR work. A fence error turns FSR off for the session.
+- The Ctrl+Shift+F8 report includes GPU timings for stereo frames submitted through OpenXR and OpenVR.
 
 ## 1.1.1
 

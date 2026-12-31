@@ -5,6 +5,7 @@
 #include "support_archive.hpp"
 #include "report_paths.hpp"
 #include "../diagnostics.hpp"
+#include "../gpu_load.hpp"
 #include "../vr_runtime.hpp"
 #include "component/console.hpp"
 #include "component/scheduler.hpp"
@@ -99,6 +100,8 @@ namespace vr::diagnostics::support
 		{
 			const auto complete=gsl::finally([]{manual_pending=false;});
 			if(stopping)return;
+			gpu_load::request();
+			const auto stop_gpu_load = gsl::finally([] { gpu_load::release(); });
 			const auto menu_request = menu_sources::request();
 			const auto retire_menu_request = gsl::finally([menu_request] { menu_sources::cancel(menu_request); });
 			const auto shadow_request = sun_shadow::enabled() ? sun_shadow::request() : 0;

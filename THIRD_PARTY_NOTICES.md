@@ -112,6 +112,12 @@ Advanced Micro Devices, Inc., under the MIT license reproduced in each file.
 2.14.16, Copyright (c) 2022-2023 NVIDIA CORPORATION, under the MIT license
 reproduced in `deps/streamline/license.txt`.
 
+## NVIDIA NVAPI definitions
+
+`src/client/component/vr/nvidia_shading_rate.hpp` follows the names, numbers and
+structure layouts of NVIDIA's public NVAPI headers, published under the MIT license.
+The library itself belongs to the graphics driver and is not distributed here.
+
 ## Files downloaded by the launcher
 
 This repository and its releases contain no DLSS or FSR library. When the player

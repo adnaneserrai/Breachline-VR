@@ -7,6 +7,7 @@
 #include "debug_options.hpp"
 #include "diagnostics/sun_shadow.hpp"
 #include "engine_scene_resolution.hpp"
+#include "gpu_load.hpp"
 #include "diagnostics.hpp"
 #include "region_capture.hpp"
 #include "native_post_aa.hpp"
@@ -1344,6 +1345,7 @@ namespace vr::engine_stereo_owner_pass
 				fail_transaction(active, failure::eye_resource);
 				return nullptr;
 			}
+			if (eye == active.primary_eye) gpu_load::mark(active.context.Get(), gpu_load::point::frame_begin);
 			if (!active.eye_resource_pair_active && eye == active.primary_eye)
 			{
 				ID3D11RenderTargetView* owner_view{};
@@ -1495,6 +1497,16 @@ namespace vr::engine_stereo_owner_pass
 		snapshot.view_eye = eye;
 		output = snapshot;
 		return true;
+	}
+
+	bool current_eye_projection(ID3D11DeviceContext* const context, const std::uint32_t eye,
+		engine_stereo_bridge::eye_projection& output) noexcept
+	{
+		const auto* const active = active_transaction;
+		if (!active || eye >= 2 || active->current_view != eye || active->context.Get() != context)
+			return false;
+		engine_stereo_view::eye_slot view;
+		return snapshot_current_eye(active->record(eye), view) && engine_stereo_view::read_projection(view, output);
 	}
 
 	bool snapshot_tessellation_view(const void* const frontend,
@@ -2092,6 +2104,8 @@ namespace vr::engine_stereo_owner_pass
 				fail_transaction(active, failure::copy);
 				return false;
 			}
+			gpu_load::mark(active.context.Get(), eye == active.primary_eye ?
+				gpu_load::point::first_view : gpu_load::point::both_views);
 			active.completed_eye_mask |= 1u << eye;
 			active.current_view = auxiliary_scene::no_view;
 			production_eye_copies.fetch_add(1, std::memory_order_relaxed);
@@ -2170,6 +2184,7 @@ namespace vr::engine_stereo_owner_pass
 		if(!native_render_session::active().copy_eye(active.records.pair_id,eye,active.pending_left_native.Get(),
 			active.pending_left_target,active.context.Get(),&event))
 			{fail_transaction(active,failure::copy);return false;}
+		gpu_load::mark(active.context.Get(),gpu_load::point::first_view);
 		active.pending_left=false;
 		record_timing(production_native_copy_timing_samples[eye],production_native_copy_timing_last_us[eye],
 			production_native_copy_timing_max_us[eye],production_native_copy_timing_total_us[eye],copy_started);

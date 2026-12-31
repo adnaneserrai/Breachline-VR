@@ -17,6 +17,10 @@ return function()
 		files {"./tests/vr/openxr_frame_pacer_tests.cpp", "./src/client/component/vr/openxr_frame_pacer.hpp"}
 		includedirs {"./src/client", "./deps/openxr/include"}
 
+	test_executable("vr-foveation-map-tests", "foveation-map")
+		files {"./tests/vr/foveation_map_tests.cpp", "./src/client/component/vr/foveation_map.hpp"}
+		includedirs {"./src/client"}
+
 	test_executable("vr-help-hints-tests", "help-hints")
 		files {"./tests/vr/help_hints_tests.cpp", "./src/client/component/vr/gameplay/help_hints.hpp",
 			"./src/client/component/vr/gameplay/weapon_guide.hpp", "./src/client/component/vr/gameplay/weapon_demo.hpp",

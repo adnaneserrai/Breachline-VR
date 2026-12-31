@@ -22,6 +22,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <limits>
 #include <mutex>
 #include <string>
 
@@ -33,6 +34,19 @@ namespace vr::eye_fsr3_upscaler
 			D3D_FEATURE_LEVEL min_feature_level,
 			REFIID riid,
 			void** pp_device);
+
+		detail::shared_stats stats;
+		std::atomic<const char*> sync_failure{};
+
+		bool stop_for_sync_failure(const char* reason) noexcept
+		{
+			stats.failures.fetch_add(1, std::memory_order_relaxed);
+			sync_failure.store(reason, std::memory_order_release);
+			render_tuning::fsr3_jitter_active.store(false, std::memory_order_release);
+			eye_motion_vectors::set_required_by_upscaler(false);
+			console::warn("[VR FSR3/4] turned off for this session: %s\n", reason);
+			return false;
+		}
 
 		[[nodiscard]] DXGI_FORMAT map_uav_safe_color_format(const DXGI_FORMAT fmt, bool& out_hdr) noexcept
 		{
@@ -64,10 +78,18 @@ namespace vr::eye_fsr3_upscaler
 
 		struct dx12_eye_state
 		{
-			Microsoft::WRL::ComPtr<ID3D12CommandAllocator> cmd_alloc;
+			// The processor may prepare a frame while the card still works on the
+			// last ones. FSR itself allows four frames in the queue.
+			static constexpr std::size_t queued_frames = 3;
+			struct recording
+			{
+				Microsoft::WRL::ComPtr<ID3D12CommandAllocator> allocator;
+				std::uint64_t fence_value{};
+			};
+			std::array<recording, queued_frames> recordings{};
+			std::size_t next_recording{};
 			Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> cmd_list;
 			HANDLE fence_event{};
-			std::uint64_t in_flight_fence_value{};
 
 			Microsoft::WRL::ComPtr<ID3D12Resource> color_d12;
 			Microsoft::WRL::ComPtr<ID3D11Texture2D> color_d11;
@@ -83,20 +105,32 @@ namespace vr::eye_fsr3_upscaler
 			ffxContext ffx_ctx{};
 			detail::eye_history_tracker hist{};
 
-			void wait_idle(ID3D12Fence* fence) noexcept
+			[[nodiscard]] bool wait_for(ID3D12Fence* fence, recording& item) noexcept
 			{
-				if (fence && fence_event && in_flight_fence_value != 0 &&
-				    fence->GetCompletedValue() < in_flight_fence_value)
+				if (!item.fence_value) return true;
+				if (!fence) return false;
+				auto completed = fence->GetCompletedValue();
+				if (completed < item.fence_value)
 				{
-					if (SUCCEEDED(fence->SetEventOnCompletion(in_flight_fence_value, fence_event)))
-						WaitForSingleObject(fence_event, 2000);
+					if (!fence_event || FAILED(fence->SetEventOnCompletion(item.fence_value, fence_event)) ||
+					    WaitForSingleObject(fence_event, 2000) != WAIT_OBJECT_0)
+						return false;
+					completed = fence->GetCompletedValue();
 				}
-				in_flight_fence_value = 0;
+				// A removed device reports the maximum fence value.
+				if (completed < item.fence_value || completed == (std::numeric_limits<std::uint64_t>::max)())
+					return false;
+				item.fence_value = 0;
+				return true;
 			}
 
-			void reset(detail::ffx_dll_api& api, ID3D12Fence* fence) noexcept
+			[[nodiscard]] bool wait_idle(ID3D12Fence* fence) noexcept
 			{
-				wait_idle(fence);
+				return std::ranges::all_of(recordings, [&](auto& item) { return wait_for(fence, item); });
+			}
+
+			void reset(detail::ffx_dll_api& api) noexcept
+			{
 				if (ffx_ctx && api.destroy_context)
 					api.destroy_context(&ffx_ctx, nullptr);
 				ffx_ctx = nullptr;
@@ -113,7 +147,8 @@ namespace vr::eye_fsr3_upscaler
 				color_d12.Reset();
 
 				cmd_list.Reset();
-				cmd_alloc.Reset();
+				recordings = {};
+				next_recording = 0;
 				if (fence_event)
 				{
 					CloseHandle(fence_event);
@@ -191,6 +226,7 @@ namespace vr::eye_fsr3_upscaler
 			Microsoft::WRL::ComPtr<ID3D11Fence> shared_fence_d11;
 			std::uint64_t fence_counter{0};
 			std::array<dx12_eye_state, 2> eyes{};
+			std::size_t recording_count{1};
 			std::string provider_version{"unknown"};
 			std::string available_versions{"unknown"};
 			std::vector<std::uint64_t> version_ids{};
@@ -224,10 +260,35 @@ namespace vr::eye_fsr3_upscaler
 					L"amd_fidelityfx_upscaler_dx12.dll");
 			}
 
-			void reset_device() noexcept
+			[[nodiscard]] bool wait_idle() noexcept
 			{
+				return std::ranges::all_of(eyes, [&](auto& eye) { return eye.wait_idle(shared_fence_d12.Get()); });
+			}
+
+			[[nodiscard]] bool set_recording_count(const std::size_t count) noexcept
+			{
+				if (count == recording_count) return true;
+				if (fence_counter) d11_context4->Flush();
+				if (!wait_idle()) return stop_for_sync_failure("D3D12 fence wait failed or timed out changing vr_fsrQueue");
 				for (auto& eye : eyes)
-					eye.reset(api, shared_fence_d12.Get());
+				{
+					eye.next_recording = 0;
+					std::fill(eye.recordings.begin() + count, eye.recordings.end(), dx12_eye_state::recording{});
+				}
+				recording_count = count;
+				return true;
+			}
+
+			[[nodiscard]] bool reset_device() noexcept
+			{
+				if (!sync_failure.load(std::memory_order_acquire) && !wait_idle())
+					stop_for_sync_failure("D3D12 fence wait failed or timed out during cleanup");
+				if (sync_failure.load(std::memory_order_acquire) &&
+				    (!d12_device || SUCCEEDED(d12_device->GetDeviceRemovedReason())))
+					return false;
+
+				for (auto& eye : eyes)
+					eye.reset(api);
 
 				shared_fence_d11.Reset();
 				shared_fence_d12.Reset();
@@ -237,16 +298,18 @@ namespace vr::eye_fsr3_upscaler
 				d11_device5.Reset();
 				bound_d11_device.Reset();
 				fence_counter = 0;
+				recording_count = 1;
 				provider_version = "unknown";
 				available_versions = "unknown";
 				version_ids.clear();
 				version_names.clear();
 				device_ready = false;
+				return true;
 			}
 
 			void shutdown() noexcept
 			{
-				reset_device();
+				if (!reset_device()) return;
 				api.unload();
 				d3d12_create_device = nullptr;
 				if (d3d12_mod)
@@ -263,8 +326,8 @@ namespace vr::eye_fsr3_upscaler
 				if (bound_d11_device.Get() == d11_dev && device_ready)
 					return true;
 
-				reset_device();
-				if (!d11_dev || !d11_ctx || !ensure_dlls(reason_out))
+				if (!reset_device() || sync_failure.load(std::memory_order_acquire) ||
+				    !d11_dev || !d11_ctx || !ensure_dlls(reason_out))
 					return false;
 
 				if (FAILED(d11_dev->QueryInterface(IID_PPV_ARGS(&d11_device5))) ||
@@ -343,7 +406,7 @@ namespace vr::eye_fsr3_upscaler
 				std::atomic<const char*>& reason_out) noexcept
 			{
 				auto& e = eyes[eye_index];
-				if (e.ffx_ctx && e.cmd_alloc && e.cmd_list && e.fence_event &&
+				if (e.ffx_ctx && e.cmd_list && e.fence_event &&
 				    e.hist.render_w == render_w && e.hist.render_h == render_h &&
 				    e.hist.display_w == display_w && e.hist.display_h == display_h &&
 				    e.hist.color_format == color_format && e.hist.hdr == hdr &&
@@ -353,21 +416,22 @@ namespace vr::eye_fsr3_upscaler
 					return true;
 				}
 
-				e.reset(api, shared_fence_d12.Get());
+				if (!e.wait_idle(shared_fence_d12.Get()))
+					return stop_for_sync_failure("D3D12 fence wait failed or timed out rebuilding an eye");
+				e.reset(api);
 
 				e.fence_event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-				if (!e.fence_event ||
-				    FAILED(d12_device->CreateCommandAllocator(
-					    D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&e.cmd_alloc))) ||
+				if (!e.fence_event || FAILED(d12_device->CreateCommandAllocator(
+					    D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&e.recordings[0].allocator))) ||
 				    FAILED(d12_device->CreateCommandList(0,
 					    D3D12_COMMAND_LIST_TYPE_DIRECT,
-					    e.cmd_alloc.Get(),
+					    e.recordings[0].allocator.Get(),
 					    nullptr,
 					    IID_PPV_ARGS(&e.cmd_list))) ||
 				    FAILED(e.cmd_list->Close()))
 				{
 					reason_out.store("D3D12 eye command list creation failed", std::memory_order_relaxed);
-					e.reset(api, shared_fence_d12.Get());
+					e.reset(api);
 					return false;
 				}
 
@@ -418,7 +482,7 @@ namespace vr::eye_fsr3_upscaler
 					    e.output_d11))
 				{
 					reason_out.store("shared D3D11/D3D12 texture allocation failed", std::memory_order_relaxed);
-					e.reset(api, shared_fence_d12.Get());
+					e.reset(api);
 					return false;
 				}
 				const float exp_one = 1.0f;
@@ -458,7 +522,7 @@ namespace vr::eye_fsr3_upscaler
 				{
 					reason_out.store("ffxCreateContext(DX12 Upscale) failed", std::memory_order_relaxed);
 					detail::log_fsr("ffxCreateContext(DX12) eye=%u failed rc=%u", eye_index, rc);
-					e.reset(api, shared_fence_d12.Get());
+					e.reset(api);
 					return false;
 				}
 
@@ -483,10 +547,11 @@ namespace vr::eye_fsr3_upscaler
 		};
 
 		std::mutex dx12_mutex;
-		dx12_upscaler_backend dx12_backend;
-		detail::shared_stats stats;
+		// Keep the GPU resources alive if their completion cannot be proved.
+		dx12_upscaler_backend& dx12_backend = *new dx12_upscaler_backend;
 
 		game::dvar_t* fsr3_enabled_dvar{};
+		game::dvar_t* fsr_queue_dvar{};
 		game::dvar_t* fsr3_sharpness_dvar{};
 		game::dvar_t* fsr3_version_dvar{};
 		game::dvar_t* fsr3_jitter_dvar{};
@@ -520,12 +585,13 @@ namespace vr::eye_fsr3_upscaler
 			[[nodiscard]] bool broken() noexcept
 			{
 				const std::lock_guard lock(mutex);
-				return failures >= limit;
+				return sync_failure.load(std::memory_order_acquire) || failures >= limit;
 			}
 
 			[[nodiscard]] bool admit(const setup& next) noexcept
 			{
 				const std::lock_guard lock(mutex);
+				if (sync_failure.load(std::memory_order_acquire)) return false;
 				if (!(next == current))
 				{
 					current = next;
@@ -556,8 +622,11 @@ namespace vr::eye_fsr3_upscaler
 			ID3D11Texture2D*& out_upscaled) noexcept
 		{
 			const std::lock_guard lock(dx12_mutex);
+			if (sync_failure.load(std::memory_order_acquire) || !alive.load(std::memory_order_acquire)) return false;
 			const auto queue_guard = d3d11::acquire_gpu_queue_interop();
+			const auto count = fsr_queue_dvar && fsr_queue_dvar->current.enabled ? dx12_eye_state::queued_frames : 1;
 			if (!dx12_backend.ensure_device(graphics.device.Get(), graphics.context.Get(), stats.last_reason) ||
+			    !dx12_backend.set_recording_count(count) ||
 			    !dx12_backend.ensure_eye(eye,
 				    src_desc.Width,
 				    src_desc.Height,
@@ -569,12 +638,22 @@ namespace vr::eye_fsr3_upscaler
 				    version_index,
 				    stats.last_reason))
 			{
-				stats.failures.fetch_add(1, std::memory_order_relaxed);
+				if (!sync_failure.load(std::memory_order_acquire))
+					stats.failures.fetch_add(1, std::memory_order_relaxed);
 				return false;
 			}
 
 			auto& e = dx12_backend.eyes[eye];
-			e.wait_idle(dx12_backend.shared_fence_d12.Get());
+			auto& recording = e.recordings[e.next_recording];
+			if (!e.wait_for(dx12_backend.shared_fence_d12.Get(), recording))
+				return stop_for_sync_failure("D3D12 recording fence wait failed or timed out");
+			if (!recording.allocator && FAILED(dx12_backend.d12_device->CreateCommandAllocator(
+				    D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&recording.allocator))))
+			{
+				stats.failures.fetch_add(1, std::memory_order_relaxed);
+				stats.last_reason.store("D3D12 recording allocator creation failed", std::memory_order_relaxed);
+				return false;
+			}
 
 			auto* ctx = graphics.context.Get();
 			const auto text = upscaled_text::take(source, eye);
@@ -583,16 +662,15 @@ namespace vr::eye_fsr3_upscaler
 			ctx->CopyResource(e.mv_d11.Get(), mv_in.motion_vectors);
 
 			const std::uint64_t d11_signal_val = ++dx12_backend.fence_counter;
-			if (FAILED(dx12_backend.d11_context4->Signal(dx12_backend.shared_fence_d11.Get(), d11_signal_val)) ||
-			    FAILED(dx12_backend.d12_queue->Wait(dx12_backend.shared_fence_d12.Get(), d11_signal_val)))
-			{
-				stats.failures.fetch_add(1, std::memory_order_relaxed);
-				stats.last_reason.store("D3D11->D3D12 fence sync failed", std::memory_order_relaxed);
-				return false;
-			}
+			if (FAILED(dx12_backend.d11_context4->Signal(dx12_backend.shared_fence_d11.Get(), d11_signal_val)))
+				return stop_for_sync_failure("D3D11 fence signal failed");
+			// Track the input copies even if recording the dispatch fails.
+			recording.fence_value = d11_signal_val;
+			if (FAILED(dx12_backend.d12_queue->Wait(dx12_backend.shared_fence_d12.Get(), d11_signal_val)))
+				return stop_for_sync_failure("D3D12 wait on D3D11 fence failed");
 
-			if (FAILED(e.cmd_alloc->Reset()) ||
-			    FAILED(e.cmd_list->Reset(e.cmd_alloc.Get(), nullptr)))
+			if (FAILED(recording.allocator->Reset()) ||
+			    FAILED(e.cmd_list->Reset(recording.allocator.Get(), nullptr)))
 			{
 				stats.failures.fetch_add(1, std::memory_order_relaxed);
 				stats.last_reason.store("D3D12 command list reset failed", std::memory_order_relaxed);
@@ -635,19 +713,12 @@ namespace vr::eye_fsr3_upscaler
 
 			const std::uint64_t d12_signal_val = ++dx12_backend.fence_counter;
 			if (FAILED(dx12_backend.d12_queue->Signal(dx12_backend.shared_fence_d12.Get(), d12_signal_val)))
-			{
-				stats.failures.fetch_add(1, std::memory_order_relaxed);
-				stats.last_reason.store("D3D12 fence Signal failed", std::memory_order_relaxed);
-				return false;
-			}
-			e.in_flight_fence_value = d12_signal_val;
+				return stop_for_sync_failure("D3D12 fence signal failed");
+			recording.fence_value = d12_signal_val;
+			e.next_recording = (e.next_recording + 1) % dx12_backend.recording_count;
 
 			if (FAILED(dx12_backend.d11_context4->Wait(dx12_backend.shared_fence_d11.Get(), d12_signal_val)))
-			{
-				stats.failures.fetch_add(1, std::memory_order_relaxed);
-				stats.last_reason.store("D3D11 Wait on D3D12 fence failed", std::memory_order_relaxed);
-				return false;
-			}
+				return stop_for_sync_failure("D3D11 wait on D3D12 fence failed");
 
 			if (text)
 				upscaled_text::draw(*text, ctx, e.output_d11.Get(), display_width, display_height);
@@ -677,6 +748,7 @@ namespace vr::eye_fsr3_upscaler
 		ID3D11Texture2D*& out_upscaled) noexcept
 	{
 		out_upscaled = nullptr;
+		if (sync_failure.load(std::memory_order_acquire)) return false;
 
 		const bool enabled = alive.load(std::memory_order_acquire) &&
 			fsr3_enabled_dvar && fsr3_enabled_dvar->current.enabled;
@@ -794,6 +866,8 @@ namespace vr::eye_fsr3_upscaler
 				false,
 				game::DVAR_FLAG_SAVED,
 				"Enable per-eye AMD FSR 3.1 / FSR 4 upscaling (native Vulkan on DXVK or DX12 interop)");
+			fsr_queue_dvar = dvars::register_bool("vr_fsrQueue", false, game::DVAR_FLAG_SAVED,
+				"Use three recording slots per eye for FSR with DirectX 12 interop");
 			fsr3_sharpness_dvar = dvars::register_float("vr_fsr3Sharpness",
 				0.35f,
 				0.0f,
@@ -837,10 +911,11 @@ namespace vr::eye_fsr3_upscaler
 					}
 				}
 
+				const auto failure_reason = sync_failure.load(std::memory_order_acquire);
 				console::info(
 					"[VR FSR3/4] enabled=%d backend=%s sharp=%.2f dll=%d dev=%d dispatches=%llu failures=%llu "
 					"render=%ux%u display=%ux%u active_provider=%s available=[%s] reason=%s\n",
-					en ? 1 : 0,
+					en && !failure_reason ? 1 : 0,
 					stats.active_backend.load(std::memory_order_relaxed),
 					sharp,
 					dll_ready ? 1 : 0,
@@ -853,7 +928,7 @@ namespace vr::eye_fsr3_upscaler
 					stats.last_display_h.load(std::memory_order_relaxed),
 					provider.c_str(),
 					available.c_str(),
-					stats.last_reason.load(std::memory_order_relaxed));
+					failure_reason ? failure_reason : stats.last_reason.load(std::memory_order_relaxed));
 			});
 		}
 

@@ -70,6 +70,7 @@ namespace vr::engine_stereo_output_merger
 		std::mutex clear_observer_mutex;
 		std::atomic<clear_state_observer_fn> clear_state_observer{};
 		std::atomic<depth_bind_observer_fn> depth_bind_observer{};
+		std::atomic<depth_bind_observer_fn> detail_bind_observer{};
 		std::atomic<post_clear_depth_hook_fn> post_clear_depth_hook{};
 		std::atomic<render_target_rewriter_fn> render_target_rewriter{};
 		std::atomic<depth_stencil_rewriter_fn> depth_stencil_rewriter{};
@@ -366,6 +367,16 @@ namespace vr::engine_stereo_output_merger
 			inside_output_merger = false;
 		}
 
+		void notify_binding(ID3D11DeviceContext* const context, ID3D11DepthStencilView* const depth_stencil,
+			ID3D11RenderTargetView* const render_target_0) noexcept
+		{
+			for (const auto* const slot : {&depth_bind_observer, &detail_bind_observer})
+			{
+				if (const auto observer = slot->load(std::memory_order_acquire))
+					observer(context, depth_stencil, render_target_0);
+			}
+		}
+
 		void __stdcall output_merger_stub(ID3D11DeviceContext* const context,
 			const UINT render_target_count,
 			ID3D11RenderTargetView* const* const render_targets,
@@ -391,12 +402,8 @@ namespace vr::engine_stereo_output_merger
 			original(context, render_target_count, effective_targets, effective_depth);
 			publish_current_binding(context, render_target_count, effective_targets,
 				effective_depth);
-			if (const auto depth_observer = depth_bind_observer.load(std::memory_order_acquire))
-			{
-				auto* const rtv0 = (render_target_count != 0 && effective_targets != nullptr) ?
-					effective_targets[0] : nullptr;
-				depth_observer(context, effective_depth, rtv0);
-			}
+			notify_binding(context, effective_depth, render_target_count != 0 && effective_targets != nullptr ?
+				effective_targets[0] : nullptr);
 			observe_replay_mutation(context);
 			observe_transaction_binding(context, render_target_count, effective_targets,
 				effective_depth, caller);
@@ -447,12 +454,8 @@ namespace vr::engine_stereo_output_merger
 			{
 				publish_current_binding(context, render_target_count, effective_targets,
 					effective_depth);
-				if (const auto depth_observer = depth_bind_observer.load(std::memory_order_acquire))
-				{
-					auto* const rtv0 = (render_target_count != 0 && effective_targets != nullptr) ?
-						effective_targets[0] : nullptr;
-					depth_observer(context, effective_depth, rtv0);
-				}
+				notify_binding(context, effective_depth, render_target_count != 0 && effective_targets != nullptr ?
+					effective_targets[0] : nullptr);
 				observe_transaction_binding(context, render_target_count,
 					effective_targets, effective_depth, caller);
 			}
@@ -468,10 +471,7 @@ namespace vr::engine_stereo_output_merger
 			original(context);
 			clear_state_calls.fetch_add(1, std::memory_order_relaxed);
 			invalidate_current_binding(context);
-			if (const auto depth_observer = depth_bind_observer.load(std::memory_order_acquire))
-			{
-				depth_observer(context, nullptr, nullptr);
-			}
+			notify_binding(context, nullptr, nullptr);
 			observe_replay_mutation(context);
 			observe_transaction_binding(context, 0, nullptr, nullptr, caller);
 			if (const auto callback = clear_state_observer.load(
@@ -637,6 +637,11 @@ namespace vr::engine_stereo_output_merger
 	void set_depth_bind_observer(const depth_bind_observer_fn value) noexcept
 	{
 		depth_bind_observer.store(value, std::memory_order_release);
+	}
+
+	void set_detail_bind_observer(const depth_bind_observer_fn value) noexcept
+	{
+		detail_bind_observer.store(value, std::memory_order_release);
 	}
 
 	void set_post_clear_depth_hook(const post_clear_depth_hook_fn hook) noexcept

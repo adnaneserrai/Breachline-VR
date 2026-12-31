@@ -25,6 +25,7 @@
 #include "engine_stereo_resource_ops.hpp"
 #include "engine_stereo_renderer.hpp"
 #include "engine_view_probe.hpp"
+#include "foveation.hpp"
 #include "head_pose_bridge.hpp"
 #include "hidden_area_mask.hpp"
 #include "native_menu.hpp"
@@ -191,6 +192,7 @@ namespace vr
 			if (output_merger_installed && eye_resources_installed)
 			{
 				engine_stereo_output_merger::set_post_clear_depth_hook(&post_clear_depth_hidden_area);
+				engine_stereo_output_merger::set_detail_bind_observer(&foveation::on_targets_bound);
 			}
 			auto* const execution_context = output_merger_installed &&
 				draw_indexed_installed ? graphics.context.Get() : nullptr;
@@ -224,7 +226,9 @@ namespace vr
 			engine_stereo_owner_pass::invalidate_device(graphics.context.Get(),
 				graphics.generation);
 			engine_stereo_output_merger::set_post_clear_depth_hook(nullptr);
+			engine_stereo_output_merger::set_detail_bind_observer(nullptr);
 			hidden_area_mask::invalidate_device();
+			foveation::invalidate_device();
 			engine_stereo_output_merger::invalidate_device(graphics.context.Get(),
 				graphics.generation);
 			engine_stereo_draw_indexed::invalidate_device(graphics.context.Get(),
@@ -1018,6 +1022,7 @@ namespace vr
 			engine_backend_probe::set_enabled(false);
 			d3d11::detail::set_vr_present_paced(false);
 			engine_stereo_output_merger::set_post_clear_depth_hook(nullptr);
+			engine_stereo_output_merger::set_detail_bind_observer(nullptr);
 			hidden_area_mask::invalidate_device();
 			runtime::get().shutdown();
 			disable_vr_scheduler_precision();
