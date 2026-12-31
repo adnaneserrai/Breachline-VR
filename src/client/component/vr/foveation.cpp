@@ -1,8 +1,10 @@
 #include <std_include.hpp>
 
 #include "foveation.hpp"
+#include "foveation_map.hpp"
 #include "engine_scene_resolution.hpp"
 #include "engine_stereo_eye_resources.hpp"
+#include "engine_stereo_owner_pass.hpp"
 #include "native_render_contract.hpp"
 #include "nvidia_shading_rate.hpp"
 #include "settings.hpp"
@@ -16,6 +18,7 @@
 #include <wrl/client.h>
 
 #include <atomic>
+#include <mutex>
 
 namespace vr::foveation
 {
@@ -55,14 +58,16 @@ namespace vr::foveation
 			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
 		}
 
-		int guarded_apply(const nv::entry_points& api, IUnknown* context, IUnknown* view,
+		int guarded_set_rates(const nv::entry_points& api, IUnknown* context,
 			nv::viewports_rates* rates) noexcept
 		{
-			__try
-			{
-				const auto result = api.set_rates(context, rates);
-				return result ? result : api.set_view(context, view);
-			}
+			__try { return api.set_rates(context, rates); }
+			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
+		}
+
+		int guarded_set_view(const nv::entry_points& api, IUnknown* context, IUnknown* view) noexcept
+		{
+			__try { return api.set_view(context, view); }
 			__except (EXCEPTION_EXECUTE_HANDLER) { return fault; }
 		}
 
@@ -71,7 +76,7 @@ namespace vr::foveation
 			ComPtr<ID3D11Texture2D> texture;
 			ComPtr<IUnknown> view;
 			std::uint32_t width{}, height{};
-			std::uint64_t revision{};
+			engine_stereo_bridge::eye_projection projection{};
 			level value{level::off};
 		};
 
@@ -90,9 +95,11 @@ namespace vr::foveation
 			{
 				if (applied.load(std::memory_order_acquire) != context) return;
 				nv::viewports_rates rates{nv::version_of<nv::viewports_rates>(1), 0, nullptr};
-				const auto result = guarded_apply(api_, context, nullptr, &rates);
+				const auto rates_result = guarded_set_rates(api_, context, &rates);
+				const auto view_result = guarded_set_view(api_, context, nullptr);
 				applied.store(nullptr, std::memory_order_release);
 				applied_eye_ = 2;
+				const auto result = rates_result ? rates_result : view_result;
 				if (result) stop("the driver refused to restore full detail", result);
 			}
 
@@ -104,22 +111,17 @@ namespace vr::foveation
 
 				auto& map = maps_[eye];
 				engine_stereo_bridge::eye_projection projection;
-				std::uint64_t revision{};
+				if (!engine_stereo_owner_pass::current_eye_projection(context, eye, projection))
 				{
-					auto& lenses = detail::lenses();
-					const std::lock_guard lock(lenses.mutex);
-					projection = lenses.eyes[eye];
-					revision = lenses.revision[eye];
-				}
-				if (!revision)
-				{
-					reason.store("waiting for the headset", std::memory_order_relaxed);
+					reason.store("waiting for the current eye projection", std::memory_order_relaxed);
 					return clear(context);
 				}
 				const bool current = map.view && map.width == extent.width && map.height == extent.height &&
-					map.revision == revision && map.value == value;
+					map.value == value && map.projection.tan_left == projection.tan_left &&
+					map.projection.tan_right == projection.tan_right &&
+					map.projection.tan_down == projection.tan_down && map.projection.tan_up == projection.tan_up;
 				if (current && applied_eye_ == eye && applied.load(std::memory_order_acquire) == context) return;
-				if (!current && !build(map, projection, extent.width, extent.height, revision, value))
+				if (!current && !build(map, projection, extent.width, extent.height, value))
 					return clear(context);
 
 				nv::viewport_rates viewport{true, {}};
@@ -129,7 +131,8 @@ namespace vr::foveation
 				viewport.table[std::size_t(rate::quarter)] = nv::pixel_rate::quarter;
 				viewport.table[std::size_t(rate::sixteenth)] = nv::pixel_rate::sixteenth;
 				nv::viewports_rates rates{nv::version_of<nv::viewports_rates>(1), 1, &viewport};
-				const auto result = guarded_apply(api_, context, map.view.Get(), &rates);
+				auto result = guarded_set_rates(api_, context, &rates);
+				if (!result) result = guarded_set_view(api_, context, map.view.Get());
 				// Remember even a failed call, so that clear() undoes half of it.
 				applied.store(context, std::memory_order_release);
 				applied_eye_ = eye;
@@ -178,7 +181,7 @@ namespace vr::foveation
 			}
 
 			bool build(eye_map& map, const engine_stereo_bridge::eye_projection& projection,
-				const std::uint32_t width, const std::uint32_t height, const std::uint64_t revision, const level value)
+				const std::uint32_t width, const std::uint32_t height, const level value)
 			{
 				const auto data = build_map(width, height, projection, value);
 				if (data.empty()) return false;
@@ -206,7 +209,7 @@ namespace vr::foveation
 				context->UpdateSubresource(map.texture.Get(), 0, nullptr, data.data(), tiles(width), 0);
 				map.width = width;
 				map.height = height;
-				map.revision = revision;
+				map.projection = projection;
 				map.value = value;
 				remaining.store(remaining_work(data), std::memory_order_relaxed);
 				return true;

@@ -1499,6 +1499,16 @@ namespace vr::engine_stereo_owner_pass
 		return true;
 	}
 
+	bool current_eye_projection(ID3D11DeviceContext* const context, const std::uint32_t eye,
+		engine_stereo_bridge::eye_projection& output) noexcept
+	{
+		const auto* const active = active_transaction;
+		if (!active || eye >= 2 || active->current_view != eye || active->context.Get() != context)
+			return false;
+		engine_stereo_view::eye_slot view;
+		return snapshot_current_eye(active->record(eye), view) && engine_stereo_view::read_projection(view, output);
+	}
+
 	bool snapshot_tessellation_view(const void* const frontend,
 		engine_stereo_tessellation::shared_view& output) noexcept
 	{

@@ -8,7 +8,6 @@
 #include "engine_stereo_owner_pass.hpp"
 #include "engine_scene_resolution.hpp"
 #include "diagnostics.hpp"
-#include "foveation.hpp"
 #include "head_pose_bridge.hpp"
 #include "native_render_session.hpp"
 #include "steamvr_runtime.hpp"
@@ -1410,7 +1409,6 @@ namespace vr::openvr
 					left, right, top, bottom);
 				projections[index] = {tangents.left, tangents.right,
 					tangents.down, tangents.up};
-				foveation::set_eye_projection(static_cast<std::uint32_t>(index), projections[index]);
 			}
 
 			if (prepare_gpu_frame &&

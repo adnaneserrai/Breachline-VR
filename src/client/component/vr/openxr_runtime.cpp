@@ -27,7 +27,6 @@
 #include "render_tuning.hpp"
 #include "eye_dlss_upscaler.hpp"
 #include "eye_fsr3_upscaler.hpp"
-#include "foveation.hpp"
 #include "gpu_load.hpp"
 #include "hidden_area_mask.hpp"
 
@@ -1740,7 +1739,6 @@ namespace vr::openxr
 				                     std::tan(f.angleDown),
 				                     std::tan(f.angleUp)};
 				hidden_area_mask::set_eye_projection(eye, projections_[eye]);
-				foveation::set_eye_projection(eye, projections_[eye]);
 			}
 			if (status_.requested_scene_mode == scene_mode::engine_stereo)
 			{
