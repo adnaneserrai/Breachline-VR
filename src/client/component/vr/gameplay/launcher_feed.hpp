@@ -33,9 +33,9 @@ namespace vr::gameplay::weapons::launcher
 	}
 	// Letting go of Trigger at the tube finishes a load that is nearly seated.
 	// The rocket must have approached from the front and still be aligned.
-	inline bool released_into_tube(const rocket_hold& held,hands::vec delta,float alignment)noexcept
+	inline bool released_into_tube(const rocket_hold& held,hands::vec delta,float alignment,bool released,bool trigger_down)noexcept
 	{
-		return valid_hand(held.actor) && held.approached && insertion_aligned(delta,alignment) &&
+		return released && !trigger_down && valid_hand(held.actor) && held.approached && insertion_aligned(delta,alignment) &&
 			delta[0]>=-.10f && delta[0]<=.12f;
 	}
 	template<class Commit> bool draw(const launcher_profile& p,rocket_hold& held,hand actor,ammunition::projection observed,Commit&& commit)

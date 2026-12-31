@@ -25,8 +25,8 @@ namespace vr::gameplay::weapons::underbarrel
 	inline constexpr float action_open_fraction=.9f;
 	// Letting go of Trigger at the loading contact finishes a nearly seated load.
 	// Arming requires an earlier sample away from the contact.
-	inline bool released_into_breech(bool armed,float distance,float alignment)noexcept
-	{return armed && distance>=0 && distance<=.09f && alignment>=.35f;}
+	inline bool released_into_breech(bool armed,float distance,float alignment,bool released,bool trigger_down)noexcept
+	{return released && !trigger_down && armed && distance>=0 && distance<=.09f && alignment>=.35f;}
 	inline std::int64_t total(const state& s)noexcept{return std::int64_t(s.loaded)+s.reserve+s.held;}
 	inline bool valid(const state& s)noexcept
 	{
