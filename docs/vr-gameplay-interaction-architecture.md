@@ -546,9 +546,11 @@ one transition, after resolving any remaining grasp of the same weapon:
 | Eligible empty body slot | Stow; that hand becomes empty |
 | Eligible occupied body slot | Atomically exchange the two instances |
 | Body slot with wrong weapon class or blocked placement | Reject; retain the original held weapon |
-| No body-slot target, valid world placement | Native drop; that hand becomes empty |
-| No body-slot target, invalid world placement | Reject; retain the original held weapon |
+| No body-slot target, return enabled and a compatible slot free | Stow in the free slot; that hand becomes empty |
+| No body-slot target and no return slot, valid world placement | Native drop; that hand becomes empty |
+| No body-slot target and no return slot, invalid world placement | Reject; retain the original held weapon |
 
+Return is on by default. Green Beret mode and spent disposable launchers skip it.
 Resolve one body-slot target with bounded overlap arbitration/hysteresis. A
 rejected stow never falls through to world drop. World obstruction checks must
 distinguish solid level geometry from intended torso/holster overlap. Validate
