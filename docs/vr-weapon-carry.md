@@ -42,9 +42,10 @@ a headset acceptance check for this candidate.
   mechanical/reload grips retain their existing transfer and release rules.
 - Hold the side grip to carry a weapon. A deliberate release outside a slot
   returns it to a free compatible body slot. `vr_returnReleasedWeapon` (default
-  on) controls this. With no free slot, a spent disposable launcher, or the
-  setting off, the release requests a native physical drop instead. Tracking
-  loss, menu focus and recentering are not release gestures.
+  on) controls this. Green Beret mode disables return. When return is off or no
+  compatible slot is free, release requests a native drop. Spent disposable
+  launchers also request a drop. Tracking loss, menu focus and recentering are
+  not release gestures.
 - Each waist slot accepts a pistol or an explicitly listed compact SMG. The
   back has one slot per shoulder. Larger guns do not enter waist slots.
 - Default loadout placement tries the right waist, then the left waist, then
@@ -179,8 +180,11 @@ headset test candidate; the following remain acceptance checks:
 
 1. Draw and stow with either hand; check empty-hand visuals and that no body
    weapon automatically equips.
-2. Drop in clear space and near walls. Check release position, orientation,
-   velocity, collision and pickup reach; repeat a rejected release by regripping.
+2. With Green Beret mode off, release away from your body and check that the
+   weapon returns to a free compatible slot. Turn off **Return released weapons
+   to your body** to test drops in clear space and near walls. Check release
+   position, orientation, velocity, collision and pickup reach. Regrip to retry
+   a rejected release.
 3. Exchange both waist slots and the back slot; reject a long gun at the waist.
 4. Hold two different guns and stow/drop either one. Check both hand poses and
    the secondary world's model placement. Do not use this as a dual-fire test.
