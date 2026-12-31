@@ -105,6 +105,22 @@ namespace
 			"A package that leaves its folder is refused");
 	}
 
+	void test_cancel_before_apply()
+	{
+		const temporary_folder folder;
+		const auto client = folder.path / "breachline.exe";
+		write_file(client, "MZ old");
+		std::atomic_bool cancelled{false};
+		std::atomic_bool applying{false};
+		const file_map files{{"breachline.exe", "MZ new"}};
+		cancelled.store(true);
+		if (begin_apply(cancelled, applying)) install(folder.path, files);
+		require(!applying.load() && read(client) == "MZ old" && !fs::exists(work_folder(folder.path)),
+			"Cancellation after unpacking leaves the installed version");
+		cancelled.store(false);
+		require(begin_apply(cancelled, applying) && applying.load(), "An uncancelled update can apply");
+	}
+
 	void test_installation()
 	{
 		const temporary_folder folder;
@@ -127,16 +143,33 @@ namespace
 		auto blocked = files;
 		blocked["breachline.exe"] = "MZ newer";
 		blocked["h2-mod/a.lua"] = "newer";
+		blocked["h2-mod/deep/c.lua"] = "added before failure";
 		blocked["z.lua/folder"] = "file";
 		require(throws([&] { install(root, blocked); }), "A blocked file stops the update");
 		require(read(root / "breachline.exe") == "MZ new" && read(root / "h2-mod/a.lua") == "new",
 			"A failed update leaves the installed version");
+		require(!fs::exists(root / "h2-mod/deep/c.lua") && read(root / "h2-mod/deep/b.lua") == "added",
+			"A failed update removes only its new file");
 		require(!fs::exists(work_folder(root)), "A failed update leaves no files behind");
 
 		// The computer stopped between two files.
 		move_file(root / "h2-mod/a.lua", work_folder(root) / "old/h2-mod/a.lua");
 		write_file(root / "h2-mod/a.lua", "half");
 		require(clean(root) && read(root / "h2-mod/a.lua") == "new", "An interrupted update is undone");
+	}
+
+	void test_interrupted_additions()
+	{
+		const temporary_folder folder;
+		const auto& root = folder.path;
+		const auto work = work_folder(root);
+		write_file(work / "new/added.txt", "added");
+		write_file(work / "new/pending.txt", "pending");
+		write_file(work / "created", R"(["added.txt","pending.txt"])");
+		move_file(work / "new/added.txt", root / "added.txt");
+		write_file(root / "pending.txt", "user file");
+		require(clean(root) && !fs::exists(root / "added.txt") && read(root / "pending.txt") == "user file",
+			"Recovery removes the installed addition and preserves a file the update never moved");
 	}
 
 #ifdef _WIN32
@@ -201,7 +234,9 @@ int main(const int argc, char** argv)
 		test_versions();
 		test_release_choice();
 		test_package();
+		test_cancel_before_apply();
 		test_installation();
+		test_interrupted_additions();
 #ifdef _WIN32
 		test_running_client();
 #endif

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <charconv>
 #include <cstdint>
 #include <filesystem>
@@ -15,6 +16,10 @@
 #include <string_view>
 #include <system_error>
 #include <vector>
+
+#ifdef _WIN32
+#include <Windows.h>
+#endif
 
 // The parts of an update that need neither a window nor a network: choosing a
 // release, opening its ZIP and exchanging the installed files.
@@ -161,28 +166,48 @@ namespace launcher_update
 	// Everything happens inside this folder, beside the game, so that the final
 	// step only renames files on the same disk. Windows allows renaming the EXE
 	// that is running, but not replacing it.
-	//   new/   the files of the update, before they move into place
-	//   old/   the files they replace
-	//   done   written once every file is in place
+	//   new/      the files of the update, before they move into place
+	//   old/      the files they replace
+	//   created   the paths that did not exist before the exchange
+	//   done      written once every file is in place
 	inline std::filesystem::path work_folder(const std::filesystem::path& root) { return root / "breachline-update"; }
 
 	inline void move_file(const std::filesystem::path& from, const std::filesystem::path& to)
 	{
 		std::filesystem::create_directories(to.parent_path());
+#ifdef _WIN32
+		if (!MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_WRITE_THROUGH))
+			throw std::filesystem::filesystem_error("Could not move update file", from, to,
+				std::error_code(GetLastError(), std::system_category()));
+#else
 		std::filesystem::rename(from, to);
+#endif
 	}
 
 	inline void roll_back(const std::filesystem::path& root)
 	{
 		namespace fs = std::filesystem;
 		const auto work = work_folder(root);
+		if (fs::exists(work / "created"))
+		{
+			std::ifstream journal(work / "created", std::ios::binary);
+			const auto created = nlohmann::json::parse(journal).get<std::vector<std::string>>();
+			for (const auto& name : created)
+			{
+				if (!safe_path(name)) throw std::runtime_error("Invalid path in the update record.");
+				const auto staged = work / "new" / name;
+				// A file still in staging was never installed or was already rolled back.
+				if (!fs::exists(staged) && fs::is_regular_file(fs::symlink_status(root / name)))
+					move_file(root / name, staged);
+			}
+		}
 		if (!fs::exists(work / "old")) return;
 		std::vector<fs::path> saved;
 		for (const auto& item : fs::recursive_directory_iterator(work / "old"))
-			if (item.is_regular_file()) saved.push_back(item.path().lexically_relative(work / "old"));
+			if (item.is_symlink() || item.is_regular_file()) saved.push_back(item.path().lexically_relative(work / "old"));
 		for (const auto& name : saved)
 		{
-			if (fs::exists(root / name)) move_file(root / name, work / "failed" / name);
+			if (fs::exists(fs::symlink_status(root / name))) move_file(root / name, work / "failed" / name);
 			move_file(work / "old" / name, root / name);
 		}
 	}
@@ -196,6 +221,9 @@ namespace launcher_update
 		std::error_code error;
 		if (!fs::exists(work)) return true;
 		if (!fs::exists(work / "done")) roll_back(root);
+		// Keep staging intact until the rollback record is gone.
+		fs::remove(work / "created", error);
+		if (error) return false;
 		// The marker goes last: without it, the old files would come back.
 		for (const auto* name : {"new", "failed", "old"})
 		{
@@ -221,7 +249,22 @@ namespace launcher_update
 		std::ofstream stream(path, std::ios::binary | std::ios::trunc);
 		stream.write(data.data(), static_cast<std::streamsize>(data.size()));
 		stream.close();
-		if (!stream || !same_content(path, data)) throw std::runtime_error("Could not write " + path.filename().string());
+		const auto fail = [&] { throw std::runtime_error("Could not write " + path.filename().string()); };
+		if (!stream || !same_content(path, data)) fail();
+#ifdef _WIN32
+		const auto handle = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		if (handle == INVALID_HANDLE_VALUE) fail();
+		const auto flushed = FlushFileBuffers(handle);
+		const auto closed = CloseHandle(handle);
+		if (!flushed || !closed) fail();
+#endif
+	}
+
+	inline bool begin_apply(const std::atomic_bool& cancelled, std::atomic_bool& applying)
+	{
+		if (cancelled.load()) return false;
+		applying.store(true);
+		return true;
 	}
 
 	// Puts the files in place, or throws and leaves the installed version as it was.
@@ -241,14 +284,22 @@ namespace launcher_update
 		changed.emplace_back(client_name); // Last, once everything it needs is there.
 		try
 		{
-			for (const auto& name : changed) write_file(work / "new" / name, files.at(name));
+			std::vector<std::string> created;
+			for (const auto& name : changed)
+			{
+				write_file(work / "new" / name, files.at(name));
+				if (!fs::exists(fs::symlink_status(root / name))) created.push_back(name);
+			}
+			write_file(work / "created.tmp", nlohmann::json(created).dump());
+			move_file(work / "created.tmp", work / "created");
 			for (const auto& name : changed)
 			{
 				if (fs::is_directory(root / name)) throw std::runtime_error("A folder has the name of an update file.");
-				if (fs::exists(root / name)) move_file(root / name, work / "old" / name);
+				if (fs::exists(fs::symlink_status(root / name))) move_file(root / name, work / "old" / name);
 				move_file(work / "new" / name, root / name);
 			}
-			write_file(work / "done", "1");
+			write_file(work / "done.tmp", "1");
+			move_file(work / "done.tmp", work / "done");
 		}
 		catch (...)
 		{
