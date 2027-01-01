@@ -1,3 +1,5 @@
+<a href="https://unflatvr.com/game/pcvr/breachline-vr-adnane-serrai/"><img src="docs/images/unflatvr-badge.png" alt="Breachline VR is listed on UnflatVR" width="275"></a>
+
 # Breachline VR
 
 ![Breachline VR](assets/steamvr/cover.png)
@@ -50,8 +52,6 @@ https://github.com/user-attachments/assets/d251004f-ae3c-401e-8fb1-7fd57999d6b3
 5. Run `breachline.exe`.
 
 To update from an older version, close the game, back up your saves and extract the new ZIP over the old files.
-
-<a href="https://unflatvr.com/game/pcvr/breachline-vr-adnane-serrai/"><img src="docs/images/unflatvr-badge.png" alt="Breachline VR is listed on UnflatVR" width="275"></a>
 
 ## DLSS and FSR
 
