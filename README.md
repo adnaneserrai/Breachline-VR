@@ -96,3 +96,5 @@ Breachline VR is free. If you enjoy it, you can [leave a tip](https://ko-fi.com/
 Made by [Adnane Serrai](https://github.com/adnaneserrai) and released under the [GPL-3.0](LICENSE). See [NOTICE](NOTICE) and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 This is an unofficial community project, not affiliated with Activision or Infinity Ward. It includes no game executable, archive, sound or artwork.
+
+<a href="https://unflatvr.com/game/pcvr/breachline-vr-adnane-serrai/"><img src="docs/images/unflatvr-badge.png" alt="Breachline VR is listed on UnflatVR" width="275"></a>
