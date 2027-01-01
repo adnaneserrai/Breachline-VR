@@ -51,6 +51,8 @@ https://github.com/user-attachments/assets/d251004f-ae3c-401e-8fb1-7fd57999d6b3
 
 To update from an older version, close the game, back up your saves and extract the new ZIP over the old files.
 
+<a href="https://unflatvr.com/game/pcvr/breachline-vr-adnane-serrai/"><img src="docs/images/unflatvr-badge.png" alt="Breachline VR is listed on UnflatVR" width="275"></a>
+
 ## DLSS and FSR
 
 The first time you open the launcher, it looks at your graphics card and offers the right upscaler: **DLSS** on GeForce RTX, **FSR** on AMD, Intel and older NVIDIA cards. Choose **Install** and it sets everything up. The files come straight from NVIDIA or AMD, under their own licence.
@@ -96,5 +98,3 @@ Breachline VR is free. If you enjoy it, you can [leave a tip](https://ko-fi.com/
 Made by [Adnane Serrai](https://github.com/adnaneserrai) and released under the [GPL-3.0](LICENSE). See [NOTICE](NOTICE) and the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 This is an unofficial community project, not affiliated with Activision or Infinity Ward. It includes no game executable, archive, sound or artwork.
-
-<a href="https://unflatvr.com/game/pcvr/breachline-vr-adnane-serrai/"><img src="docs/images/unflatvr-badge.png" alt="Breachline VR is listed on UnflatVR" width="275"></a>
