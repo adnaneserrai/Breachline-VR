@@ -8,6 +8,12 @@ Play the **Call of Duty: Modern Warfare 2 Campaign Remastered** campaign in VR, 
 
 Breachline VR runs on several versions of the game and is tuned for Meta Quest Link.
 
+## Demo video
+
+See Breachline VR in action, in a video by [NotAGameAddict](https://www.youtube.com/@NotAGameAddict). Click the picture to watch it on YouTube.
+
+[![Watch the Breachline VR demo on YouTube](https://i.ytimg.com/vi/bXsojowA0WU/maxresdefault.jpg)](https://www.youtube.com/watch?v=bXsojowA0WU)
+
 ## Features
 
 - **Full motion controls.** Aim, reload, throw grenades and climb with your hands.
